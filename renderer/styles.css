@@ -2903,3 +2903,67 @@ html.ui-holo.dev-art .screen { left: calc((300px + var(--hg)) / var(--hz, 1)); }
 html.ui-holo.dev-art .holo-cone,
 html.ui-holo.dev-art[data-win="wide"] .holo-cone { width: calc(52px + var(--hg)); }
 html.ui-holo.dev-art .holo-line { width: calc(24px + var(--hg) + 478px * var(--hz, 1)); }
+
+/* ================================================================
+   19) 새 기기 'clear' (오삼지 v37~, 키치 사이버펑크 2안) — renderer/dev-clear.js
+   좌표는 627 캔버스 그대로 (holo-base가 0.56배). ON/OFF = 오삼지 ON_OFF_TIMELINE (ON 1,320 / OFF 792ms)
+   ================================================================ */
+.dc { display: none; }
+html.ui-holo.dev-art.dev-clear { --hg: 100px; --dc-x: 0px; }
+html.ui-holo.dev-art.dev-clear .holo-base { top: 81px; left: var(--dc-x); } /* 렌즈 중심(627 기준 y 174) → 창 y 178 = 빔·화면 축 */
+html.ui-holo.dev-art.dev-clear .holo-base > :not(.dc) { display: none !important; }
+html.ui-holo.dev-art.dev-clear .dc { display: block; position: absolute; inset: 0; -webkit-app-region: drag; }
+.dc-l { position: absolute; display: block; pointer-events: none; background: 0 0 / 100% 100% no-repeat; }
+.dc-body { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
+.dc-on { opacity: 0; }
+.dc-glow, .dc-lens-glow { mix-blend-mode: screen; opacity: 1; }
+.dc-btn {
+  position: absolute; display: block; padding: 0; margin: 0; border: 0; background: transparent;
+  cursor: pointer; -webkit-app-region: no-drag; outline: none; border-radius: 10px;
+}
+.dc-btn:focus-visible { box-shadow: 0 0 0 3px rgba(127, 230, 255, .6); }
+/* 눌림: On 그림으로 바꾸고 그 키의 Glow는 끈다 (On에 빛이 들어 있음) */
+.dc.down-left .dc-on-left, .dc.down-ok .dc-on-ok, .dc.down-right .dc-on-right,
+.dc.down-back .dc-on-back, .dc.down-power .dc-on-power, .dc.down-beam .dc-on-beam { opacity: 1; }
+.dc.down-left .dc-glow-left, .dc.down-ok .dc-glow-ok, .dc.down-right .dc-glow-right { opacity: 0; }
+
+/* 빔: 렌즈 → 화면, 끝단·위아래를 흐리게 (도형 테두리가 보이지 않게, 장현님 5027) */
+html.ui-holo.dev-art.dev-clear .holo-cone,
+html.ui-holo.dev-art.dev-clear[data-win="wide"] .holo-cone {
+  left: calc(var(--dc-x) + var(--dc-lens-x, 583px) * .56);
+  width: calc(300px + var(--hg) - (var(--dc-x) + var(--dc-lens-x, 583px) * .56));
+  filter: blur(1.2px) drop-shadow(0 0 8px var(--dev-glow, #7fe6ff));
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 0%, #000 18%, #000 82%, rgba(0,0,0,.5) 100%);
+}
+html.ui-holo.dev-art.dev-clear .holo-line { left: calc(var(--dc-x) + var(--dc-lens-x, 583px) * .56); }
+html.ui-holo.dev-art.dev-clear { --dev-glow: #46d9ff; }
+
+/* 꺼짐: 3키 글자·렌즈 소등 */
+html.dev-clear.power-off .dc-glow, html.dev-clear.power-off .dc-lens-glow { opacity: 0; }
+
+/* ON (오삼지 컷 2~5): < → ✓ → > 릴레이 점등 160ms씩, 렌즈 예열 520ms부터 */
+html.dev-clear.power-coming-on .dc-glow { animation: dcRelay 160ms steps(1, end) both, dcWarm 60ms linear both; }
+html.dev-clear.power-coming-on .dc-glow-left { animation-delay: 40ms, 40ms; }
+html.dev-clear.power-coming-on .dc-glow-ok { animation-delay: 200ms, 200ms; }
+html.dev-clear.power-coming-on .dc-glow-right { animation-delay: 360ms, 360ms; }
+html.dev-clear.power-coming-on .dc-lens-glow { animation: dcLensWarm 160ms linear 520ms both; }
+@keyframes dcRelay { 0% { opacity: 0; } 25% { opacity: .35; } 50% { opacity: .15; } 75% { opacity: .8; } 100% { opacity: 1; } }
+@keyframes dcWarm { 0% { filter: brightness(1.4); } 100% { filter: brightness(1); } }
+@keyframes dcLensWarm {
+  0% { opacity: 0; transform: scale(.92); filter: brightness(.8); }
+  33% { opacity: .45; transform: scale(.96); filter: brightness(1.6); }
+  76% { opacity: 1; transform: scale(1); filter: brightness(1.6); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1.2); }
+}
+/* OFF (역순 0.6×): 렌즈 → > → ✓ → < 소등 */
+html.dev-clear.power-going-off .dc-lens-glow { animation: dcOut 80ms steps(2) both; }
+html.dev-clear.power-going-off .dc-glow { animation: dcKeyOut 60ms linear both; }
+html.dev-clear.power-going-off .dc-glow-right { animation-delay: 100ms; }
+html.dev-clear.power-going-off .dc-glow-ok { animation-delay: 160ms; }
+html.dev-clear.power-going-off .dc-glow-left { animation-delay: 220ms; }
+@keyframes dcOut { to { opacity: 0; } }
+@keyframes dcKeyOut { from { opacity: 1; } 70% { opacity: .15; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.dev-clear.power-coming-on .dc-glow, html.dev-clear.power-coming-on .dc-lens-glow,
+  html.dev-clear.power-going-off .dc-glow, html.dev-clear.power-going-off .dc-lens-glow { animation-duration: .01s !important; animation-delay: 0s !important; }
+}

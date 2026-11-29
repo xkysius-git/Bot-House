@@ -1,0 +1,84 @@
+/* A.I.Mon 새 기기 'clear' (오삼지 v37~, 장현님 11-29 키치 사이버펑크 2안)
+ * 레이어 좌표 = dev-clear-coords.js (tools/gen-dev-clear.cjs가 assets/device/clear/coords.json에서 생성)
+ * 조작 (장현님 5071): ◀ ▶ = 탭 바꾸기 / ✓ = 들어가기·실행 / 뒤로 = 나오기 / 주황 옆키 = 전원(짧게 최소화·길게 종료) / 빔프 전원 = 홀로그램
+ * 켜고 끄는 순서는 오삼지 ON_OFF_TIMELINE (styles.css 19장) */
+(function () {
+  'use strict';
+  const D = window.DEV_CLEAR;
+  const base = document.getElementById('holoBase');
+  if (!D || !base) return;
+  const ASSET = '../assets/device/clear/';
+
+  const box = document.createElement('div');
+  box.className = 'dc';
+  box.id = 'devClear';
+  box.setAttribute('aria-hidden', 'false');
+
+  const layer = (name, cls) => {
+    const b = D.layers[name];
+    if (!b) return null;
+    const i = document.createElement('i');
+    i.className = 'dc-l ' + (cls || '');
+    i.dataset.l = name;
+    Object.assign(i.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', backgroundImage: `url("${ASSET}${name}.png")` });
+    box.appendChild(i);
+    return i;
+  };
+
+  layer('body', 'dc-body');
+  const LABEL = { left: '이전 탭 / 이전', ok: '확인', right: '다음 탭 / 다음', back: '뒤로', power: '전원 (길게 누르면 종료)', beam: '홀로그램 켜기/끄기' };
+  for (const [role, b] of Object.entries(D.buttons)) {
+    layer(b.file, 'dc-cap dc-' + role);
+    if (b.on) layer(b.on, 'dc-on dc-on-' + role);
+    if (b.glow) layer(b.glow, 'dc-glow dc-glow-' + role);
+  }
+  layer('lens', 'dc-lens');
+  if (D.lens.glow) layer(D.lens.glow, 'dc-lens-glow');
+
+  for (const [role, b] of Object.entries(D.buttons)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dc-btn';
+    btn.dataset.role = role;
+    btn.title = LABEL[role] || role;
+    btn.setAttribute('aria-label', LABEL[role] || role);
+    Object.assign(btn.style, { left: b.hit.x + 'px', top: b.hit.y + 'px', width: b.hit.w + 'px', height: b.hit.h + 'px' });
+    box.appendChild(btn);
+  }
+  base.appendChild(box);
+
+  // 누르는 동안 그 버튼의 On 그림 + 캡 내려감
+  const root = document.documentElement;
+  const press = (role, on) => box.classList.toggle('down-' + role, on);
+  box.querySelectorAll('.dc-btn').forEach((btn) => {
+    const role = btn.dataset.role;
+    let t = null;
+    let held = false;
+    btn.addEventListener('pointerdown', () => {
+      press(role, true);
+      held = false;
+      if (role === 'power') t = setTimeout(() => { held = true; if (window.AimonPower) window.AimonPower.quit(); }, 1000);
+    });
+    const up = () => { press(role, false); clearTimeout(t); };
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('click', () => {
+      if (root.classList.contains('power-off')) return;
+      if (window.Sfx) window.Sfx.play('click');
+      const K = window.AimonKeys || {};
+      if (role === 'left' && K.left) K.left();
+      else if (role === 'right' && K.right) K.right();
+      else if (role === 'ok' && K.ok) K.ok();
+      else if (role === 'back' && K.back) K.back();
+      else if (role === 'power') { if (!held && window.AimonPower) window.AimonPower.off(); held = false; }
+      else if (role === 'beam' && window.AimonPower) {
+        if (root.classList.contains('holo-off')) window.AimonPower.holoOn(); else window.AimonPower.holoOff();
+      }
+    });
+  });
+
+  // 렌즈 중심(627 기준)을 CSS로: 빔·선·화면이 이 높이에서 펼쳐진다
+  root.style.setProperty('--dc-lens-x', D.lensCenter[0] + 'px');
+  root.style.setProperty('--dc-lens-y', D.lensCenter[1] + 'px');
+})();

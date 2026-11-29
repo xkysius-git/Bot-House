@@ -770,13 +770,14 @@
   }
 
   // 홀로그램은 기기 크기와 상관없이 같은 실제 크기 (작게 = 기기만 작아짐). 창은 기기 + 홀로그램이 딱 들어가게
-  // 기기와 홀로그램 사이 간격 (장현님 11-29 5027: 너무 가까움). styles.css 18장 --hg와 같은 값
-  const HOLO_GAP = 48;
+  // 기기와 홀로그램 사이 간격 (장현님 11-29 5027: 너무 가까움) = styles.css의 --hg (기기마다 다름)
+  const holoGap = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hg')) || 48;
+  window.AimonHoloSize = () => applyHoloSize();
   function applyHoloSize() {
     const s = deviceScaleNow();
     const z = holoSize().z / s;
     document.documentElement.style.setProperty('--hz', String(z));
-    const w = Math.round(300 + HOLO_GAP + 478 * z + 18);
+    const w = Math.round(300 + holoGap() + 478 * z + 18);
     const h = Math.round(Math.max(470, 34 + 352 * z + 22));
     document.documentElement.style.setProperty('--win-w', w + 'px');
     document.documentElement.style.setProperty('--win-h', h + 'px');
@@ -928,13 +929,18 @@
     if (!el('popover').hidden) { closePopover(); return; }
     if (app.sheet && app.view !== 'settings') { closeSheet(); return; }
     if (app.sheet === 'log') { openSheet('menu'); return; }
-    // 더 닫을 게 없으면 홈(ROOM)으로. ROOM에서는 그대로
+    // 새 기기(clear): 더 닫을 게 없으면 탭 줄로 (장현님 5071). 옛 기기: 홈(ROOM)으로
+    if (document.documentElement.classList.contains('dev-clear')) { setFocus('tabs'); paintSettingSel(); return; }
     if (app.view !== 'house') switchView('house');
     setFocus('view');
     paintSettingSel();
   }
 
   function bindHoloKeys() {
+    // 새 기기(clear) 버튼 (dev-clear.js): ◀▶ = 탭 줄에 있으면 탭 바꾸기, 화면 안이면 고르기 / ✓ = 들어가기·실행 / 뒤로
+    const lr = (step) => { if (app.focus === 'tabs') stepTab(step); else holoMove(step); };
+    window.AimonKeys = { left: () => lr(-1), right: () => lr(1), ok: () => holoOk(), back: () => holoBack() };
+    if (document.documentElement.classList.contains('dev-clear')) setFocus('tabs');
     const ok = document.querySelector('.holo-key.ok');
     // 좌·우 키는 위/아래 반으로 나뉜 시소: 윗쪽 = 메뉴(탭) 전환, 아랫쪽 = 메뉴 안 이동 (홀로그램을 만지지 않고 조작)
     document.querySelectorAll('.holo-key[data-hkey="L"], .holo-key[data-hkey="R"]').forEach((k) => {
@@ -1372,15 +1378,18 @@
 
 /* 레이어 기기 (장현님 11-26): 오이지 아트 크롭 레이어. 색 4종은 SETUP > 설정 > 기기 색 (11-29) */
 (function () {
-  const root = document.documentElement, KEY = 'aimon.deviceColor', COLORS = ['gunmetal', 'obsidian']; // v21 (LED 보정 + 좌측 뒤로가기)는 두 색만 (오이지 11-29)
-  const COLOR_NAMES = { gunmetal: '건메탈', obsidian: '옵시디언', arctic: '아크틱', cobalt: '코발트' };
-  let c = 'gunmetal';
+  const root = document.documentElement, KEY = 'aimon.deviceColor', COLORS = ['clear', 'gunmetal', 'obsidian']; // clear = 오삼지 새 기기 (11-29 2안), 나머지는 v21
+  const COLOR_NAMES = { clear: '클리어', gunmetal: '건메탈', obsidian: '옵시디언', arctic: '아크틱', cobalt: '코발트' };
+  let c = 'clear';
   try { const s = localStorage.getItem(KEY); if (COLORS.includes(s)) c = s; } catch (e) { /* 저장소 없으면 기본색 */ }
   root.classList.add('dev-art');
   root.dataset.dev = c;
+  root.classList.toggle('dev-clear', c === 'clear');
   const nextColor = () => {
     c = COLORS[(COLORS.indexOf(c) + 1) % COLORS.length];
     root.dataset.dev = c;
+    root.classList.toggle('dev-clear', c === 'clear');
+    if (window.AimonHoloSize) window.AimonHoloSize();
     try { localStorage.setItem(KEY, c); } catch (err) { /* 무시 */ }
   };
   window.AimonDevice = { nextColor, colorLabel: () => COLOR_NAMES[c] || c };
@@ -1430,7 +1439,7 @@
     if (!root.classList.contains('power-off')) return;
     root.classList.remove('power-off');
     root.classList.add('power-coming-on');
-    await wait(560);
+    await wait(root.classList.contains('dev-clear') ? 680 : 560); // clear: < ✓ > 릴레이 + 렌즈 예열 (오삼지 타임라인 컷 2~5)
     root.classList.remove('power-coming-on');
     if (root.dataset.holoWasOn !== '') await holoOn();
   }
