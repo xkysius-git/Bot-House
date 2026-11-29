@@ -607,20 +607,6 @@ function registerIpc() {
     return result.filePaths[0];
   });
 
-  ipcMain.handle('claude:restart', async () => {
-    await manager.restart();
-    return claudeSnapshot();
-  });
-  ipcMain.handle('claude:stop', async () => {
-    manager.stop(true);
-    refreshExternal();
-    return claudeSnapshot();
-  });
-  ipcMain.handle('claude:start', async () => {
-    manager.attempts = 0;
-    await manager.start();
-    return claudeSnapshot();
-  });
   ipcMain.handle('logs:get', () => manager.logBuffer.slice(-400));
 
   ipcMain.handle('usage:get', async (_event, force) => {
@@ -731,17 +717,7 @@ if (!gotLock) {
     externalClaude = new ExternalClaudeWatcher({ onChange: () => { send("claude", claudeSnapshot()); pushBots(true); } });
     externalClaude.start();
 
-    if (store.get('autoConnect')) {
-      setTimeout(async () => {
-        // 다른 창에서 이미 같은 채널을 쓰고 있으면 새로 띄우지 않는다 (같은 봇 토큰 이중 연결 → 계속 실패함)
-        await externalClaude.scan();
-        if (externalClaude.running) {
-          manager.log('다른 창에서 Claude 채널이 이미 실행 중이라 새로 띄우지 않아요.', 'muted');
-          return;
-        }
-        manager.start().catch(() => {});
-      }, 900);
-    }
+    // 장현님 11-30 (5240-5253): A.I.Mon은 Claude 채널을 띄우지 않는다. 채널은 윈도우 시작 프로그램이 켜고, 앱은 상태만 보여준다 (이중 실행 → 409 방지).
   });
 
   app.on('before-quit', () => {

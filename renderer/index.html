@@ -131,7 +131,6 @@
                           <div><dt>연결 시간</dt><dd id="claudeUptime">-</dd></div>
                         </dl>
                         <div class="claude-actions">
-                          <button class="primary" id="claudeRestart" type="button">재연결</button>
                           <button class="ghost" id="claudeLog" type="button">로그 보기</button>
                         </div>
                       </section>
@@ -204,7 +203,6 @@
                     <header class="sheet-head">
                       <div class="sheet-title"><span class="pulse" id="logPulse"></span>Claude 채널 로그</div>
                       <div class="sheet-actions">
-                        <button class="mini" id="logRestart" type="button">재연결</button>
                         <button class="mini" id="logClear" type="button">지우기</button>
                         <button class="mini" id="logClose" type="button">닫기</button>
                       </div>
@@ -325,18 +323,8 @@
         <button class="icon-close" id="settingsClose" type="button" aria-label="닫기">×</button>
       </div>
 
-      <div class="field">
-        <label for="workDir">Claude를 실행할 폴더</label>
-        <div class="row">
-          <input type="text" id="workDir" placeholder="예: C:\Users\이름\projects">
-          <button class="ghost" id="pickDir" type="button">폴더 선택</button>
-        </div>
-        <p class="desc">비워 두면 사용자 폴더에서 실행해요.</p>
-      </div>
 
       <div class="field toggles">
-        <label class="switch"><input type="checkbox" id="autoConnect"><span>앱을 켜면 Claude 채널 자동 연결</span></label>
-        <label class="switch"><input type="checkbox" id="autoReconnect"><span>끊기면 자동으로 다시 연결</span></label>
         <label class="switch"><input type="checkbox" id="minimizeToTray"><span>창을 닫으면 트레이로 숨기기</span></label>
         <label class="switch"><input type="checkbox" id="launchAtLogin"><span>윈도우 시작할 때 같이 실행</span></label>
       </div>

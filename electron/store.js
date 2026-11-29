@@ -5,8 +5,8 @@ const path = require('node:path');
 
 const DEFAULTS = {
   workDir: '',
-  autoConnect: true,
-  autoReconnect: true,
+  autoConnect: false,
+  autoReconnect: false,
   minimizeToTray: true,
   launchAtLogin: false,
   theme: 'night',

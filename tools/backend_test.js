@@ -14,7 +14,7 @@ const log = (...a) => console.log('·', ...a);
 async function testStore() {
   const file = path.join(tmp, 'settings.json');
   const store = new Store(file);
-  assert.equal(store.get('autoConnect'), true);
+  assert.equal(store.get('autoConnect'), false);
   store.set({ workDir: 'C:\\Users\\XKY\\projects', minimizeToTray: false, bogus: 1 });
   const again = new Store(file);
   assert.equal(again.get('workDir'), 'C:\\Users\\XKY\\projects');

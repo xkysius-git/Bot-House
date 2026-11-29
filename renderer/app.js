@@ -31,7 +31,7 @@
   const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
   const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
   // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
-  const SETTING_ROWS = ['claudeRestart', 'claudeLog', 'settingsBtn', 'updateRow'];
+  const SETTING_ROWS = ['claudeLog', 'settingsBtn', 'updateRow'];
   const CARE = ['pet', 'snack', 'cheer', 'sleep'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
   // 장현님 11-29: MONS = 캐릭터 리스트 → ✓ 로 들어가기 → 안에서 하단 감정 3개 (◀ ▶ 고르기, ✓ 실행), 뒤로 = 리스트
@@ -423,9 +423,6 @@
   /* -------------------------------------------------- 설정 */
   function fillSettings() {
     const s = app.settings;
-    el('workDir').value = s.workDir || '';
-    el('autoConnect').checked = !!s.autoConnect;
-    el('autoReconnect').checked = !!s.autoReconnect;
     el('minimizeToTray').checked = !!s.minimizeToTray;
     el('launchAtLogin').checked = !!s.launchAtLogin;
     el('claudeCommand').value = s.claudeCommand || '';
@@ -452,9 +449,6 @@
 
   async function saveSettings() {
     const patch = {
-      workDir: el('workDir').value.trim(),
-      autoConnect: el('autoConnect').checked,
-      autoReconnect: el('autoReconnect').checked,
       minimizeToTray: el('minimizeToTray').checked,
       launchAtLogin: el('launchAtLogin').checked,
       claudeCommand: el('claudeCommand').value.trim() || 'claude',
@@ -1165,10 +1159,6 @@
     el('devSizeBtn').addEventListener('click', cycleDeviceSize);
     el('holoSizeBtn').addEventListener('click', cycleHoloSize);
     if (el('controlModeBtn')) el('controlModeBtn').addEventListener('click', () => { if (window.AimonControl) window.AimonControl.toggle(); paintDeviceRows(); });
-    el('pickDir').addEventListener('click', async () => {
-      const dir = await bridge.pickDir();
-      if (dir) el('workDir').value = dir;
-    });
     document.querySelectorAll('#themeSeg button').forEach((b) => {
       b.addEventListener('click', () => {
         app.settings.theme = b.dataset.theme;
@@ -1186,19 +1176,7 @@
       app.logs = [];
       el('logBody').innerHTML = '';
     });
-    el('logRestart').addEventListener('click', async () => {
-      el('logRestart').disabled = true;
-      await bridge.restartClaude();
-      el('logRestart').disabled = false;
-    });
     el('claudeLog').addEventListener('click', () => openSheet('log'));
-    el('claudeRestart').addEventListener('click', async () => {
-      const btn = el('claudeRestart');
-      btn.disabled = true;
-      btn.textContent = '다시 연결 중…';
-      await bridge.restartClaude();
-      setTimeout(() => { btn.disabled = false; btn.textContent = '재연결'; }, 1200);
-    });
 
     const checkUpdate = async () => {
       if (!bridge.checkUpdate) return;
