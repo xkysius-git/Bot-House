@@ -82,3 +82,26 @@
   root.style.setProperty('--dc-lens-x', D.lensCenter[0] + 'px');
   root.style.setProperty('--dc-lens-y', D.lensCenter[1] + 'px');
 })();
+
+/* 빈 곳 클릭 통과: 마우스가 기기·보이는 홀로그램·열린 창 위가 아니면 창이 클릭을 받지 않는다 (장현님 5135) */
+(function () {
+  const bridge = window.botHouse || {};
+  const dev = bridge.device;
+  if (!dev || !dev.clickThrough) return;
+  const root = document.documentElement;
+  let through = null;
+  const SOLID = '.dc, .holo-base, #settingsModal:not([hidden]), .popover:not([hidden]), .menu-sheet:not([hidden])';
+  const solidAt = (x, y) => {
+    const e = document.elementFromPoint(x, y);
+    if (!e) return false;
+    if (e.closest(SOLID)) return true;
+    const holoOn = !root.classList.contains('holo-off') && !root.classList.contains('power-off');
+    if (!holoOn) return false;
+    const scr = document.querySelector('.screen');
+    const r = scr && scr.getBoundingClientRect();
+    return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; // 화면은 pointer-events가 꺼져 있어 영역으로 판단
+  };
+  const set = (on) => { if (on !== through) { through = on; dev.clickThrough(on); } };
+  window.addEventListener('mousemove', (ev) => set(!solidAt(ev.clientX, ev.clientY)));
+  window.addEventListener('mouseleave', () => set(false));
+})();

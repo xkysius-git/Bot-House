@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld('botHouse', {
   setWindowMode: (mode, opts) => ipcRenderer.invoke('device:setMode', mode === 'wide' ? 'expanded' : mode, opts),
   device: {
     configure: (sizes) => ipcRenderer.invoke('device:configure', sizes),
+    clickThrough: (on) => ipcRenderer.send('win:click-through', !!on),
     setMode: (mode, opts) => ipcRenderer.invoke('device:setMode', mode, opts),
     info: () => ipcRenderer.invoke('device:info')
   },

@@ -3076,3 +3076,6 @@ html.ui-holo.power-off .screen, html.ui-holo.power-off .screen * {
   pointer-events: none !important; user-select: none !important; -webkit-user-select: none !important; -webkit-app-region: no-drag !important;
 }
 html.ui-holo.holo-off .screen, html.ui-holo.power-off .screen { visibility: hidden; }
+/* 채팅 글 드래그 선택이 실제로 되게 (홀로그램은 보기 전용이지만 채팅 목록만 예외, 장현님 5027) */
+html.ui-holo:not(.holo-off):not(.power-off) .screen .chat-list,
+html.ui-holo:not(.holo-off):not(.power-off) .screen .chat-list * { pointer-events: auto !important; }

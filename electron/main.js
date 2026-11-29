@@ -578,6 +578,8 @@ function registerIpc() {
   // 앱 안 채팅 (텔레그램 그룹)
   // 기기 창 접기/펼치기
   ipcMain.handle('device:configure', (_e, payload) => configureDevice(payload));
+  // 투명한 빈 곳은 클릭이 창 뒤(바탕화면)로 통과 (장현님 11-29 5133·5135: 홀로그램 끄면 빈 자리가 마우스를 잡던 것)
+  ipcMain.on('win:click-through', (_e, on) => { if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(!!on, { forward: true }); });
   ipcMain.handle('device:setMode', (_e, mode, opts) => setDeviceMode(mode, opts || {}));
   ipcMain.handle('device:info', () => ({ mode: device.mode, sizes: device.sizes, scale: deviceScale() }));
 
