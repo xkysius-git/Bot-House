@@ -69,7 +69,7 @@ class ChatLogWatch extends EventEmitter {
       try { m = JSON.parse(line); } catch { continue; }
       if (!m || !m.from) continue;
       this.emit('raw', toChatMsg(m, this.dir));
-      if (!m.is_bot && !/^\s*\[Instinct\]/i.test(String(m.text || ''))) continue; // Instinct는 사람 계정으로 말함
+      if (!m.is_bot && !/^\s*\[Instinct\]|[-–—]\s*I\s*$/i.test(String(m.text || ''))) continue; // Instinct는 사람 계정으로 말함
       this.emit('message', { isBot: !!m.is_bot, username: String(m.from), text: String(m.text || ''), date: Date.parse(m.time) || Date.now() });
     }
   }

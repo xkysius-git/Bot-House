@@ -198,8 +198,8 @@ const DONE_WORDS = /(완료|끝났|마쳤|마무리했|반영했|보고드립니
 
 function applyChatSignal(msg) {
   if (!msg || !msg.username) return;
-  // Instinct는 장현님 계정으로 "[Instinct] …" 를 보낸다 (봇 계정이 아님)
-  const instinct = /^\s*\[Instinct\]/i.test(msg.text || '');
+  // Instinct는 장현님 계정으로 보낸다: 예전 "[Instinct] …", 11-29부터 글 끝 "- I"
+  const instinct = /^\s*\[Instinct\]|[-–—]\s*I\s*$/i.test(msg.text || '');
   if (!msg.isBot && !instinct) return;
   const def = instinct ? BOTS.find((b) => b.id === 'instinct')
     : BOTS.find((b) => b.handle && b.handle.replace(/^@/, '').toLowerCase() === msg.username.toLowerCase());
