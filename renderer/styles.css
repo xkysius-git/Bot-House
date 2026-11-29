@@ -2663,7 +2663,7 @@ html.ui-holo.dev-art.power-coming-on .hb-art-screen { animation: lcdOn .56s ease
 }
 
 /* 7) 캐릭터 5명: ROOM 아래 이름표 한 줄, MONS 리스트 간격 */
-html.ui-holo .statusbar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 4px !important; }
+html.ui-holo .statusbar { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 4px !important; }
 html.ui-holo .statusbar .status-chip { flex: 1 1 0; min-width: 0; padding-left: 5px; padding-right: 5px; gap: 4px; }
 html.ui-holo .statusbar .status-chip .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
 html.ui-holo #tamaView:not(.mons-in) .mons-list { gap: 4px; padding: 6px 12px; }
@@ -2801,3 +2801,9 @@ html.ui-holo.dev-art .hb-back.down { background: var(--dev-back) 26px 15px / 28p
 html.ui-holo.dev-art .hb-back.down::after, html.ui-holo.dev-art .hb-back.pop::after { opacity: 1; transition: none; }
 html[data-dev="gunmetal"] { --dev-back: url("../assets/device/gunmetal/back.png"); --dev-backOn: url("../assets/device/gunmetal/backOn.png"); }
 html[data-dev="obsidian"] { --dev-back: url("../assets/device/obsidian/back.png"); --dev-backOn: url("../assets/device/obsidian/backOn.png"); }
+
+/* 13) 캐릭터 7명 (오삼지·오사지 추가 11-29): 리스트 줄 높이 줄임 */
+html.ui-holo .mons-row { padding-top: 0; padding-bottom: 0; grid-template-columns: 32px auto 1fr auto; }
+html.ui-holo .mons-row .avatar { width: 32px; height: 32px; }
+html.ui-holo #tamaView:not(.mons-in) .mons-list { gap: 3px; padding: 4px 12px; }
+html.ui-holo .statusbar .status-chip { padding-left: 3px; padding-right: 3px; gap: 2px; }

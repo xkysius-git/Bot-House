@@ -12,7 +12,9 @@
     { id: 'takuan', name: '단무지', role: '뮤즈 · 석박지 관리', handle: '@xky_takuan_bot', color: '#F2E3CB', seat: { x: 336, y: 178 }, home: { x: 148, y: 252 }, tagline: '더블체크 · IA' },
     { id: 'sbji', name: '석박지', role: 'K-EXAONE 두뇌', handle: '@xky_sbji_bot', color: '#B15CE8', seat: { x: 400, y: 178 }, home: { x: 186, y: 238 }, tagline: '조사 · 분석' },
     { id: 'claude', name: '클로드', role: 'Claude Code · 채널', handle: '@xky_claude_bot', color: '#E07A5F', seat: { x: 448, y: 178 }, home: { x: 120, y: 230 }, tagline: '작업 실행' },
-    { id: 'instinct', name: '인스팅트', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재' }
+    { id: 'instinct', name: '인스팅트', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재' },
+    { id: 'osanji', name: '오삼지', role: '작업 · 디자인 · 도구', handle: '@xky_osanji_bot', color: '#E0607A', seat: { x: 380, y: 200 }, home: { x: 210, y: 246 }, tagline: '디자인 · 도구' },
+    { id: 'osaji', name: '오사지', role: '작업 2 · 초대 예정', handle: '', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '작업 2' }
   ];
 
   const params = new URLSearchParams(location.search);
@@ -24,7 +26,9 @@
     takuan: { state: 'idle', note: '침실에서 자는 중', lastActivity: Date.now() - 1000 * 60 * 34, connected: true, sleeping: true },
     sbji: { state: demo === 'idle' ? 'idle' : 'working', note: demo === 'idle' ? '휴게실에서 쉬는 중' : '카톡 대화록 분석', lastActivity: Date.now() - 1000 * 40, connected: true },
     claude: { state: demo === 'idle' ? 'idle' : 'working', note: demo === 'idle' ? '채널 연결됨' : '여수 하프 훈련표 정리', lastActivity: Date.now() - 1000 * 12, connected: true, connection: 'running' },
-    instinct: { state: 'idle', note: '거실에서 쉬는 중', lastActivity: Date.now() - 1000 * 60 * 5, connected: true }
+    instinct: { state: 'idle', note: '거실에서 쉬는 중', lastActivity: Date.now() - 1000 * 60 * 5, connected: true },
+    osanji: { state: 'working', note: '스프라이트 작업', lastActivity: Date.now() - 1000 * 30, connected: true },
+    osaji: { state: 'offline', note: '초대 예정', lastActivity: null, connected: false, sleeping: true }
   };
 
   const listeners = { bots: [], claude: [], log: [], settings: [], usage: [], update: [] };

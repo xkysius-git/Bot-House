@@ -55,6 +55,28 @@ const BOTS = [
     seat: { x: 420, y: 200 },
     home: { x: 160, y: 244 },
     tagline: '조사 · 교재'
+  },
+  {
+    // 장현님 11-29: 오이지 이로치. 작업용 봇 1
+    id: 'osanji',
+    name: '오삼지',
+    role: '작업 · 디자인 · 도구',
+    handle: '@xky_osanji_bot',
+    color: '#E0607A',
+    seat: { x: 380, y: 200 },
+    home: { x: 210, y: 246 },
+    tagline: '디자인 · 도구'
+  },
+  {
+    // 장현님 11-29: 오이지 이로치. 작업용 봇 2 (추후 초대, 아이디 정해지면 handle 채우기)
+    id: 'osaji',
+    name: '오사지',
+    role: '작업 2 · 초대 예정',
+    handle: '',
+    color: '#9A6BE0',
+    seat: { x: 440, y: 200 },
+    home: { x: 240, y: 238 },
+    tagline: '작업 2'
   }
 ];
 

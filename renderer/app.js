@@ -25,7 +25,7 @@
     settingIdx: 0
   };
 
-  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
+  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
   const VIEWS = ['tamagotchi', 'house', 'usage', 'settings'];
   // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · USAGE · SETTINGS
   const TABS = ['house', 'tamagotchi', 'usage', 'settings'];
@@ -1472,7 +1472,7 @@
   const tag = document.createElement('span');
   tag.className = 'tama-page';
   view.appendChild(tag);
-  const ids = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
+  const ids = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
   setInterval(() => {
     if (!window.Tama || view.hidden) return;
     const i = ids.indexOf(window.Tama.focusId());

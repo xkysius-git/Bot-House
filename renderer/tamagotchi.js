@@ -5,7 +5,7 @@
   'use strict';
 
   const W = 192;                       // 액정 논리 가로 (px)
-  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
+  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
   const ATLAS = { idle: [0, 1], work: [6, 7, 8, 9], sleep: [10], walk: [2, 3, 4, 5] };
   const CARE_KEY = 'bothouse.care.v1';
   const HUD_TICK = 300;
