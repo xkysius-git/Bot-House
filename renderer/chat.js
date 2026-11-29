@@ -33,7 +33,7 @@
       const id = BOT_OF[m.from];
       return { id: id || null, name: id ? NAME_OF[id] : m.from.replace(/_bot$/, '').toUpperCase(), me: false };
     }
-    if (/^\s*\[Instinct\]|[-–—]\s*I\s*$/i.test(m.text)) return { id: 'instinct', name: 'INSTINCT', me: false };
+    if (/^\s*\[Instinct\]/i.test(m.text)) return { id: 'instinct', name: 'INSTINCT', me: false };
     return { id: null, name: '장현', me: true };
   }
 
@@ -96,7 +96,7 @@
 
   function row(m) {
     const w = who(m);
-    const text = w.id === 'instinct' && !m.isBot ? m.text.replace(/^\s*\[Instinct\]\s*/i, '').replace(/\s*[-–—]\s*I\s*$/i, '') : m.text;
+    const text = w.id === 'instinct' && !m.isBot ? m.text.replace(/^\s*\[Instinct\]\s*/i, '') : m.text;
     const files = (m.files || []).map((f) => f.image && f.ok
       ? `<button type="button" class="chat-img" data-path="${esc(f.path)}" title="${esc(f.name)}"><img alt="${esc(f.name)}"></button>`
       : `<button type="button" class="chat-file" data-path="${esc(f.path)}">▤ ${esc(f.name)}</button>`).join('');
