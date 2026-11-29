@@ -197,8 +197,12 @@ const START_WORDS = /(작업\s*시작|착수|진행할게|진행하겠|시작할
 const DONE_WORDS = /(완료|끝났|마쳤|마무리했|반영했|보고드립니다|정리\s*끝)/;
 
 function applyChatSignal(msg) {
-  if (!msg || !msg.isBot || !msg.username) return;
-  const def = BOTS.find((b) => b.handle && b.handle.replace(/^@/, '').toLowerCase() === msg.username.toLowerCase());
+  if (!msg || !msg.username) return;
+  // Instinct는 장현님 계정으로 "[Instinct] …" 를 보낸다 (봇 계정이 아님)
+  const instinct = /^s*[Instinct]/i.test(msg.text || '');
+  if (!msg.isBot && !instinct) return;
+  const def = instinct ? BOTS.find((b) => b.id === 'instinct')
+    : BOTS.find((b) => b.handle && b.handle.replace(/^@/, '').toLowerCase() === msg.username.toLowerCase());
   if (!def || def.id === 'claude') return;
   const sig = botSignals[def.id];
   const now = Date.now();
@@ -289,16 +293,10 @@ const device = {
   mode: 'compact',
   anim: null
 };
-const DEVICE_SCALES = [
-  { label: '작게', value: 0.8 },
-  { label: '보통', value: 1 },
-  { label: '크게', value: 1.25 },
-  { label: '아주 크게', value: 1.5 }
-];
-
+// 기기 크기는 두 가지만 (장현님 11-29): 작게 0.8 · 보통 1. 예전 '크게·아주 크게' 값은 보통으로
 function deviceScale() {
   const v = Number(store.get('deviceScale'));
-  return v >= 0.4 && v <= 2 ? v : 1;
+  return Math.abs(v - 0.8) < 0.001 ? 0.8 : 1;
 }
 
 function deviceSize(mode = device.mode) {
@@ -342,11 +340,6 @@ function applyDeviceScale() {
   win.webContents.setZoomFactor(deviceScale());
 }
 
-function setDeviceScale(value) {
-  store.set({ deviceScale: value });
-  applyDeviceScale();
-  buildTrayMenu();
-}
 
 function validSize(o) {
   const w = Number(o && o.w);
@@ -427,8 +420,10 @@ function showWindow() {
     return;
   }
   if (win.isMinimized()) win.restore();
+  const wasHidden = !win.isVisible();
   win.show();
   win.focus();
+  if (wasHidden) send('device:powerOn', true); // 트레이에서 다시 켤 때 디지바이스 켜지는 연출
 }
 
 function trayImage() {
@@ -451,23 +446,11 @@ function buildTray() {
   tray.on('click', () => showWindow());
 }
 
+// 트레이 메뉴는 최소로 (장현님 11-29): 열기 · 종료. 크기·재연결은 기기 SETUP에서
 function buildTrayMenu() {
   if (!tray) return;
-  const current = deviceScale();
   const menu = Menu.buildFromTemplate([
     { label: 'A.I.Mon 열기', click: () => showWindow() },
-    {
-      label: '기기 크기',
-      submenu: DEVICE_SCALES.map((o) => ({
-        label: o.label,
-        type: 'radio',
-        checked: Math.abs(o.value - current) < 0.001,
-        click: () => setDeviceScale(o.value)
-      }))
-    },
-    { type: 'separator' },
-    { label: 'Claude 채널 재연결', click: () => { manager.restart(); showWindow(); } },
-    { label: 'Claude 채널 멈추기', click: () => { manager.stop(true); refreshExternal(); } },
     { type: 'separator' },
     { label: '종료', click: () => { quitting = true; app.quit(); } }
   ]);
@@ -584,6 +567,7 @@ function registerIpc() {
       clearInterval(statusPollTimer);
       statusPollTimer = setInterval(pollStatusUrl, 15000);
     }
+    if (before.deviceScale !== after.deviceScale) applyDeviceScale();
     if (['tgApiId', 'tgApiHash', 'chatId'].some((k) => before[k] !== after[k])) {
       chat.connect().catch(() => {});
     }

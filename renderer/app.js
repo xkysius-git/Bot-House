@@ -25,7 +25,7 @@
     settingIdx: 0
   };
 
-  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude'];
+  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
   const VIEWS = ['tamagotchi', 'house', 'usage', 'settings'];
   // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · USAGE · SETTINGS
   const TABS = ['house', 'tamagotchi', 'usage', 'settings'];
@@ -34,16 +34,19 @@
   const SETTING_ROWS = ['claudeRestart', 'claudeLog', 'settingsBtn', 'updateRow'];
   const CARE = ['pet', 'snack', 'cheer', 'sleep'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
+  // 장현님 11-29: MONS = 캐릭터 리스트 → ✓ 로 들어가기 → 안에서 하단 감정 3개 (◀ ▶ 고르기, ✓ 실행), 뒤로 = 리스트
   const EMOTE_BAR = [
     { act: 'pet', icon: '🤚', label: '쓰다듬기' },
     { act: 'snack', icon: '🍪', label: '간식' },
-    { act: 'cheer', icon: '✨', label: '응원' },
-    { act: 'sleep', icon: '🌙', label: '재우기' },
-    { emo: 'heart', icon: '💗', label: '하트' },
-    { emo: 'note', icon: '🎵', label: '노래' },
-    { emo: 'star', icon: '⭐', label: '반짝' },
-    { emo: 'excl', icon: '❗', label: '놀람' }
+    { act: 'sleep', icon: '🌙', label: '재우기' }
   ];
+  // 홀로그램·글자 크기 (장현님 11-29: 글자 최소 10pt). 기본 크기 글자 10px × 1.35 = 13.5px ≈ 10pt
+  const HOLO_SIZES = [
+    { id: 'normal', label: '보통', z: 1.35 },
+    { id: 'large', label: '크게', z: 1.55 },
+    { id: 'xlarge', label: '아주 크게', z: 1.75 }
+  ];
+  const DEVICE_SIZES = [{ v: 0.8, label: '작게' }, { v: 1, label: '보통' }];
   const isHolo = () => document.documentElement.classList.contains('ui-holo');
 
   const stateLabel = {
@@ -105,7 +108,7 @@
       const st = (app.bots[id] && app.bots[id].state) || 'idle';
       const anim = st === 'working' ? 'work' : st === 'offline' || (app.bots[id] && app.bots[id].sleeping) ? 'sleep' : 'idle';
       const step = Math.floor(app.avatarFrame / (anim === 'work' ? 3 : 6));
-      const size = Math.round(node.getBoundingClientRect().width) || 40;
+      const size = node.offsetWidth || 40; // 레이아웃 크기 (홀로그램 zoom 영향 없음)
       const dim = sheetDim(id);
       if (dim.h >= 256) {
         const k = size / 128;
@@ -658,6 +661,7 @@
     if (app.view === 'usage') loadUsage(false);
     else if (app.view === 'house') window.House.setSelected(app.selected);
     else if (app.view === 'settings') { openSheet('menu'); paintSettingSel(); }
+    if (app.view === 'tamagotchi' && isHolo()) { app.monsIn = false; paintMonsList(); }
     document.querySelectorAll('#holoTabs .holo-tab').forEach((b) => {
       b.classList.toggle('on', b.dataset.tab === TAB_OF[app.view]);
     });
@@ -696,6 +700,7 @@
     if (!bar.childElementCount) {
       bar.innerHTML = EMOTE_BAR.map((e, i) => `<span class="emo" data-i="${i}"><i>${e.icon}</i>${e.label}</span>`).join('');
     }
+
     app.emoIdx = ((app.emoIdx || 0) % EMOTE_BAR.length + EMOTE_BAR.length) % EMOTE_BAR.length;
     bar.querySelectorAll('.emo').forEach((n, i) => n.classList.toggle('sel', i === app.emoIdx));
     const cur = bar.querySelector('.emo.sel');
@@ -713,6 +718,85 @@
     else if (window.Tama.emote) window.Tama.emote(e.emo);
     const n = el('emoteBar') && el('emoteBar').querySelector('.emo.sel');
     if (n) { n.classList.remove('fire'); void n.offsetWidth; n.classList.add('fire'); }
+  }
+
+  /* MONS 캐릭터 리스트 */
+  function monsIds() {
+    const ids = app.botDefs.length ? app.botDefs.map((b) => b.id) : BOT_IDS;
+    return ids.filter((id) => BOT_IDS.includes(id) || app.botDefs.some((b) => b.id === id));
+  }
+
+  function paintMonsList() {
+    const list = el('monsList');
+    if (!list) return;
+    const ids = monsIds();
+    if (list.dataset.ids !== ids.join(',')) {
+      list.dataset.ids = ids.join(',');
+      list.innerHTML = ids.map((id) => {
+        const def = app.botDefs.find((b) => b.id === id) || { name: id, tagline: '' };
+        return `<div class="mons-row" data-id="${id}"><span class="avatar" data-bot="${id}"></span><b>${def.name}</b><em>${def.tagline || def.role || ''}</em><span class="mons-st"></span></div>`;
+      }).join('');
+    }
+    app.monsIdx = ((app.monsIdx || 0) % ids.length + ids.length) % ids.length;
+    list.querySelectorAll('.mons-row').forEach((row, i) => {
+      row.classList.toggle('sel', i === app.monsIdx);
+      const st = app.bots[row.dataset.id] || { state: 'idle' };
+      const s = row.querySelector('.mons-st');
+      s.textContent = stateLabel[st.state] || '쉬는 중';
+      s.dataset.state = st.state || 'idle';
+    });
+    const tv = el('tamaView');
+    if (tv) tv.classList.toggle('mons-in', !!app.monsIn);
+  }
+
+  function setMonsIn(on) {
+    app.monsIn = on;
+    if (on && window.Tama) { window.Tama.focus(monsIds()[app.monsIdx || 0]); app.emoIdx = 0; paintEmoteBar(); }
+    if (!on && window.Tama) app.monsIdx = Math.max(0, monsIds().indexOf(window.Tama.focusId()));
+    paintMonsList();
+  }
+
+  /* 기기 색 · 기기 크기 · 홀로그램 크기 (설정 창 안 버튼, 누르면 바로 적용·저장) */
+  function holoSize() {
+    return HOLO_SIZES.find((h) => h.id === app.settings.holoSize) || HOLO_SIZES[0];
+  }
+
+  function deviceScaleNow() {
+    return Math.abs(Number(app.settings.deviceScale) - 0.8) < 0.001 ? 0.8 : 1;
+  }
+
+  // 홀로그램은 기기 크기와 상관없이 같은 실제 크기 (작게 = 기기만 작아짐). 창은 기기 + 홀로그램이 딱 들어가게
+  function applyHoloSize() {
+    const s = deviceScaleNow();
+    const z = holoSize().z / s;
+    document.documentElement.style.setProperty('--hz', String(z));
+    const w = Math.round(300 + 478 * z + 18);
+    const h = Math.round(Math.max(470, 34 + 352 * z + 22));
+    document.documentElement.style.setProperty('--win-w', w + 'px');
+    document.documentElement.style.setProperty('--win-h', h + 'px');
+    if (bridge.device && bridge.device.configure) {
+      try { bridge.device.configure({ compact: { w, h }, expanded: { w, h } }); } catch (_) { /* 미리보기 */ }
+    }
+    paintDeviceRows();
+  }
+
+  function paintDeviceRows() {
+    const c = el('devColorBtn'), d = el('devSizeBtn'), hz = el('holoSizeBtn');
+    if (c && window.AimonDevice) c.querySelector('b').textContent = window.AimonDevice.colorLabel();
+    if (d) d.querySelector('b').textContent = (DEVICE_SIZES.find((o) => o.v === deviceScaleNow()) || DEVICE_SIZES[1]).label;
+    if (hz) hz.querySelector('b').textContent = holoSize().label;
+  }
+
+  async function cycleDeviceSize() {
+    const next = deviceScaleNow() === 1 ? 0.8 : 1;
+    app.settings = await bridge.saveSettings({ deviceScale: next });
+    applyHoloSize();
+  }
+
+  async function cycleHoloSize() {
+    const i = HOLO_SIZES.indexOf(holoSize());
+    app.settings = await bridge.saveSettings({ holoSize: HOLO_SIZES[(i + 1) % HOLO_SIZES.length].id });
+    applyHoloSize();
   }
 
   /* 설정 창 (홀로그램 안) — 아래 ◀ ▶ 로 항목 이동, ✓ 로 켜기/누르기 */
@@ -773,7 +857,10 @@
     if (app.focus === 'tabs') { stepTab(step); return; }
     const care = app.sheet === 'care';
     if (app.view === 'tamagotchi') {
-      if (isHolo()) { app.emoIdx = (app.emoIdx || 0) + step; paintEmoteBar(); }
+      if (isHolo()) {
+        if (app.monsIn) { app.emoIdx = (app.emoIdx || 0) + step; paintEmoteBar(); }
+        else { app.monsIdx = (app.monsIdx || 0) + step; paintMonsList(); }
+      }
       else if (care) moveCare(step); else stepBot(step);
     }
     else if (app.view === 'house' && isHolo() && window.House.focusBot) {
@@ -804,7 +891,7 @@
       if (app.view !== 'house' && !(app.view === 'tamagotchi' && isHolo())) return;
     }
     if (app.view === 'tamagotchi') {
-      if (isHolo()) runEmote();
+      if (isHolo()) { if (app.monsIn) runEmote(); else setMonsIn(true); }
       else if (app.sheet === 'care') runCare(); else openSheet('care');
     }
     else if (app.view === 'house' && isHolo() && window.House.focusBot) {
@@ -828,6 +915,7 @@
   // 뒤로: 열린 창(설정 창 → 팝오버 → 액정 시트)부터 닫고, 없으면 탭 줄로
   function holoBack() {
     if (!el('settingsModal').hidden) { el('settingsModal').hidden = true; return; }
+    if (app.view === 'tamagotchi' && isHolo() && app.monsIn) { setMonsIn(false); return; }
     if (app.view === 'house' && window.House.focused && window.House.focused()) { roomFocus(null); return; }
     if (!el('popover').hidden) { closePopover(); return; }
     if (app.sheet && app.view !== 'settings') { closeSheet(); return; }
@@ -842,24 +930,7 @@
     const ok = document.querySelector('.holo-key.ok');
     // 좌·우 키는 위/아래 반으로 나뉜 시소: 윗쪽 = 메뉴(탭) 전환, 아랫쪽 = 메뉴 안 이동 (홀로그램을 만지지 않고 조작)
     document.querySelectorAll('.holo-key[data-hkey="L"], .holo-key[data-hkey="R"]').forEach((k) => {
-      // 아랫쪽을 길게 누르면 (Mons 화면에서) 캐릭터 바꾸기 — 짧게는 감정 바 이동
-      if (k.dataset.half === 'bot') {
-        let t = null;
-        const stop = () => clearTimeout(t);
-        k.addEventListener('pointerdown', () => {
-          k.dataset.held = '';
-          if (app.view !== 'tamagotchi' || !isHolo() || !el('settingsModal').hidden) return;
-          t = setTimeout(() => {
-            k.dataset.held = '1';
-            if (window.Sfx) window.Sfx.play('click');
-            stepBot(k.dataset.hkey === 'L' ? -1 : 1);
-          }, 550);
-        });
-        k.addEventListener('pointerup', stop);
-        k.addEventListener('pointerleave', stop);
-      }
       k.addEventListener('click', () => {
-        if (k.dataset.held === '1') { k.dataset.held = ''; return; }
         if (window.Sfx) window.Sfx.play('click');
         const step = k.dataset.hkey === 'L' ? -1 : 1;
         if (k.dataset.half === 'top') { stepTab(step); setFocus('view'); paintSettingSel(); }
@@ -867,7 +938,7 @@
       });
     });
 
-    // 우측 하단 그립 = 뒤로가기
+    // 왼쪽 파팅 키 = 뒤로가기 (v21)
     const back = document.querySelector('.hb-back');
     if (back) back.addEventListener('click', () => { if (window.Sfx) window.Sfx.play('click'); holoBack(); });
 
@@ -877,7 +948,7 @@
     ok.addEventListener('pointerdown', () => {
       held = false;
       ok.classList.add('down');
-      timer = setTimeout(() => { held = true; ok.classList.add('hold'); holoBack(); }, 600);
+      // 길게 눌러 뒤로는 없앰: 뒤로는 좌측 뒤로가기 키 하나 (오이지 리뷰 11-29)
     });
     const end = (run) => {
       clearTimeout(timer);
@@ -1074,6 +1145,9 @@
       if (e.target === el('settingsModal')) el('settingsModal').hidden = true;
     });
     el('settingsSave').addEventListener('click', saveSettings);
+    el('devColorBtn').addEventListener('click', () => { if (window.AimonDevice) window.AimonDevice.nextColor(); paintDeviceRows(); });
+    el('devSizeBtn').addEventListener('click', cycleDeviceSize);
+    el('holoSizeBtn').addEventListener('click', cycleHoloSize);
     el('pickDir').addEventListener('click', async () => {
       const dir = await bridge.pickDir();
       if (dir) el('workDir').value = dir;
@@ -1151,12 +1225,7 @@
         if (e.key === 'Enter') okModal(); else moveModal(e.key === 'ArrowLeft' ? -1 : 1);
         return;
       }
-      // Mons 화면: 위·아래 = 캐릭터 바꾸기 (기기에서는 아래 ◀ ▶ 길게)
-      if (isHolo() && app.view === 'tamagotchi' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-        e.preventDefault();
-        stepBot(e.key === 'ArrowUp' ? -1 : 1);
-        return;
-      }
+
       // 홀로그램 3버튼과 같은 키: ← → = 이동, Enter = ✓
       if (el('settingsModal').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         e.preventDefault();
@@ -1176,7 +1245,7 @@
       }
       if (app.view !== 'tamagotchi' || app.sheet) return;
       const idx = Number(e.key);
-      if (idx >= 1 && idx <= 4) window.Tama.focus(BOT_IDS[idx - 1]);
+      if (idx >= 1 && idx <= BOT_IDS.length) window.Tama.focus(BOT_IDS[idx - 1]);
       else if (e.key === 'ArrowLeft') stepBot(-1);
       else if (e.key === 'ArrowRight') stepBot(1);
       else if (e.key === 'ArrowUp') stepView(-1);
@@ -1211,7 +1280,7 @@
       if (pop.contains(e.target)) return;
       if (e.target.closest('.status-chip') || e.target.closest('.bot-row')) return;
       if (e.target.closest('#scene')) return;
-      // 기기 키(가운데=열기/닫기, 아래=방 이동, 그립=뒤로)는 각자 상태창을 다룬다
+      // 기기 키(가운데=열기/닫기, 아래=방 이동, 왼쪽 키=뒤로)는 각자 상태창을 다룬다
       if (e.target.closest('.holo-key, .hb-top, .hb-back')) return;
       closePopover();
     });
@@ -1220,6 +1289,7 @@
   async function boot() {
     const init = await bridge.init();
     app.settings = init.settings || {};
+    window.__aimonSettings = app.settings;
     app.bots = init.bots || {};
     app.botDefs = init.botDefs || [];
     app.claude = init.claude || {};
@@ -1228,6 +1298,7 @@
     app.update = init.update || {};
 
     applyTheme(app.settings.theme || 'night');
+    applyHoloSize();
     if (window.Sfx) window.Sfx.setEnabled(app.settings.soundOn !== false);
     tickClock();
     setInterval(tickClock, 15000);
@@ -1259,10 +1330,11 @@
     setInterval(paintAvatars, 140);
     setInterval(() => { if (app.selected) renderAll(); }, 30000);
 
-    bridge.onBots((bots) => { app.bots = bots; window.House.setBots(bots); renderAll(); });
+    bridge.onBots((bots) => { app.bots = bots; window.House.setBots(bots); renderAll(); paintMonsList(); });
     bridge.onClaude((claude) => { app.claude = claude; renderClaudeCard(); });
     bridge.onLog((entry) => appendLog(entry));
-    bridge.onSettings((settings) => { app.settings = settings; applyTheme(settings.theme); });
+    bridge.onSettings((settings) => { app.settings = settings; window.__aimonSettings = settings; applyTheme(settings.theme); paintDeviceRows(); });
+    if (bridge.onPowerOn) bridge.onPowerOn(() => { if (window.AimonPower) window.AimonPower.on(); });
     bridge.onUsage((u) => { if (app.view === 'usage') renderUsage(u); });
     if (bridge.onUpdate) bridge.onUpdate((u) => { app.update = u; renderUpdate(); });
     loadUsage(false);
@@ -1290,9 +1362,10 @@
   document.addEventListener('pointercancel', () => document.querySelectorAll(SEL).forEach(release));
 })();
 
-/* 레이어 기기 (장현님 11-26): 오이지 아트 크롭 레이어. 색 4종은 기기 우클릭으로 바꾸고 기억 */
+/* 레이어 기기 (장현님 11-26): 오이지 아트 크롭 레이어. 색 4종은 SETUP > 설정 > 기기 색 (11-29) */
 (function () {
-  const root = document.documentElement, KEY = 'aimon.deviceColor', COLORS = ['gunmetal', 'obsidian', 'arctic', 'cobalt'];
+  const root = document.documentElement, KEY = 'aimon.deviceColor', COLORS = ['gunmetal', 'obsidian']; // v21 (LED 보정 + 좌측 뒤로가기)는 두 색만 (오이지 11-29)
+  const COLOR_NAMES = { gunmetal: '건메탈', obsidian: '옵시디언', arctic: '아크틱', cobalt: '코발트' };
   let c = 'gunmetal';
   try { const s = localStorage.getItem(KEY); if (COLORS.includes(s)) c = s; } catch (e) { /* 저장소 없으면 기본색 */ }
   root.classList.add('dev-art');
@@ -1302,14 +1375,76 @@
     root.dataset.dev = c;
     try { localStorage.setItem(KEY, c); } catch (err) { /* 무시 */ }
   };
-  // 윗면 버튼: 짧게 = 기본 동작, 길게(0.6초) = 보조 동작
+  window.AimonDevice = { nextColor, colorLabel: () => COLOR_NAMES[c] || c };
+
+  /* 전원 · 홀로그램 켜고 끄기 연출 (장현님 11-29)
+   * 홀로그램 끄기: 밝게 번쩍 → 가로 한 줄로 접힘 → 점 → 렌즈로 빨려 들어감. 켜기는 거꾸로 + 깜빡임
+   * 전원 끄기: 홀로그램 끄기 → 기기 LCD가 CRT처럼 꺼지고 LED 소등 → 창 숨김(트레이). 길게 누르면 완전 종료 */
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const bridge = window.botHouse || window.PreviewBridge || {};
+  let busy = false;
+  let pending = Promise.resolve(); // 연출이 끝나기 전에 또 누르면 앞 연출이 끝난 뒤에 이어서
+  const queue = (fn) => (pending = pending.then(fn, fn));
+  const holoOff = () => queue(holoOffNow);
+  const holoOn = () => queue(holoOnNow);
+  async function holoOffNow() {
+    if (root.classList.contains('holo-off')) return;
+    root.classList.add('holo-going-off');
+    if (window.Sfx) window.Sfx.play('collapse');
+    await wait(800);
+    root.classList.add('holo-off');
+    root.classList.remove('holo-going-off');
+  }
+  async function holoOnNow() {
+    if (!root.classList.contains('holo-off')) return;
+    root.classList.remove('holo-off');
+    root.classList.add('holo-coming-on');
+    if (window.Sfx) window.Sfx.play('expand');
+    await wait(1000);
+    root.classList.remove('holo-coming-on');
+  }
+  async function powerOff(quit) {
+    if (busy) return;
+    busy = true;
+    const holoWasOn = !root.classList.contains('holo-off');
+    await holoOff();
+    root.classList.add('power-going-off');
+    await wait(620);
+    root.classList.add('power-off');
+    root.classList.remove('power-going-off');
+    await wait(120);
+    if (quit || (window.__aimonSettings && window.__aimonSettings.minimizeToTray === false)) { if (bridge.quit) bridge.quit(); }
+    else if (bridge.hideWindow) bridge.hideWindow();
+    root.dataset.holoWasOn = holoWasOn ? '1' : '';
+    busy = false;
+  }
+  async function powerOn() {
+    if (!root.classList.contains('power-off')) return;
+    root.classList.remove('power-off');
+    root.classList.add('power-coming-on');
+    await wait(560);
+    root.classList.remove('power-coming-on');
+    if (root.dataset.holoWasOn !== '') await holoOn();
+  }
+  window.AimonPower = { off: () => powerOff(false), quit: () => powerOff(true), on: powerOn, holoOn, holoOff };
+
+  // 윗면 버튼: 왼쪽 = 전원 (짧게 끄기 · 길게 1초 완전 종료), 오른쪽 = 홀로그램 켜기/끄기
   document.querySelectorAll('.hb-top').forEach((b) => {
+    let t = null, held = false;
+    if (b.dataset.act === 'power') {
+      b.addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; powerOff(true); }, 1000); });
+      b.addEventListener('pointerleave', () => clearTimeout(t));
+    }
     b.addEventListener('click', () => {
+      clearTimeout(t);
       if (window.Sfx) window.Sfx.play('click');
-      if (b.dataset.act === 'color') nextColor();
-      else root.classList.toggle('holo-off');
+      if (b.dataset.act === 'power') { if (!held) powerOff(false); held = false; }
+      else if (root.classList.contains('holo-off')) holoOn(); else holoOff();
     });
   });
+  // 기기 LCD 내용은 축소된 아트보드(0.56배) 밖으로 꺼내 1도트=1px로 그린다 (오이지 11-29)
+  const lcdEl = document.getElementById('hbScreen'), devEl = document.getElementById('device');
+  if (lcdEl && devEl) devEl.appendChild(lcdEl);
   // 기기 LCD: 홀로그램 탭과 같이 바뀌는 아이콘·이름·쪽 점
   const tabs = [...document.querySelectorAll('#holoTabs .holo-tab')];
   const icon = document.getElementById('hbLcdIcon'), label = document.getElementById('hbLcdLabel'), dots = document.getElementById('hbLcdDots');
@@ -1327,12 +1462,7 @@
   paintLcd();
   tabs.forEach((t) => new MutationObserver(paintLcd).observe(t, { attributes: true, attributeFilter: ['class'] }));
   const base = document.getElementById('holoBase');
-  if (base) base.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-    c = COLORS[(COLORS.indexOf(c) + 1) % COLORS.length];
-    root.dataset.dev = c;
-    try { localStorage.setItem(KEY, c); } catch (err) { /* 무시 */ }
-  });
+  if (base) base.addEventListener('contextmenu', (e) => e.preventDefault());
 })();
 
 /* 캐릭터 화면 쪽 번호 (오이지 피드백 3210): 오른쪽 아래에 "현재 / 전체" */
@@ -1342,7 +1472,7 @@
   const tag = document.createElement('span');
   tag.className = 'tama-page';
   view.appendChild(tag);
-  const ids = ['oiji', 'takuan', 'sbji', 'claude'];
+  const ids = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
   setInterval(() => {
     if (!window.Tama || view.hidden) return;
     const i = ids.indexOf(window.Tama.focusId());

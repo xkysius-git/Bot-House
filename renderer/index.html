@@ -65,6 +65,7 @@
                           <div class="emote-bar" id="emoteBar" aria-label="감정표현 (아래 ◀ ▶ 로 고르고 ✓ 로 실행)"></div>
                         </div>
                         <div class="tama-quad" id="tamaQuad" hidden></div>
+                        <div class="mons-list" id="monsList" aria-label="캐릭터 (◀ ▶ 고르고 ✓ 들어가기)"></div>
                         <div class="tama-glass" aria-hidden="true"></div>
                       </div>
                     </div>
@@ -185,7 +186,7 @@
                         <span class="tama-btn-label">재우기</span>
                       </button>
                     </div>
-                    <p class="care-hint" id="careHint">← → 로 고르고 ✓ 로 실행 · 오른쪽 아래 그립 = 뒤로</p>
+                    <p class="care-hint" id="careHint">← → 로 고르고 ✓ 로 실행 · 왼쪽 뒤로가기 키 = 뒤로</p>
                   </section>
 
                   <!-- 액정 시트: 클로드 로그 -->
@@ -210,6 +211,7 @@
 
       <!-- 홀로그램 투사 빛 + 3버튼 본체 -->
       <div class="holo-cone" aria-hidden="true"></div>
+      <i class="holo-line" aria-hidden="true"></i>
       <i class="hb-loop" aria-hidden="true"></i>
       <div class="holo-base" id="holoBase">
         <i class="hb-grip l" aria-hidden="true"></i><i class="hb-grip r" aria-hidden="true"></i>
@@ -223,11 +225,11 @@
         <div class="hb-art-screen" id="hbScreen" aria-hidden="true"><i class="hb-lcd-icon" id="hbLcdIcon"></i><b class="hb-lcd-label" id="hbLcdLabel"></b><span class="hb-lcd-dots" id="hbLcdDots"></span></div>
         <i class="hb-art-lens" aria-hidden="true"></i>
         <i class="hb-glow l" aria-hidden="true"></i><i class="hb-glow ok" aria-hidden="true"></i><i class="hb-glow r" aria-hidden="true"></i>
-        <button class="hb-top a" type="button" data-act="color" title="기기 색 바꾸기 (4가지)" aria-label="기기 색 바꾸기"></button>
+        <button class="hb-top a" type="button" data-act="power" title="전원: 누르면 끄기(트레이) · 길게 누르면 완전 종료" aria-label="전원"></button>
         <button class="hb-top b" type="button" data-act="holo" title="홀로그램 화면 켜기/끄기" aria-label="홀로그램 켜기/끄기"></button>
         <!-- 눌렀을 때 켜지는 LED 그림 (오이지 아트: keyLTopOn 등) -->
         <i class="hb-on lt" aria-hidden="true"></i><i class="hb-on lb" aria-hidden="true"></i><i class="hb-on rt" aria-hidden="true"></i><i class="hb-on rb" aria-hidden="true"></i><i class="hb-on ok" aria-hidden="true"></i>
-        <!-- 우측 하단 그립 = 뒤로가기 -->
+        <!-- 왼쪽 파팅 뒤로가기 키 (v21) -->
         <button class="hb-back" type="button" title="뒤로" aria-label="뒤로가기"></button>
         <div class="holo-keys">
           <button class="holo-key half top" type="button" data-hkey="L" data-half="top" aria-label="이전 메뉴"></button><button class="holo-key half bot" type="button" data-hkey="L" data-half="bot" aria-label="메뉴 안 이전"></button>
@@ -329,6 +331,13 @@
         <label class="switch"><input type="checkbox" id="launchAtLogin"><span>윈도우 시작할 때 같이 실행</span></label>
       </div>
         <div id="themeSeg" hidden></div>
+
+      <div class="field dev-rows">
+        <label>기기</label>
+        <button class="dev-row" id="devColorBtn" type="button"><span>기기 색</span><b>-</b></button>
+        <button class="dev-row" id="devSizeBtn" type="button"><span>기기 크기</span><b>-</b></button>
+        <button class="dev-row" id="holoSizeBtn" type="button"><span>홀로그램 · 글자 크기</span><b>-</b></button>
+      </div>
 
       <div class="field">
         <label>앱 업데이트</label>

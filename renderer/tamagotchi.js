@@ -5,7 +5,7 @@
   'use strict';
 
   const W = 192;                       // 액정 논리 가로 (px)
-  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude'];
+  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
   const ATLAS = { idle: [0, 1], work: [6, 7, 8, 9], sleep: [10], walk: [2, 3, 4, 5] };
   const CARE_KEY = 'bothouse.care.v1';
   const HUD_TICK = 300;
@@ -470,10 +470,10 @@
     const lh = state.view.lh;
     // 액정에 비해 너무 크지 않게 (장현님 피드백: 1.0.3은 너무 큼)
     // 홀로그램 Mons 화면은 캐릭터가 주인공이라 크게 (장현님 11-27: 너무 작음)
-    if (lh > 210) return 100;
-    if (lh > 150) return 96;
-    if (lh > 92) return 72;
-    return 40;
+    // 128칸 시트는 정수배로만 (오이지 11-29: 100·96·72는 도트가 깨짐)
+    if (lh > 210) return 128;
+    if (lh > 92) return 64;
+    return 32;
   }
 
   function starField() {

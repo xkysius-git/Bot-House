@@ -20,15 +20,15 @@
   const LANE = 230;          // 방을 건널 때 걷는 바닥 줄
   const DRAW = 40;           // 캐릭터 표시 크기 (논리 px). 방이 주인공이라 작게 (장현님 11-27)
   const FLOAT = 10;          // 투사기 위로 떠 있는 높이
-  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude'];
+  const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct'];
   const ROOMS = ['bed', 'living', 'work'];
   const ROOM_X = { bed: 0, living: ROOM_W, work: ROOM_W * 2 };
   const OLD_ATLAS = { idle: [0, 1], walk: [2, 3, 4, 5], work: [6, 7, 8, 9], sleep: [10], emotion: [0, 1] };
   const NEW_ROWS = { idle: 0, emotion: 1, work: 2, sleep: 3, walk: 4 };
   const FPS = { walk: 8, idle: 2, work: 6, sleep: 1, emotion: 6 };
   const SPOTS = {
-    bed: [{ x: 28, y: 190 }, { x: 62, y: 194 }, { x: 98, y: 190 }, { x: 132, y: 194 }],
-    work: [{ x: 352, y: 212 }, { x: 386, y: 218 }, { x: 420, y: 212 }, { x: 454, y: 218 }]
+    bed: [{ x: 28, y: 190 }, { x: 62, y: 194 }, { x: 98, y: 190 }, { x: 132, y: 194 }, { x: 80, y: 214 }],
+    work: [{ x: 352, y: 212 }, { x: 386, y: 218 }, { x: 420, y: 212 }, { x: 454, y: 218 }, { x: 403, y: 238 }]
   };
   const LIVING_BOX = { x0: 182, x1: 298, y0: 198, y1: 236 };
   const HOLO = '#7ff6ff';
@@ -972,7 +972,7 @@
 
   function spotFor(room, idx, actor) {
     if (room === 'living') return randomLivingPoint(actor);
-    return SPOTS[room][idx % 4];
+    return SPOTS[room][idx % SPOTS[room].length];
   }
 
   function planTo(actor, room) {

@@ -1,0 +1,164 @@
+{
+ "canvas": {
+  "w": 627,
+  "h": 627
+ },
+ "screen": {
+  "x": 196,
+  "y": 129,
+  "w": 235,
+  "h": 201,
+  "changed": false,
+  "note": "v21에서 LCD 좌표 변화 없음 (196,129,235×201 그대로)"
+ },
+ "lens": {
+  "x": 520,
+  "y": 243,
+  "r": 37
+ },
+ "parts": {
+  "body": {
+   "x": 0,
+   "y": 0,
+   "w": 627,
+   "h": 627
+  },
+  "keyL": {
+   "x": 150,
+   "y": 326,
+   "w": 99,
+   "h": 211
+  },
+  "keyR": {
+   "x": 378,
+   "y": 334,
+   "w": 95,
+   "h": 203
+  },
+  "keyOK": {
+   "x": 239,
+   "y": 367,
+   "w": 142,
+   "h": 164
+  },
+  "btnA": {
+   "x": 224,
+   "y": 53,
+   "w": 104,
+   "h": 37
+  },
+  "btnB": {
+   "x": 345,
+   "y": 53,
+   "w": 90,
+   "h": 37
+  },
+  "btnAOn": {
+   "x": 224,
+   "y": 53,
+   "w": 104,
+   "h": 37
+  },
+  "btnBOn": {
+   "x": 345,
+   "y": 53,
+   "w": 90,
+   "h": 37
+  },
+  "keyLGlow": {
+   "x": 143,
+   "y": 320,
+   "w": 112,
+   "h": 223
+  },
+  "keyLTopOn": {
+   "x": 143,
+   "y": 320,
+   "w": 112,
+   "h": 223
+  },
+  "keyLBotOn": {
+   "x": 143,
+   "y": 320,
+   "w": 112,
+   "h": 223
+  },
+  "keyRGlow": {
+   "x": 372,
+   "y": 327,
+   "w": 107,
+   "h": 216
+  },
+  "keyRTopOn": {
+   "x": 372,
+   "y": 327,
+   "w": 107,
+   "h": 216
+  },
+  "keyRBotOn": {
+   "x": 372,
+   "y": 327,
+   "w": 107,
+   "h": 216
+  },
+  "keyOKGlow": {
+   "x": 233,
+   "y": 361,
+   "w": 155,
+   "h": 177
+  },
+  "keyOKOn": {
+   "x": 233,
+   "y": 361,
+   "w": 155,
+   "h": 177
+  },
+  "back": {
+   "x": 96,
+   "y": 178,
+   "w": 28,
+   "h": 110
+  },
+  "backOn": {
+   "x": 87,
+   "y": 169,
+   "w": 46,
+   "h": 128
+  },
+  "backGlow": {
+   "x": 87,
+   "y": 169,
+   "w": 46,
+   "h": 128
+  }
+ },
+ "back_click_area": {
+  "x": 94,
+  "y": 176,
+  "w": 32,
+  "h": 114,
+  "note": "파팅 패널 본체 + 좌우 2px 여유. back.png는 (96,178,28×110)"
+ },
+ "notes": "v21(2026-11-29) 기기 레이어. 좌표는 모두 627×627 body 기준 픽셀. body.png에는 키 면이 렌더 그대로 남아 있고(기존 납품본의 keyL·keyR과 같은 규칙), keyL/keyR/keyOK/btnA/btnB/back 레이어는 같은 픽셀 위에 그대로 겹칩니다. 눌림은 *On 레이어가 덮는 방식. keyOK도 v21부터 body에 면이 남습니다(기존 v19는 홈 처리).",
+ "files": [
+  "back.png",
+  "backGlow.png",
+  "backOn.png",
+  "body.png",
+  "btnA.png",
+  "btnAOn.png",
+  "btnB.png",
+  "btnBOn.png",
+  "keyL.png",
+  "keyLBotOn.png",
+  "keyLGlow.png",
+  "keyLTopOn.png",
+  "keyOK.png",
+  "keyOKGlow.png",
+  "keyOKOn.png",
+  "keyR.png",
+  "keyRBotOn.png",
+  "keyRGlow.png",
+  "keyRTopOn.png"
+ ]
+}

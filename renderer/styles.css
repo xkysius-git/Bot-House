@@ -1,4 +1,16 @@
 @font-face {
+  font-family: 'Galmuri11';
+  src: url('fonts/Galmuri11.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
   font-family: 'Press Start 2P';
   src: url('fonts/PressStart2P-Regular.ttf') format('truetype');
   font-display: swap;
@@ -2115,8 +2127,6 @@ html.preview.ui-holo.dev-art .stage { width: 792px; }
 html.preview.ui-holo.dev-art[data-win="wide"] .stage { width: 1152px; }
 html[data-dev="gunmetal"] { --dev-glow: #5fe8ff; --dev-body: url("../assets/device/gunmetal/body.png"); --dev-keyL: url("../assets/device/gunmetal/keyL.png"); --dev-keyR: url("../assets/device/gunmetal/keyR.png"); --dev-keyOK: url("../assets/device/gunmetal/keyOK.png"); --dev-btnA: url("../assets/device/gunmetal/btnA.png"); --dev-btnB: url("../assets/device/gunmetal/btnB.png"); }
 html[data-dev="obsidian"] { --dev-glow: #ffb347; --dev-body: url("../assets/device/obsidian/body.png"); --dev-keyL: url("../assets/device/obsidian/keyL.png"); --dev-keyR: url("../assets/device/obsidian/keyR.png"); --dev-keyOK: url("../assets/device/obsidian/keyOK.png"); --dev-btnA: url("../assets/device/obsidian/btnA.png"); --dev-btnB: url("../assets/device/obsidian/btnB.png"); }
-html[data-dev="arctic"] { --dev-glow: #6fe6ff; --dev-body: url("../assets/device/arctic/body.png"); --dev-keyL: url("../assets/device/arctic/keyL.png"); --dev-keyR: url("../assets/device/arctic/keyR.png"); --dev-keyOK: url("../assets/device/arctic/keyOK.png"); --dev-btnA: url("../assets/device/arctic/btnA.png"); --dev-btnB: url("../assets/device/arctic/btnB.png"); }
-html[data-dev="cobalt"] { --dev-glow: #9a7bff; --dev-body: url("../assets/device/cobalt/body.png"); --dev-keyL: url("../assets/device/cobalt/keyL.png"); --dev-keyR: url("../assets/device/cobalt/keyR.png"); --dev-keyOK: url("../assets/device/cobalt/keyOK.png"); --dev-btnA: url("../assets/device/cobalt/btnA.png"); --dev-btnB: url("../assets/device/cobalt/btnB.png"); }
 
 /* 홀로그램 창 LED 외곽선 (장현님 11-26, 오이지 시안): 둥근 창 + 밝은 LED 라인과 번짐 + 왼쪽 위 탭, 뒤 카드도 약한 LED 라인. 색은 기기 색을 따름 */
 .holo-led { display: none; }
@@ -2225,14 +2235,10 @@ html.ui-holo.dev-art .holo-base:has(.holo-key[data-hkey="R"].down) .hb-glow.r,
 html.ui-holo.dev-art .holo-base:has(.holo-key.ok.down) .hb-glow.ok { opacity: 1; transition: opacity .05s; }
 html[data-dev="gunmetal"] { --dev-keyLGlow: url("../assets/device/gunmetal/keyLGlow.png"); --dev-keyRGlow: url("../assets/device/gunmetal/keyRGlow.png"); --dev-keyOKGlow: url("../assets/device/gunmetal/keyOKGlow.png"); }
 html[data-dev="obsidian"] { --dev-keyLGlow: url("../assets/device/obsidian/keyLGlow.png"); --dev-keyRGlow: url("../assets/device/obsidian/keyRGlow.png"); --dev-keyOKGlow: url("../assets/device/obsidian/keyOKGlow.png"); }
-html[data-dev="arctic"] { --dev-keyLGlow: url("../assets/device/arctic/keyLGlow.png"); --dev-keyRGlow: url("../assets/device/arctic/keyRGlow.png"); --dev-keyOKGlow: url("../assets/device/arctic/keyOKGlow.png"); }
-html[data-dev="cobalt"] { --dev-keyLGlow: url("../assets/device/cobalt/keyLGlow.png"); --dev-keyRGlow: url("../assets/device/cobalt/keyRGlow.png"); --dev-keyOKGlow: url("../assets/device/cobalt/keyOKGlow.png"); }
 
 /* 피클 4색 홀로그램 에셋 (장현님 11-26): assets/holo/<색>/ — 기기 색 따라 창 프레임·탭 아이콘(켜짐/꺼짐)·헤더·주사선·투사 빛 교체 */
 html[data-dev="gunmetal"] { --h-card-frame: url("../assets/holo/gunmetal/card_frame.png"); --h-header-bar: url("../assets/holo/gunmetal/header_bar.png"); --h-scan-overlay: url("../assets/holo/gunmetal/scan_overlay.png"); --h-beam: url("../assets/holo/gunmetal/beam.png"); --h-tab-room-on: url("../assets/holo/gunmetal/tab_room_on.png"); --h-tab-room-off: url("../assets/holo/gunmetal/tab_room_off.png"); --h-tab-mons-on: url("../assets/holo/gunmetal/tab_mons_on.png"); --h-tab-mons-off: url("../assets/holo/gunmetal/tab_mons_off.png"); --h-tab-usage-on: url("../assets/holo/gunmetal/tab_usage_on.png"); --h-tab-usage-off: url("../assets/holo/gunmetal/tab_usage_off.png"); --h-tab-setup-on: url("../assets/holo/gunmetal/tab_setup_on.png"); --h-tab-setup-off: url("../assets/holo/gunmetal/tab_setup_off.png"); }
 html[data-dev="obsidian"] { --h-card-frame: url("../assets/holo/obsidian/card_frame.png"); --h-header-bar: url("../assets/holo/obsidian/header_bar.png"); --h-scan-overlay: url("../assets/holo/obsidian/scan_overlay.png"); --h-beam: url("../assets/holo/obsidian/beam.png"); --h-tab-room-on: url("../assets/holo/obsidian/tab_room_on.png"); --h-tab-room-off: url("../assets/holo/obsidian/tab_room_off.png"); --h-tab-mons-on: url("../assets/holo/obsidian/tab_mons_on.png"); --h-tab-mons-off: url("../assets/holo/obsidian/tab_mons_off.png"); --h-tab-usage-on: url("../assets/holo/obsidian/tab_usage_on.png"); --h-tab-usage-off: url("../assets/holo/obsidian/tab_usage_off.png"); --h-tab-setup-on: url("../assets/holo/obsidian/tab_setup_on.png"); --h-tab-setup-off: url("../assets/holo/obsidian/tab_setup_off.png"); }
-html[data-dev="arctic"] { --h-card-frame: url("../assets/holo/arctic/card_frame.png"); --h-header-bar: url("../assets/holo/arctic/header_bar.png"); --h-scan-overlay: url("../assets/holo/arctic/scan_overlay.png"); --h-beam: url("../assets/holo/arctic/beam.png"); --h-tab-room-on: url("../assets/holo/arctic/tab_room_on.png"); --h-tab-room-off: url("../assets/holo/arctic/tab_room_off.png"); --h-tab-mons-on: url("../assets/holo/arctic/tab_mons_on.png"); --h-tab-mons-off: url("../assets/holo/arctic/tab_mons_off.png"); --h-tab-usage-on: url("../assets/holo/arctic/tab_usage_on.png"); --h-tab-usage-off: url("../assets/holo/arctic/tab_usage_off.png"); --h-tab-setup-on: url("../assets/holo/arctic/tab_setup_on.png"); --h-tab-setup-off: url("../assets/holo/arctic/tab_setup_off.png"); }
-html[data-dev="cobalt"] { --h-card-frame: url("../assets/holo/cobalt/card_frame.png"); --h-header-bar: url("../assets/holo/cobalt/header_bar.png"); --h-scan-overlay: url("../assets/holo/cobalt/scan_overlay.png"); --h-beam: url("../assets/holo/cobalt/beam.png"); --h-tab-room-on: url("../assets/holo/cobalt/tab_room_on.png"); --h-tab-room-off: url("../assets/holo/cobalt/tab_room_off.png"); --h-tab-mons-on: url("../assets/holo/cobalt/tab_mons_on.png"); --h-tab-mons-off: url("../assets/holo/cobalt/tab_mons_off.png"); --h-tab-usage-on: url("../assets/holo/cobalt/tab_usage_on.png"); --h-tab-usage-off: url("../assets/holo/cobalt/tab_usage_off.png"); --h-tab-setup-on: url("../assets/holo/cobalt/tab_setup_on.png"); --h-tab-setup-off: url("../assets/holo/cobalt/tab_setup_off.png"); }
 html.ui-holo.dev-art .holo-led { border-image: var(--h-card-frame) 40 22 22 22 stretch; border-width: 20px 14px 14px 14px; inset: -14px -6px -6px -6px; filter: drop-shadow(0 0 5px var(--dev-glow, #7fe6ff)); }
 html.ui-holo.dev-art .holo-tab[data-tab="room"], html.ui-holo.dev-art .hb-lcd-icon[data-tab="room"] { --ic: var(--h-tab-room-off); }
 html.ui-holo.dev-art .holo-tab.on[data-tab="room"], html.ui-holo.dev-art .hb-lcd-icon[data-tab="room"] { --ic: var(--h-tab-room-on); }
@@ -2383,8 +2389,6 @@ html.ui-holo.dev-art .holo-key, html.ui-holo.dev-art .hb-top, html.ui-holo.dev-a
 /* 3) LED: 눌린 키만 오이지의 LED ON 그림을 덮는다 (예전 drop-shadow 빛 대신) */
 html[data-dev="gunmetal"] { --dev-keyLTopOn: url("../assets/device/gunmetal/keyLTopOn.png"); --dev-keyLBotOn: url("../assets/device/gunmetal/keyLBotOn.png"); --dev-keyRTopOn: url("../assets/device/gunmetal/keyRTopOn.png"); --dev-keyRBotOn: url("../assets/device/gunmetal/keyRBotOn.png"); --dev-keyOKOn: url("../assets/device/gunmetal/keyOKOn.png"); --dev-btnAOn: url("../assets/device/gunmetal/btnAOn.png"); --dev-btnBOn: url("../assets/device/gunmetal/btnBOn.png"); }
 html[data-dev="obsidian"] { --dev-keyLTopOn: url("../assets/device/obsidian/keyLTopOn.png"); --dev-keyLBotOn: url("../assets/device/obsidian/keyLBotOn.png"); --dev-keyRTopOn: url("../assets/device/obsidian/keyRTopOn.png"); --dev-keyRBotOn: url("../assets/device/obsidian/keyRBotOn.png"); --dev-keyOKOn: url("../assets/device/obsidian/keyOKOn.png"); --dev-btnAOn: url("../assets/device/obsidian/btnAOn.png"); --dev-btnBOn: url("../assets/device/obsidian/btnBOn.png"); }
-html[data-dev="arctic"] { --dev-keyLTopOn: url("../assets/device/arctic/keyLTopOn.png"); --dev-keyLBotOn: url("../assets/device/arctic/keyLBotOn.png"); --dev-keyRTopOn: url("../assets/device/arctic/keyRTopOn.png"); --dev-keyRBotOn: url("../assets/device/arctic/keyRBotOn.png"); --dev-keyOKOn: url("../assets/device/arctic/keyOKOn.png"); --dev-btnAOn: url("../assets/device/arctic/btnAOn.png"); --dev-btnBOn: url("../assets/device/arctic/btnBOn.png"); }
-html[data-dev="cobalt"] { --dev-keyLTopOn: url("../assets/device/cobalt/keyLTopOn.png"); --dev-keyLBotOn: url("../assets/device/cobalt/keyLBotOn.png"); --dev-keyRTopOn: url("../assets/device/cobalt/keyRTopOn.png"); --dev-keyRBotOn: url("../assets/device/cobalt/keyRBotOn.png"); --dev-keyOKOn: url("../assets/device/cobalt/keyOKOn.png"); --dev-btnAOn: url("../assets/device/cobalt/btnAOn.png"); --dev-btnBOn: url("../assets/device/cobalt/btnBOn.png"); }
 .hb-on, .hb-back { display: none; }
 html.ui-holo.dev-art .hb-on { display: block; position: absolute; pointer-events: none; opacity: 0; transition: opacity .3s ease-out; background: var(--on) 0 0 / 100% 100% no-repeat; z-index: 6; }
 html.ui-holo.dev-art .hb-on.lt { left: 143px; top: 320px; width: 112px; height: 223px; --on: var(--dev-keyLTopOn); }
@@ -2527,3 +2531,273 @@ html.ui-holo .tama-bubble.side::after { display: none; }
 /* 13) ROOM 클로즈업 상태 카드: 오른쪽 고정 */
 html.ui-holo .lcd > .popover.dock { left: auto !important; right: 10px; width: 40%; max-width: 200px; }
 html.ui-holo .lcd > .popover.dock #popToggle { display: none; }
+
+/* ================================================================
+   v1.0.21 (장현님 11-29)
+   ================================================================ */
+/* 1) 홀로그램 크게: 화면 전체를 --hz 배로 (설정 > 홀로그램·글자 크기). 기기는 그대로, 창은 app.js가 맞춤 */
+html.ui-holo.dev-art .screen {
+  zoom: var(--hz, 1);
+  left: calc(300px / var(--hz, 1));
+  top: calc(34px / var(--hz, 1));
+}
+html.ui-holo.dev-art .holo-cone,
+html.ui-holo.dev-art[data-win="wide"] .holo-cone { top: 34px; height: calc(352px * var(--hz, 1)); width: 52px; }
+html.preview.ui-holo.dev-art .stage,
+html.preview.ui-holo.dev-art[data-win="wide"] .stage { width: var(--win-w, 792px); height: var(--win-h, 440px); }
+
+/* 2) 글자 최소 10px (x 홀로그램 1.35배 = 13.5px, 약 10pt) */
+html.ui-holo .lcd-clock { font-size: 10px; }
+html.ui-holo .lcd > .modal .modal-card,
+html.ui-holo .lcd > .modal .field > label,
+html.ui-holo .lcd > .modal .desc,
+html.ui-holo .lcd > .modal .advanced summary,
+html.ui-holo .lcd > .modal .switch,
+html.ui-holo .lcd > .modal input[type="text"],
+html.ui-holo .lcd .ghost,
+html.ui-holo .lcd .primary,
+html.ui-holo .lcd > .popover .kv.tight > div,
+html.ui-holo .lcd > .popover .popover-log,
+html.ui-holo .lcd > .popover .popover-name { font-size: 10px; }
+html.ui-holo .lcd > .modal .modal-head h2 { font-size: 11px; }
+
+/* 설정 창: 기기 색 · 기기 크기 · 홀로그램 크기 줄 */
+html.ui-holo .lcd > .modal .dev-rows { display: flex; flex-direction: column; gap: 3px; }
+html.ui-holo .lcd > .modal .dev-row {
+  display: flex; justify-content: space-between; align-items: center; width: 100%;
+  font: 700 10px/1.2 'Galmuri11', monospace; color: var(--holo-ink);
+  padding: 4px 7px; border: 1px solid rgba(127, 230, 255, .3); background: rgba(70, 230, 255, .06); border-radius: 0;
+}
+html.ui-holo .lcd > .modal .dev-row b { color: var(--holo-edge); }
+html.ui-holo .lcd > .modal .dev-row b::before { content: '\25C0  '; opacity: .5; }
+html.ui-holo .lcd > .modal .dev-row b::after { content: '  \25B6'; opacity: .5; }
+
+/* 3) 기기 LCD: 글자 빼고 아이콘·쪽 점 크게 */
+html.ui-holo.dev-art .hb-lcd-label { display: none; }
+html.ui-holo.dev-art .hb-art-screen { gap: 18px; }
+html.ui-holo.dev-art .hb-lcd-icon { width: 92px; height: 92px; filter: drop-shadow(0 0 10px var(--dev-glow, #7fe6ff)); }
+html.ui-holo.dev-art .hb-lcd-dots { gap: 12px; }
+html.ui-holo.dev-art .hb-lcd-dots i { width: 15px; height: 15px; border-radius: 0; background: rgba(255, 255, 255, .22); }
+html.ui-holo.dev-art .hb-lcd-dots i.on { background: var(--dev-glow, #7fe6ff); box-shadow: 0 0 10px var(--dev-glow, #7fe6ff); }
+
+/* 4) MONS 캐릭터 리스트 -> 확인으로 들어가기. 안에서는 하단 감정 바 */
+.mons-list { display: none; }
+html.ui-holo #tamaView:not(.mons-in) .mons-list {
+  display: flex; flex-direction: column; gap: 5px; justify-content: center;
+  position: absolute; inset: 0; z-index: 6; padding: 8px 12px;
+  background: rgba(4, 18, 38, .9);
+}
+html.ui-holo #tamaView:not(.mons-in) .emote-bar,
+html.ui-holo #tamaView:not(.mons-in) .tama-page { display: none !important; }
+html.ui-holo #tamaView:not(.mons-in) .tama-focus { visibility: hidden; }
+html.ui-holo .mons-row {
+  display: grid; grid-template-columns: 36px auto 1fr auto; align-items: center; gap: 10px;
+  padding: 2px 10px; border: 1px solid rgba(127, 230, 255, .25); background: rgba(6, 22, 44, .6);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+html.ui-holo .mons-row .avatar { width: 36px; height: 36px; }
+html.ui-holo .mons-row b { font: 700 12px/1 'Galmuri11', monospace; color: #eafcff; }
+html.ui-holo .mons-row em { font: 400 10px/1.2 'Galmuri11', monospace; font-style: normal; color: #b9eef8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ui-holo .mons-row .mons-st { font: 700 10px/1 'Galmuri11', monospace; padding: 3px 7px; border: 1px solid rgba(127, 230, 255, .4); color: #b9eef8; }
+html.ui-holo .mons-row .mons-st[data-state="working"] { color: #ffe37a; border-color: rgba(255, 227, 122, .6); }
+html.ui-holo .mons-row .mons-st[data-state="offline"] { opacity: .55; }
+html.ui-holo .mons-row.sel { border-color: var(--holo-edge, #7fe6ff); background: rgba(70, 230, 255, .16); box-shadow: inset 0 0 12px rgba(80, 200, 255, .35); }
+html.ui-holo .mons-row.sel b::before { content: '\25B6  '; color: var(--holo-edge, #7fe6ff); }
+
+/* 5) 홀로그램 켜기/끄기: CRT처럼 접히고 렌즈로 빨려 들어감 */
+html.ui-holo.dev-art .screen, html.ui-holo.dev-art .holo-cone { transition: none; transform-origin: 50% 50%; }
+html.ui-holo.dev-art .holo-cone { transform-origin: 0 50%; }
+html.ui-holo.dev-art.holo-off .screen { opacity: 0; transform: scale(0, .01); }
+html.ui-holo.dev-art.holo-off .holo-cone { opacity: 0; transform: scaleX(0); }
+html.ui-holo.dev-art.holo-going-off .screen { animation: crtOff .56s cubic-bezier(.5, 0, .9, .4) both; }
+html.ui-holo.dev-art.holo-going-off .holo-cone { animation: coneOff .56s ease-in both; }
+html.ui-holo.dev-art.holo-going-off .hb-art-lens { animation: lensFlash .56s ease-out both; }
+html.ui-holo.dev-art.holo-coming-on .screen { animation: crtOn .76s cubic-bezier(.2, .7, .2, 1) both; }
+html.ui-holo.dev-art.holo-coming-on .holo-cone { animation: coneOn .5s ease-out both; }
+html.ui-holo.dev-art.holo-coming-on .hb-art-lens { animation: lensFlash .5s ease-out both; }
+@keyframes crtOff {
+  0%   { opacity: 1; transform: none; filter: brightness(1); }
+  16%  { opacity: 1; transform: scale(1.015, 1.03); filter: brightness(1.9) saturate(1.4); }
+  52%  { opacity: 1; transform: scale(1, .012); filter: brightness(3.2); }
+  78%  { opacity: 1; transform: scale(.03, .012) translateX(-40%); filter: brightness(3.2); }
+  100% { opacity: 0; transform: scale(0, 0) translateX(-60%); filter: brightness(3); }
+}
+@keyframes crtOn {
+  0%   { opacity: 0; transform: scale(0, .012) translateX(-40%); filter: brightness(3); }
+  14%  { opacity: 1; transform: scale(.06, .012); filter: brightness(3.2); }
+  36%  { opacity: 1; transform: scale(1, .012); filter: brightness(3); }
+  60%  { opacity: 1; transform: scale(1.01, 1.04); filter: brightness(1.7); }
+  68%  { opacity: .35; transform: none; }
+  74%  { opacity: 1; }
+  82%  { opacity: .55; filter: brightness(1.3); }
+  90%  { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+@keyframes coneOff { 0% { opacity: .9; transform: none; } 50% { opacity: 1; transform: scaleY(.06); } 100% { opacity: 0; transform: scale(0, .02); } }
+@keyframes coneOn { 0% { opacity: 0; transform: scale(0, .02); } 45% { opacity: 1; transform: scaleY(.06); } 100% { opacity: .9; transform: none; } }
+@keyframes lensFlash { 0% { opacity: .6; transform: scale(1); } 35% { opacity: 1; transform: scale(1.5); filter: brightness(2); } 100% { opacity: .6; transform: scale(1); } }
+
+/* 6) 전원 끄기/켜기: 기기 LCD가 CRT처럼 꺼지고 LED 소등 -> 트레이. 다시 열면 켜짐 */
+html.ui-holo.dev-art.power-going-off .hb-art-screen { animation: lcdOff .5s cubic-bezier(.5, 0, .9, .4) both; }
+html.ui-holo.dev-art.power-going-off .hb-art-lens,
+html.ui-holo.dev-art.power-off .hb-art-lens { animation: none; opacity: 0; transition: opacity .3s; }
+html.ui-holo.dev-art.power-going-off .hb-art-body { filter: brightness(.82); transition: filter .5s; }
+html.ui-holo.dev-art.power-off .hb-art-screen { opacity: 0; animation: none; }
+html.ui-holo.dev-art.power-off .hb-art-body { filter: brightness(.82); }
+html.ui-holo.dev-art.power-coming-on .hb-art-screen { animation: lcdOn .56s ease-out both; }
+@keyframes lcdOff {
+  0%   { opacity: 1; transform: none; filter: brightness(1); }
+  30%  { opacity: 1; transform: scale(1, .03); filter: brightness(3); }
+  70%  { opacity: 1; transform: scale(.04, .03); filter: brightness(3); }
+  100% { opacity: 0; transform: scale(0, 0); }
+}
+@keyframes lcdOn {
+  0%   { opacity: 0; transform: scale(.04, .03); filter: brightness(3); }
+  30%  { opacity: 1; transform: scale(1, .03); filter: brightness(3); }
+  60%  { opacity: 1; transform: none; filter: brightness(2); }
+  75%  { opacity: .4; }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ui-holo.dev-art .screen, html.ui-holo.dev-art .holo-cone, html.ui-holo.dev-art .hb-art-screen { animation-duration: .01s !important; }
+}
+
+/* 7) 캐릭터 5명: ROOM 아래 이름표 한 줄, MONS 리스트 간격 */
+html.ui-holo .statusbar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 4px !important; }
+html.ui-holo .statusbar .status-chip { flex: 1 1 0; min-width: 0; padding-left: 5px; padding-right: 5px; gap: 4px; }
+html.ui-holo .statusbar .status-chip .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+html.ui-holo #tamaView:not(.mons-in) .mons-list { gap: 4px; padding: 6px 12px; }
+
+/* 8) 투사 빔: 렌즈(기기 안 267,178)에서 홀로그램 왼쪽 변 전체로 퍼지는 빛 (장현님 11-29 '홀로그램이랑 빔 연결') */
+html.ui-holo.dev-art .holo-cone,
+html.ui-holo.dev-art[data-win="wide"] .holo-cone {
+  display: block; left: 267px; top: 34px; width: 37px; height: calc(352px * var(--hz, 1));
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, color-mix(in srgb, var(--dev-glow, #7fe6ff) 90%, white) 0%, color-mix(in srgb, var(--dev-glow, #7fe6ff) 55%, transparent) 35%, color-mix(in srgb, var(--dev-glow, #7fe6ff) 22%, transparent) 100%);
+  clip-path: polygon(0 142px, 100% 0, 100% 100%, 0 146px);
+  mix-blend-mode: screen; opacity: .9; filter: drop-shadow(0 0 8px var(--dev-glow, #7fe6ff));
+  transform-origin: 0 144px; z-index: 3; pointer-events: none;
+  animation: beamHum 2.6s ease-in-out infinite;
+}
+@keyframes beamHum { 0%, 100% { opacity: .78; } 50% { opacity: .95; } }
+
+/* 9) 홀로그램 켜기/끄기 다시 (장현님 11-29 4565): 렌즈에서 선이 뻗음 -> 그 선 높이에서 위아래로 면(빔과 함께) -> 내용 들어옴. 끄기는 거꾸로
+   렌즈 중심 = 기기 기준 y 178. 화면·빔 모두 이 높이를 축으로 펼치고 접는다 */
+.holo-line { display: none; }
+html.ui-holo.dev-art .holo-line {
+  display: block; position: absolute; pointer-events: none; z-index: 22;
+  left: 276px; top: 176px; height: 4px; width: calc(24px + 478px * var(--hz, 1));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(0, 0, 0, .35) 7px 8px),
+    linear-gradient(180deg, color-mix(in srgb, var(--dev-glow, #7fe6ff) 70%, transparent) 0 1px, #fff 1px 3px, color-mix(in srgb, var(--dev-glow, #7fe6ff) 70%, transparent) 3px 4px);
+  filter: drop-shadow(0 0 4px var(--dev-glow, #7fe6ff)) drop-shadow(0 0 10px var(--dev-glow, #7fe6ff));
+  image-rendering: pixelated; transform-origin: 0 50%; opacity: 0; clip-path: inset(0 100% 0 0);
+}
+html.ui-holo.dev-art .screen { transform-origin: 50% calc(144px / var(--hz, 1)); }
+html.ui-holo.dev-art .holo-cone, html.ui-holo.dev-art[data-win="wide"] .holo-cone { transform-origin: 0 144px; }
+html.ui-holo.dev-art.holo-off .screen { opacity: 0; transform: scaleY(.004); }
+html.ui-holo.dev-art.holo-off .holo-cone { opacity: 0; transform: scaleY(.02); }
+
+html.ui-holo.dev-art.holo-coming-on .holo-line { animation: lineOn 1s linear both; }
+html.ui-holo.dev-art.holo-coming-on .screen { animation: planeOn 1s linear both; }
+html.ui-holo.dev-art.holo-coming-on .holo-cone { animation: beamOn 1s linear both; }
+html.ui-holo.dev-art.holo-coming-on .screen .lcd-body,
+html.ui-holo.dev-art.holo-coming-on .screen .lcd-top { animation: contentOn 1s linear both; }
+html.ui-holo.dev-art.holo-coming-on .hb-art-lens { animation: lensFlash .4s ease-out both; }
+
+html.ui-holo.dev-art.holo-going-off .holo-line { animation: lineOff .8s linear both; }
+html.ui-holo.dev-art.holo-going-off .screen { animation: planeOff .8s linear both; }
+html.ui-holo.dev-art.holo-going-off .holo-cone { animation: beamOff .8s linear both; }
+html.ui-holo.dev-art.holo-going-off .screen .lcd-body,
+html.ui-holo.dev-art.holo-going-off .screen .lcd-top { animation: contentOff .8s linear both; }
+html.ui-holo.dev-art.holo-going-off .hb-art-lens { animation: lensFlash .8s ease-out both; }
+
+/* 켜기 1초: 0~25% 선 뻗기, 25~55% 면 펼치기(빔 같이), 55~100% 내용 들어오며 깜빡 */
+@keyframes lineOn {
+  0%   { opacity: 1; clip-path: inset(0 100% 0 0); animation-timing-function: steps(12, end); }
+  25%  { opacity: 1; clip-path: inset(0 0 0 0); }
+  32%  { opacity: .6; clip-path: inset(0 0 0 0); }
+  36%  { opacity: 1; clip-path: inset(0 0 0 0); }
+  55%  { opacity: 0; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+@keyframes planeOn {
+  0%, 24% { opacity: 0; transform: scaleY(.004); filter: brightness(2.6); }
+  25%  { opacity: 1; transform: scaleY(.004); animation-timing-function: steps(9, end); }
+  52%  { opacity: 1; transform: scaleY(1.015); filter: brightness(1.8); }
+  57%  { transform: scaleY(1); }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+@keyframes beamOn {
+  0%, 24% { opacity: 0; transform: scaleY(.02); }
+  25%  { opacity: 1; transform: scaleY(.02); animation-timing-function: steps(9, end); }
+  52%  { opacity: 1; transform: scaleY(1.015); }
+  57%, 100% { opacity: .9; transform: none; }
+}
+@keyframes contentOn {
+  0%, 55% { opacity: 0; }
+  64%  { opacity: .7; }
+  68%  { opacity: .15; }
+  76%  { opacity: 1; }
+  82%  { opacity: .5; }
+  90%, 100% { opacity: 1; }
+}
+/* 끄기 0.8초: 0~25% 내용 빠짐, 25~55% 면이 선으로 접힘(빔 같이), 55~100% 선이 렌즈로 들어감 */
+@keyframes contentOff {
+  0%   { opacity: 1; }
+  8%   { opacity: .4; }
+  14%  { opacity: .9; }
+  25%, 100% { opacity: 0; }
+}
+@keyframes planeOff {
+  0%, 25% { opacity: 1; transform: none; filter: brightness(1); animation-timing-function: steps(8, end); }
+  53%  { opacity: 1; transform: scaleY(.004); filter: brightness(2.6); }
+  55%, 100% { opacity: 0; transform: scaleY(.004); }
+}
+@keyframes beamOff {
+  0%, 25% { opacity: .9; transform: none; animation-timing-function: steps(8, end); }
+  53%  { opacity: 1; transform: scaleY(.02); }
+  55%, 100% { opacity: 0; transform: scaleY(.02); }
+}
+@keyframes lineOff {
+  0%, 52% { opacity: 0; clip-path: inset(0 0 0 0); }
+  53%  { opacity: 1; clip-path: inset(0 0 0 0); animation-timing-function: steps(10, end); }
+  95%  { opacity: 1; clip-path: inset(0 100% 0 0); }
+  100% { opacity: 0; clip-path: inset(0 100% 0 0); }
+}
+
+/* 10) 홀로그램 글자 전부 픽셀 폰트 (장현님 11-29 4571). Galmuri11 (OFL, fonts/Galmuri-OFL.md) */
+html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'Galmuri11', monospace !important; }
+html.ui-holo .screen { -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; }
+
+/* 11) 오이지 리뷰 반영 (11-29 4585) */
+/* 기기 액정: 아트보드 밖 스테이지 레이어, 1도트=1px. 위치 = 아트 (196,129,235x201) x 0.56 + (-24,42) */
+html.ui-holo.dev-art .device > .hb-art-screen {
+  position: absolute; z-index: 30; left: 86px; top: 114px; width: 132px; height: 113px; gap: 9px;
+  border-radius: 12px 12px 26px 26px / 12px 12px 34px 34px;
+}
+html.ui-holo.dev-art .device > .hb-art-screen .hb-lcd-icon { width: 64px; height: 64px; image-rendering: pixelated; filter: drop-shadow(0 0 4px var(--dev-glow, #7fe6ff)); }
+html.ui-holo.dev-art .device > .hb-art-screen .hb-lcd-dots { gap: 6px; }
+html.ui-holo.dev-art .device > .hb-art-screen .hb-lcd-dots i { width: 8px; height: 8px; }
+/* 주사선 마스크는 글자에서 빼고 배경 효과(.holo-fx)만 */
+html.ui-holo .lcd { -webkit-mask-image: none; }
+/* 움직임 줄이기 설정: 켜기/끄기는 바로 바뀜 */
+@media (prefers-reduced-motion: reduce) {
+  html.ui-holo.dev-art .holo-line, html.ui-holo.dev-art .screen, html.ui-holo.dev-art .screen *, html.ui-holo.dev-art .holo-cone, html.ui-holo.dev-art .hb-art-screen, html.ui-holo.dev-art .hb-art-lens { animation: none !important; }
+}
+
+/* 12) 좌측 파팅 뒤로가기 키 (오이지 v21, body 627 기준 art 96,178 28x110 / On·Glow 87,169 46x128).
+   히트박스는 아트보다 넓게: 70,166 86x136 (화면 약 48x76px). 오른쪽 그립 히트영역은 폐기 */
+html.ui-holo.dev-art .hb-back {
+  left: 70px; top: 166px; width: 86px; height: 136px; transform: none; border-radius: 0;
+  background: var(--dev-back) 26px 12px / 28px 110px no-repeat;
+}
+html.ui-holo.dev-art .hb-back::after {
+  content: ''; position: absolute; left: 17px; top: 3px; width: 46px; height: 128px; pointer-events: none;
+  background: var(--dev-backOn) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity .25s ease-out;
+}
+html.ui-holo.dev-art .hb-back.down { background: var(--dev-back) 26px 15px / 28px 110px no-repeat; box-shadow: none; }
+html.ui-holo.dev-art .hb-back.down::after, html.ui-holo.dev-art .hb-back.pop::after { opacity: 1; transition: none; }
+html[data-dev="gunmetal"] { --dev-back: url("../assets/device/gunmetal/back.png"); --dev-backOn: url("../assets/device/gunmetal/backOn.png"); }
+html[data-dev="obsidian"] { --dev-back: url("../assets/device/obsidian/back.png"); --dev-backOn: url("../assets/device/obsidian/backOn.png"); }

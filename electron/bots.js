@@ -44,6 +44,17 @@ const BOTS = [
     seat: { x: 448, y: 178 },
     home: { x: 120, y: 230 },
     tagline: '작업 실행'
+  },
+  {
+    // 장현님 11-29 추가. 그룹방에는 장현님 계정으로 "[Instinct] …" 로 말함 (main.js applyChatSignal)
+    id: 'instinct',
+    name: '인스팅트',
+    role: 'Instinct · 감각 탐색',
+    handle: '@xky_instinct_bot',
+    color: '#1EAC7A',
+    seat: { x: 420, y: 200 },
+    home: { x: 160, y: 244 },
+    tagline: '조사 · 교재'
   }
 ];
 
