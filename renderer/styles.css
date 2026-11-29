@@ -3039,3 +3039,33 @@ html.ui-holo.dev-art.dev-clear .holo-cone::before {
 
 /* 새 기기는 LCD 그림이 본체에 있음 → 앱이 그리던 LCD 아이콘·글자 숨김 */
 html.dev-clear .hb-lcd-icon, html.dev-clear .hb-lcd-label, html.dev-clear .hb-lcd-dots, html.dev-clear #hbScreen { display: none !important; }
+
+/* ================================================================
+   21) 'clear' 홀로그램 느낌 (장현님 5105: 잘림 + 홀로그램 느낌 없음)
+   빛으로 쏜 화면: 어두운 곳은 비치고(screen 합성) 밝은 곳만 빛남 + 시안 물듦 + 스캔라인 + 가장자리 옅어짐 + 색 어긋남
+   ================================================================ */
+html.ui-holo.dev-art.dev-clear .screen { mix-blend-mode: screen; }
+html.ui-holo.dev-art.dev-clear .lcd {
+  background: rgba(0, 40, 60, .22);
+  filter: saturate(.7) brightness(1.12) contrast(1.05);
+  -webkit-mask-image: radial-gradient(150% 150% at 50% 50%, #000 70%, rgba(0, 0, 0, .6) 100%);
+}
+html.ui-holo.dev-art.dev-clear .lcd::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 30;
+  background:
+    repeating-linear-gradient(180deg, rgba(160, 250, 255, .10) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(24, 248, 248, .16), rgba(7, 98, 209, .12));
+  mix-blend-mode: screen;
+  animation: holoScanDrift 6s linear infinite;
+}
+@keyframes holoScanDrift { from { background-position: 0 0, 0 0; } to { background-position: 0 60px, 0 0; } }
+html.ui-holo.dev-art.dev-clear .screen :is(span, b, p, time, div):not(:has(*)) {
+  text-shadow: -1px 0 rgba(255, 60, 120, .35), 1px 0 rgba(40, 255, 255, .45), 0 0 6px rgba(24, 248, 248, .45) !important;
+}
+/* 잘림: 아래 칩 줄이 6px 넘쳐 마지막 칩이 잘리던 것 */
+html.ui-holo.dev-art.dev-clear .statusbar { column-gap: 2px; gap: 2px; padding-left: 4px; padding-right: 4px; }
+@media (prefers-reduced-motion: reduce) { html.ui-holo.dev-art.dev-clear .lcd::after { animation: none; } }
+html.ui-holo.dev-art.dev-clear .screen .statusbar .status-chip .name { font-size: calc(16px / var(--hz, 1)) !important; }
+html.ui-holo.dev-art.dev-clear .statusbar .status-chip { padding-left: 2px; padding-right: 2px; min-width: 0; overflow: hidden; }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tabs::after { right: calc(12 * var(--d)); }
+html.ui-holo.dev-art.dev-clear .statusbar { left: 10px !important; right: 10px !important; bottom: 8px !important; }
