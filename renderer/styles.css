@@ -1,4 +1,10 @@
 @font-face {
+  font-family: 'Galmuri14';
+  src: url('fonts/Galmuri14.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
   font-family: 'Galmuri11';
   src: url('fonts/Galmuri11.woff2') format('woff2');
   font-weight: 400;
@@ -2822,3 +2828,7 @@ html.ui-holo .statusbar { grid-template-columns: repeat(7, auto) !important; jus
 html.ui-holo .statusbar .status-chip .name { overflow: visible; }
 /* 방 이름표도 영문 + 얇게 */
 html.ui-holo .screen .zone-label { font-size: 10px; letter-spacing: 1px; text-shadow: none; -webkit-text-stroke: 0; color: #dff8ff; background: rgba(4, 18, 38, .72); border: 1px solid rgba(127, 230, 255, .35); border-radius: 0; padding: 2px 7px; }
+/* 15) 도트 선명하게 (장현님 11-29 4670·4671): 픽셀 폰트는 원래 도트 크기의 정수배일 때만 안 번짐.
+   홀로그램이 --hz배라 글자 크기를 실제 화면 15px(Galmuri14 원래 크기)로 맞춘다. 아래 이름표만 12px(Galmuri11 원래 크기) */
+html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'Galmuri14', 'Galmuri11', monospace !important; font-size: calc(15px / var(--hz, 1)) !important; line-height: 1.2; text-shadow: none !important; letter-spacing: 0 !important; }
+html.ui-holo .screen .statusbar .status-chip .name { font-family: 'Galmuri11', monospace !important; font-size: calc(12px / var(--hz, 1)) !important; }
