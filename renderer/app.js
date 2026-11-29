@@ -647,7 +647,9 @@
       body.classList.add(`card-${dir}`);
       const scr = document.querySelector('.screen');
       if (scr) { scr.classList.remove('stack-next', 'stack-prev'); void scr.offsetWidth; scr.classList.add(`stack-${dir}`); }
-      setTimeout(() => { body.classList.remove(`card-${dir}`); if (scr) scr.classList.remove(`stack-${dir}`); }, 460);
+      // 장현님 11-29 5027: 회전하는 동안 빔의 다각형이 그대로 보여서 빔을 잠깐 숨긴다
+      document.documentElement.classList.add('holo-swap');
+      setTimeout(() => { body.classList.remove(`card-${dir}`); if (scr) scr.classList.remove(`stack-${dir}`); document.documentElement.classList.remove('holo-swap'); }, 460);
     }
     document.querySelectorAll('#viewSwitch button').forEach((b) => {
       b.classList.toggle('on', b.dataset.view === app.view);
@@ -768,11 +770,13 @@
   }
 
   // 홀로그램은 기기 크기와 상관없이 같은 실제 크기 (작게 = 기기만 작아짐). 창은 기기 + 홀로그램이 딱 들어가게
+  // 기기와 홀로그램 사이 간격 (장현님 11-29 5027: 너무 가까움). styles.css 18장 --hg와 같은 값
+  const HOLO_GAP = 48;
   function applyHoloSize() {
     const s = deviceScaleNow();
     const z = holoSize().z / s;
     document.documentElement.style.setProperty('--hz', String(z));
-    const w = Math.round(300 + 478 * z + 18);
+    const w = Math.round(300 + HOLO_GAP + 478 * z + 18);
     const h = Math.round(Math.max(470, 34 + 352 * z + 22));
     document.documentElement.style.setProperty('--win-w', w + 'px');
     document.documentElement.style.setProperty('--win-h', h + 'px');

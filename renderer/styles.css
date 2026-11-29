@@ -2887,3 +2887,19 @@ html.ui-holo .statusbar .status-chip .avatar { display: block !important; width:
 html.ui-holo .holo-tab[data-tab="chat"]::before { display: none; }
 html.ui-holo .holo-tab[data-tab="chat"] svg { display: block; width: 18px; height: 18px; margin: 0 auto 2px; fill: currentColor; }
 .chat-input button { white-space: nowrap; }
+
+/* ================================================================
+   18) 장현님 11-29 5027 실사용 피드백
+   ================================================================ */
+/* 1) 탭 전환 회전 중에는 빔을 숨긴다 (다각형 모양이 그대로 보이던 것) */
+html.ui-holo.dev-art.holo-swap .holo-cone { opacity: 0 !important; transition: opacity .08s; }
+/* 2) 채팅: 글을 드래그해서 고르고 복사할 수 있게, 창 끌기 영역에서 뺀다 */
+.page-chat, .chat-list { -webkit-app-region: no-drag; }
+.chat-list, .chat-list .chat-text, .chat-list .chat-meta { user-select: text; -webkit-user-select: text; cursor: text; }
+.chat-list .chat-img, .chat-list .chat-file { cursor: pointer; user-select: none; }
+/* 3) 기기-홀로그램 간격 --hg (app.js HOLO_GAP와 같은 값). 화면·빔·선이 그만큼 오른쪽으로 */
+html.ui-holo.dev-art { --hg: 48px; }
+html.ui-holo.dev-art .screen { left: calc((300px + var(--hg)) / var(--hz, 1)); }
+html.ui-holo.dev-art .holo-cone,
+html.ui-holo.dev-art[data-win="wide"] .holo-cone { width: calc(52px + var(--hg)); }
+html.ui-holo.dev-art .holo-line { width: calc(24px + var(--hg) + 478px * var(--hz, 1)); }
