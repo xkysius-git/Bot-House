@@ -1,3 +1,5 @@
+@font-face { font-family: 'AimonPixel'; src: url('fonts/MaruMinya.woff2') format('woff2'); font-weight: 400; font-display: block; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
+@font-face { font-family: 'AimonPixel'; src: url('fonts/Galmuri9.woff2') format('woff2'); font-weight: 400; font-display: block; unicode-range: U+0000-024F, U+2000-206F; }
 @font-face {
   font-family: 'Galmuri9';
   src: url('fonts/Galmuri9.woff2') format('woff2');
@@ -2838,9 +2840,9 @@ html.ui-holo .screen .zone-label { font-size: 10px; letter-spacing: 1px; text-sh
    홀로그램이 --hz배라 글자 크기를 실제 화면 15px(Galmuri14 원래 크기)로 맞춘다. 아래 이름표만 12px(Galmuri11 원래 크기) */
 html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'Galmuri14', 'Galmuri11', monospace !important; font-size: calc(15px / var(--hz, 1)) !important; line-height: 1.2; text-shadow: none !important; letter-spacing: 0 !important; }
 html.ui-holo .screen .statusbar .status-chip .name { font-family: 'Galmuri11', monospace !important; font-size: calc(12px / var(--hz, 1)) !important; }
-/* C안: Galmuri9(원래 10px)을 정확히 2배 20px = 도트 2x2 */
-html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'Galmuri9', monospace !important; font-size: calc(20px / var(--hz, 1)) !important; line-height: 1.1; }
-html.ui-holo .screen .statusbar .status-chip .name { font-family: 'Galmuri9', monospace !important; font-size: calc(10px / var(--hz, 1)) !important; }
+/* 11안: 국문 마루미냐 + 영문 Galmuri9, 20px = 도트 2x2 (장현님 4716 '1·4 섞어서') */
+html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'AimonPixel', 'Galmuri11', monospace !important; font-size: calc(20px / var(--hz, 1)) !important; line-height: 1.1; }
+html.ui-holo .screen .statusbar .status-chip .name { font-family: 'AimonPixel', monospace !important; font-size: calc(10px / var(--hz, 1)) !important; }
 html.ui-holo .screen .statusbar .status-chip .name { font-size: calc(20px / var(--hz, 1)) !important; }
 html.ui-holo .statusbar .status-chip .avatar { display: none; }
 html.ui-holo .statusbar { gap: 2px !important; }
