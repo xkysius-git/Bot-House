@@ -2807,3 +2807,18 @@ html.ui-holo .mons-row { padding-top: 0; padding-bottom: 0; grid-template-column
 html.ui-holo .mons-row .avatar { width: 32px; height: 32px; }
 html.ui-holo #tamaView:not(.mons-in) .mons-list { gap: 3px; padding: 4px 12px; }
 html.ui-holo .statusbar .status-chip { padding-left: 3px; padding-right: 3px; gap: 2px; }
+
+/* 14) 이름 영문 + 굵기 빼기 (장현님 11-29 4665: 국문 너무 굵음). 홀로그램 글자는 Galmuri11 보통 굵기만 */
+html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-weight: 400 !important; }
+html.ui-holo .mons-row b, html.ui-holo .screen .popover-name { letter-spacing: .5px; }
+/* 아래 이름표 7개: 영문 이름 안 잘리게. LED 점 대신 이름 색으로 상태 (작업 노랑, 오프라인 흐림) */
+html.ui-holo .statusbar .status-chip { padding-left: 3px; padding-right: 3px; gap: 3px; justify-content: center; }
+html.ui-holo .statusbar .status-chip .led { display: none; }
+html.ui-holo .statusbar .status-chip .avatar { width: 14px; height: 14px; flex: 0 0 auto; }
+html.ui-holo .statusbar .status-chip .name { letter-spacing: 0; text-overflow: clip; }
+html.ui-holo .statusbar .status-chip.working .name { color: #ffe37a; }
+html.ui-holo .statusbar .status-chip.offline .name { opacity: .5; }
+html.ui-holo .statusbar { grid-template-columns: repeat(7, auto) !important; justify-content: space-between; gap: 3px !important; }
+html.ui-holo .statusbar .status-chip .name { overflow: visible; }
+/* 방 이름표도 영문 + 얇게 */
+html.ui-holo .screen .zone-label { font-size: 10px; letter-spacing: 1px; text-shadow: none; -webkit-text-stroke: 0; color: #dff8ff; background: rgba(4, 18, 38, .72); border: 1px solid rgba(127, 230, 255, .35); border-radius: 0; padding: 2px 7px; }

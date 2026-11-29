@@ -7,7 +7,7 @@
 const BOTS = [
   {
     id: 'oiji',
-    name: '오이지',
+    name: 'OIJI',
     role: '피클 · 메인 비서',
     handle: '@xky_oiji_bot',
     color: '#3FBF6A',
@@ -17,7 +17,7 @@ const BOTS = [
   },
   {
     id: 'takuan',
-    name: '단무지',
+    name: 'TAKUAN',
     role: '뮤즈 · 석박지 관리',
     handle: '@xky_takuan_bot',
     color: '#F2E3CB',
@@ -27,7 +27,7 @@ const BOTS = [
   },
   {
     id: 'sbji',
-    name: '석박지',
+    name: 'SBJI',
     role: 'K-EXAONE 두뇌',
     handle: '@xky_sbji_bot',
     color: '#B15CE8',
@@ -37,7 +37,7 @@ const BOTS = [
   },
   {
     id: 'claude',
-    name: '클로드',
+    name: 'CLAUDE',
     role: 'Claude Code · 채널',
     handle: '@xky_claude_bot',
     color: '#E07A5F',
@@ -48,7 +48,7 @@ const BOTS = [
   {
     // 장현님 11-29 추가. 그룹방에는 장현님 계정으로 "[Instinct] …" 로 말함 (main.js applyChatSignal)
     id: 'instinct',
-    name: '인스팅트',
+    name: 'INSTINCT',
     role: 'Instinct · 감각 탐색',
     handle: '@xky_instinct_bot',
     color: '#1EAC7A',
@@ -59,7 +59,7 @@ const BOTS = [
   {
     // 장현님 11-29: 오이지 이로치. 작업용 봇 1
     id: 'osanji',
-    name: '오삼지',
+    name: 'OSANJI',
     role: '작업 · 디자인 · 도구',
     handle: '@xky_osanji_bot',
     color: '#E0607A',
@@ -70,7 +70,7 @@ const BOTS = [
   {
     // 장현님 11-29: 오이지 이로치. 작업용 봇 2 (추후 초대, 아이디 정해지면 handle 채우기)
     id: 'osaji',
-    name: '오사지',
+    name: 'OSAJI',
     role: '작업 2 · 초대 예정',
     handle: '',
     color: '#9A6BE0',
