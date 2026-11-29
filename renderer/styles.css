@@ -3069,3 +3069,10 @@ html.ui-holo.dev-art.dev-clear .screen .statusbar .status-chip .name { font-size
 html.ui-holo.dev-art.dev-clear .statusbar .status-chip { padding-left: 2px; padding-right: 2px; min-width: 0; overflow: hidden; }
 html.ui-holo.dev-art[data-dev="clear"] .holo-tabs::after { right: calc(12 * var(--d)); }
 html.ui-holo.dev-art.dev-clear .statusbar { left: 10px !important; right: 10px !important; bottom: 8px !important; }
+
+/* 22) 장현님 5133: 홀로그램(빔)을 꺼도 화면 영역이 마우스·글자 선택을 잡던 것 → 꺼지면 화면은 아무것도 받지 않음 */
+html.ui-holo.holo-off .screen, html.ui-holo.holo-off .screen *,
+html.ui-holo.power-off .screen, html.ui-holo.power-off .screen * {
+  pointer-events: none !important; user-select: none !important; -webkit-user-select: none !important; -webkit-app-region: no-drag !important;
+}
+html.ui-holo.holo-off .screen, html.ui-holo.power-off .screen { visibility: hidden; }
