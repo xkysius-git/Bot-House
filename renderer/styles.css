@@ -3079,3 +3079,13 @@ html.ui-holo.holo-off .screen, html.ui-holo.power-off .screen { visibility: hidd
 /* 채팅 글 드래그 선택이 실제로 되게 (홀로그램은 보기 전용이지만 채팅 목록만 예외, 장현님 5027) */
 html.ui-holo:not(.holo-off):not(.power-off) .screen .chat-list,
 html.ui-holo:not(.holo-off):not(.power-off) .screen .chat-list * { pointer-events: auto !important; }
+
+/* 23) 조작 방식 B 터치 (장현님 5140): 켜진 홀로그램을 직접 누르고 스크롤한다 */
+html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen,
+html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen * { pointer-events: auto !important; }
+html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen :is(button, .holo-tab, .chat-topic, .bot-row, .mons-row, .status-chip, .dev-row, [role="button"]) { cursor: pointer !important; }
+html.ui-holo.touch-mode .screen { -webkit-app-region: no-drag; }
+html.ui-holo.touch-mode .screen :is(.holo-led, .holo-fx) { pointer-events: none !important; }
+html.ui-holo.touch-mode .screen .lcd::after { pointer-events: none !important; }
+html.ui-holo .holo-led, html.ui-holo .holo-fx { pointer-events: none !important; }
+html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen :is(.holo-led, .holo-fx), html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen .lcd::after { pointer-events: none !important; }

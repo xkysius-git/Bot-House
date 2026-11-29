@@ -105,3 +105,16 @@
   window.addEventListener('mousemove', (ev) => set(!solidAt(ev.clientX, ev.clientY)));
   window.addEventListener('mouseleave', () => set(false));
 })();
+
+/* 조작 방식 (장현님 5140): A = 기기 버튼(기본), B = 홀로그램을 직접 눌러 조작. 설정 > 기기 > 조작 방식 */
+(function () {
+  const root = document.documentElement, KEY = 'aimon.controlMode';
+  let mode = 'device';
+  try { if (localStorage.getItem(KEY) === 'touch') mode = 'touch'; } catch (_) { /* 저장소 없으면 기본 */ }
+  const apply = () => root.classList.toggle('touch-mode', mode === 'touch');
+  apply();
+  window.AimonControl = {
+    label: () => (mode === 'touch' ? 'B 터치' : 'A 기기 버튼'),
+    toggle: () => { mode = mode === 'touch' ? 'device' : 'touch'; apply(); try { localStorage.setItem(KEY, mode); } catch (_) { /* 무시 */ } }
+  };
+})();

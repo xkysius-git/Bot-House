@@ -792,6 +792,8 @@
     if (c && window.AimonDevice) c.querySelector('b').textContent = window.AimonDevice.colorLabel();
     if (d) d.querySelector('b').textContent = (DEVICE_SIZES.find((o) => o.v === deviceScaleNow()) || DEVICE_SIZES[1]).label;
     if (hz) hz.querySelector('b').textContent = holoSize().label;
+    const cm = el('controlModeBtn');
+    if (cm && window.AimonControl) cm.querySelector('b').textContent = window.AimonControl.label();
   }
 
   async function cycleDeviceSize() {
@@ -1162,6 +1164,7 @@
     el('devColorBtn').addEventListener('click', () => { if (window.AimonDevice) window.AimonDevice.nextColor(); paintDeviceRows(); });
     el('devSizeBtn').addEventListener('click', cycleDeviceSize);
     el('holoSizeBtn').addEventListener('click', cycleHoloSize);
+    if (el('controlModeBtn')) el('controlModeBtn').addEventListener('click', () => { if (window.AimonControl) window.AimonControl.toggle(); paintDeviceRows(); });
     el('pickDir').addEventListener('click', async () => {
       const dir = await bridge.pickDir();
       if (dir) el('workDir').value = dir;
