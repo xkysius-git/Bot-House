@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "project": "A.I.Mon 홀로그램 UI v2",
+    "author": "오삼지(@xky_osanji_bot)",
+    "date": "2026-11-29",
+    "direction": "중간안 확정(텔레그램 5086) — 도트 글자 또렷 + 빛·투명만 실사",
+    "all_assets": "1도트 = 1px 원본 RGBA PNG (안티에일리어싱 없음)",
+    "css_scale": "앱은 정수배로만 확대 (×2 권장 = 화면 468×300 CSS)",
+    "font_ko": "MaruMinya 12px (국문·카타카나·한자)",
+    "font_en": "Galmuri9 12px (영문·숫자·기호)",
+    "font_note": "앱 @font-face unicode-range에 카타카나(U+3000–30FF)·한자(U+4E00–9FFF)를 추가해야 電子ペット·注意가 마루미냐로 찍힘",
+    "line_height": 13
+  },
+  "panel": {
+    "file": "panel.png",
+    "image_size": [
+      236,
+      152
+    ],
+    "box": [
+      234,
+      150
+    ],
+    "slice": {
+      "top": 13,
+      "right": 13,
+      "bottom": 13,
+      "left": 13
+    },
+    "css": "border-image: url(panel.png) 13 fill / 13px stretch  (×2면 26px)",
+    "face_alpha": 0.86,
+    "pieces": [
+      {
+        "name": "TL",
+        "file": "panel_TL.png",
+        "size": [
+          13,
+          13
+        ],
+        "rect": [
+          0,
+          0,
+          13,
+          13
+        ],
+        "stretch": "-"
+      },
+      {
+        "name": "T",
+        "file": "panel_T.png",
+        "size": [
+          210,
+          13
+        ],
+        "rect": [
+          13,
+          0,
+          210,
+          13
+        ],
+        "stretch": "가로(repeat-x)"
+      },
+      {
+        "name": "TR",
+        "file": "panel_TR.png",
+        "size": [
+          13,
+          13
+        ],
+        "rect": [
+          223,
+          0,
+          13,
+          13
+        ],
+        "stretch": "-"
+      },
+      {
+        "name": "L",
+        "file": "panel_L.png",
+        "size": [
+          13,
+          124
+        ],
+        "rect": [
+          0,
+          13,
+          13,
+          124
+        ],
+        "stretch": "세로(repeat-y)"
+      },
+      {
+        "name": "C",
+        "file": "panel_C.png",
+        "size": [
+          210,
+          124
+        ],
+        "rect": [
+          13,
+          13,
+          210,
+          124
+        ],
+        "stretch": "양방향(면)"
+      },
+      {
+        "name": "R",
+        "file": "panel_R.png",
+        "size": [
+          13,
+          124
+        ],
+        "rect": [
+          223,
+          13,
+          13,
+          124
+        ],
+        "stretch": "세로(repeat-y)"
+      },
+      {
+        "name": "BL",
+        "file": "panel_BL.png",
+        "size": [
+          13,
+          13
+        ],
+        "rect": [
+          0,
+          139,
+          13,
+          13
+        ],
+        "stretch": "-"
+      },
+      {
+        "name": "B",
+        "file": "panel_B.png",
+        "size": [
+          210,
+          13
+        ],
+        "rect": [
+          13,
+          139,
+          210,
+          13
+        ],
+        "stretch": "가로(repeat-x)"
+      },
+      {
+        "name": "BR",
+        "file": "panel_BR.png",
+        "size": [
+          13,
+          13
+        ],
+        "rect": [
+          223,
+          139,
+          13,
+          13
+        ],
+        "stretch": "-"
+      }
+    ],
+    "corners": {
+      "TL": 5,
+      "TR": "7폭+3단차",
+      "BR": 8,
+      "BL": 4
+    }
+  },
+  "tab": {
+    "files": {
+      "on": "tab_on.png",
+      "off": "tab_off.png",
+      "pointer": "tab_pointer.png"
+    },
+    "size": {
+      "on": [
+        9,
+        28
+      ],
+      "off": [
+        9,
+        28
+      ],
+      "pointer": [
+        3,
+        3
+      ]
+    },
+    "slice": {
+      "top": 0,
+      "right": 3,
+      "bottom": 0,
+      "left": 3
+    },
+    "css": "border-image: url(tab_on.png) 0 3 fill / 0 3px repeat  (×2면 0 6px)",
+    "widths": {
+      "room": 40,
+      "characters": 74,
+      "chat": 40,
+      "settings": 56
+    },
+    "labels": {
+      "room": "ROOM",
+      "characters": "CHARACTERS",
+      "chat": "CHAT",
+      "settings": "SETTINGS"
+    },
+    "layout": "탭 높이 28 · 아이콘 12×12 위(2) · 라벨 12px 아래(14) · 탭 사이 4 · 탭 바 왼쪽 5",
+    "pointer": "선택 탭 아래 테두리 가운데, 탭 폭/2-1 위치에 3×3"
+  },
+  "chip": {
+    "height": 15,
+    "files": {
+      "on": "chip_on.png",
+      "off": "chip_off.png",
+      "beam": "chip_beam.png"
+    },
+    "size": {
+      "on": [
+        13,
+        15
+      ],
+      "off": [
+        10,
+        15
+      ],
+      "beam": [
+        10,
+        15
+      ]
+    },
+    "slice": {
+      "on": {
+        "left": 8,
+        "right": 4,
+        "top": 0,
+        "bottom": 0
+      },
+      "off": {
+        "left": 4,
+        "right": 4,
+        "top": 0,
+        "bottom": 0
+      },
+      "beam": {
+        "left": 4,
+        "right": 4,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    "css": "border-image: url(chip_on.png) 0 4 0 8 fill / 0 4px 0 8px repeat",
+    "padding": "왼쪽 5(켜짐은 LED 2×2 뒤 5) · 오른쪽 5 · 글자 12px 세로 가운데"
+  },
+  "bubble": {
+    "files": {
+      "recv": "bubble_recv.png",
+      "sent": "bubble_sent.png",
+      "tail_recv": "bubble_tail_recv.png",
+      "tail_sent": "bubble_tail_sent.png"
+    },
+    "size": {
+      "recv": [
+        62,
+        42
+      ],
+      "sent": [
+        62,
+        42
+      ],
+      "tail": [
+        5,
+        4
+      ]
+    },
+    "slice": {
+      "top": 6,
+      "right": 6,
+      "bottom": 6,
+      "left": 6
+    },
+    "css": "border-image: url(bubble_recv.png) 6 fill / 6px stretch  (×2면 12px)",
+    "padding": "왼오른 6 · 위아래 6 · 줄 간격 13",
+    "corner_cut": 2,
+    "tail": "받은=왼쪽 아래(말풍선 x+1, y+h) · 보낸=오른쪽 아래(x+w-4, y+h)"
+  },
+  "labels": [
+    {
+      "file": "label_caution.png",
+      "size": [
+        48,
+        15
+      ],
+      "use": "오렌지 경고 라벨 — 기기 2안 注意 CAUTION 스티커. 칩 줄 오른쪽"
+    },
+    {
+      "file": "label_pet.png",
+      "size": [
+        83,
+        13
+      ],
+      "use": "카타카나 라벨 — 기기 2안 電子ペット / ELECTRONIC PET. 채팅 왼쪽 아래"
+    },
+    {
+      "file": "sticker_holo.png",
+      "size": [
+        29,
+        13
+      ],
+      "use": "홀로그램 스티커 — 탭 바 오른쪽 끝 데칼"
+    }
+  ],
+  "icon": {
+    "size": [
+      12,
+      12
+    ],
+    "files": "icon_{room,characters,chat,settings}_{on,off}.png",
+    "colors": {
+      "on": "#18F8F8",
+      "off": "#085898"
+    }
+  },
+  "beam_cone": {
+    "file": "beam_cone.png",
+    "size": [
+      220,
+      150
+    ],
+    "use": "빔프 렌즈 위로 퍼지는 빛기둥 텍스처(투명 PNG, 좌우·끝단 페이드). CSS로 회전·늘임·불투명도 조절"
+  },
+  "css_side": [
+    "반투명(뒤 비침) — 패널 면 86%, 말풍선 받은 것 84%",
+    "빛 번짐(bloom) — filter: drop-shadow / blur 레이어",
+    "가는 스캔라인 — 3도트 주기 1도트 어둡게",
+    "가장자리 옅어짐 — mask-image 선형 그라디언트",
+    "미세 RGB 어긋남 — R/B 레이어 0.5~1px 오프셋",
+    "깜빡임 — opacity 4~6% 저주기 애니메이션"
+  ]
+}

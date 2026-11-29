@@ -1,4 +1,4 @@
-@font-face { font-family: 'AimonPixel'; src: url('fonts/MaruMinya.woff2') format('woff2'); font-weight: 400; font-display: block; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
+@font-face { font-family: 'AimonPixel'; src: url('fonts/MaruMinya.woff2') format('woff2'); font-weight: 400; font-display: block; unicode-range: U+1100-11FF, U+3000-30FF, U+3130-318F, U+4E00-9FFF, U+AC00-D7A3; }
 @font-face { font-family: 'AimonPixel'; src: url('fonts/Galmuri9.woff2') format('woff2'); font-weight: 400; font-display: block; unicode-range: U+0000-024F, U+2000-206F; }
 @font-face {
   font-family: 'Galmuri9';
@@ -2967,3 +2967,75 @@ html.dev-clear.power-going-off .dc-glow-left { animation-delay: 220ms; }
   html.dev-clear.power-coming-on .dc-glow, html.dev-clear.power-coming-on .dc-lens-glow,
   html.dev-clear.power-going-off .dc-glow, html.dev-clear.power-going-off .dc-lens-glow { animation-duration: .01s !important; animation-delay: 0s !important; }
 }
+
+/* ================================================================
+   20) 홀로그램 UI v2 (오삼지, 중간안 5086) — assets/holo/v2/, 기기 'clear'일 때
+   1도트 = 화면 실제 2px (--d). 글자는 앱이 그림. 반투명·번짐·스캔라인·깜빡임은 기존 CSS
+   ================================================================ */
+html[data-dev="clear"] {
+  --d: calc(2px / var(--hz, 1));
+  --h-scan-overlay: url("../assets/holo/gunmetal/scan_overlay.png");
+  --h-tab-room-on: url("../assets/holo/v2/icon_room_on.png"); --h-tab-room-off: url("../assets/holo/v2/icon_room_off.png");
+  --h-tab-mons-on: url("../assets/holo/v2/icon_characters_on.png"); --h-tab-mons-off: url("../assets/holo/v2/icon_characters_off.png");
+  --h-tab-setup-on: url("../assets/holo/v2/icon_settings_on.png"); --h-tab-setup-off: url("../assets/holo/v2/icon_settings_off.png");
+}
+/* 패널 테두리: 9칸 조각 (모서리 13도트 고정) */
+html.ui-holo.dev-art[data-dev="clear"] .holo-led {
+  border: 0; border-image: url("../assets/holo/v2/panel.png") 13 / calc(13 * var(--d)) stretch;
+  inset: calc(-4 * var(--d)); image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(24, 248, 248, .55));
+}
+/* 탭: 켜짐/꺼짐 판 + 아이콘 + 선택 탭 아래 오렌지 포인터 */
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab {
+  border: 0; border-image: url("../assets/holo/v2/tab_off.png") 0 3 fill / 0 calc(3 * var(--d)) repeat;
+  image-rendering: pixelated; background: none; box-shadow: none; color: #085898;
+}
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on { border-image-source: url("../assets/holo/v2/tab_on.png"); color: #e8fdff; position: relative; }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(-2 * var(--d)); width: calc(3 * var(--d)); height: calc(3 * var(--d));
+  transform: translateX(-50%); background: url("../assets/holo/v2/tab_pointer.png") 0 0 / 100% 100%; image-rendering: pixelated;
+}
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="room"] { --ic: var(--h-tab-room-off); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="characters"] { --ic: var(--h-tab-mons-off); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="settings"] { --ic: var(--h-tab-setup-off); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="chat"] { --ic: url("../assets/holo/v2/icon_chat_off.png"); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on[data-tab="room"] { --ic: var(--h-tab-room-on); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on[data-tab="characters"] { --ic: var(--h-tab-mons-on); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on[data-tab="settings"] { --ic: var(--h-tab-setup-on); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on[data-tab="chat"] { --ic: url("../assets/holo/v2/icon_chat_on.png"); }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="chat"] svg { display: none; }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab::before { opacity: 1; filter: none; width: calc(12 * var(--d)); height: calc(12 * var(--d)); }
+/* 키치 포인트: 탭 바 오른쪽 HOLO 스티커 */
+html.ui-holo.dev-art[data-dev="clear"] .holo-tabs { position: relative; }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tabs::after {
+  content: ""; position: absolute; right: calc(4 * var(--d)); top: calc(100% + 3 * var(--d)); width: calc(29 * var(--d)); height: calc(13 * var(--d));
+  background: url("../assets/holo/v2/sticker_holo.png") 0 0 / 100% 100%; image-rendering: pixelated; transform: rotate(-4deg); pointer-events: none;
+}
+/* 상태 칩 */
+html.ui-holo.dev-art[data-dev="clear"] .statusbar .status-chip {
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("../assets/holo/v2/chip_off.png") 0 4 fill / 0 calc(4 * var(--d)) repeat; image-rendering: pixelated;
+}
+html.ui-holo.dev-art[data-dev="clear"] .statusbar .status-chip.working {
+  border-image: url("../assets/holo/v2/chip_on.png") 0 4 0 8 fill / 0 calc(4 * var(--d)) 0 calc(8 * var(--d)) repeat;
+}
+/* 채팅 말풍선 + 카타카나 라벨 */
+html[data-dev="clear"] .chat-body {
+  clip-path: none; border: 0; background: none; padding: calc(4 * var(--d)) calc(6 * var(--d));
+  border-image: url("../assets/holo/v2/bubble_recv.png") 6 fill / calc(6 * var(--d)) stretch; image-rendering: pixelated;
+}
+html[data-dev="clear"] .chat-msg.me .chat-body { border-image-source: url("../assets/holo/v2/bubble_sent.png"); }
+html[data-dev="clear"] .page-chat { position: relative; }
+/* 빛기둥: 딱딱한 도형 대신 오삼지 텍스처 (렌즈 = 그림 아래쪽 → 90° 돌려 왼쪽) */
+html.ui-holo.dev-art.dev-clear .holo-cone,
+html.ui-holo.dev-art.dev-clear[data-win="wide"] .holo-cone { background: none !important; clip-path: none; -webkit-mask-image: none; overflow: visible; }
+html.ui-holo.dev-art.dev-clear { --cone-l: calc(300px + var(--hg) - var(--dc-x) - var(--dc-lens-x, 583px) * .56); }
+html.ui-holo.dev-art.dev-clear .holo-cone::before {
+  content: ''; position: absolute; width: 288px; height: var(--cone-l);
+  left: calc(var(--cone-l) / 2 - 144px); top: calc(144px - var(--cone-l) / 2);
+  background: url('../assets/holo/v2/beam_cone.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+  transform: rotate(90deg); transform-origin: 50% 50%; mix-blend-mode: screen;
+}
+
+/* 새 기기는 LCD 그림이 본체에 있음 → 앱이 그리던 LCD 아이콘·글자 숨김 */
+html.dev-clear .hb-lcd-icon, html.dev-clear .hb-lcd-label, html.dev-clear .hb-lcd-dots, html.dev-clear #hbScreen { display: none !important; }
