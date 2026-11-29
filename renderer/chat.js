@@ -164,6 +164,16 @@
     const note = $('chatNote');
     if (!input || !btn || !note) return;
     const step = STEP[st];
+    // 장현님 4832: 채팅 화면에 텔레그램 연결 정보(API·로그인 안내)를 띄우지 않는다. 입력칸은 그대로 두고,
+    // 연결 전이면 보낼 때만 한 줄 안내
+    if (st !== 'ready' && !state.setup) {
+      note.hidden = true;
+      input.type = 'text';
+      input.placeholder = '메시지';
+      btn.textContent = '보내기';
+      input.dataset.step = 'locked';
+      return;
+    }
     if (st === 'ready') {
       note.hidden = true;
       input.type = 'text';
@@ -190,6 +200,11 @@
     const v = input.value.trim();
     const st = input.dataset.step;
     const c = bridge.chat || {};
+    if (st === 'locked') {
+      flash('보내기는 텔레그램 연결 후에 돼요');
+      setTimeout(() => { const n = $('chatNote'); if (n && input.dataset.step === 'locked') n.hidden = true; }, 2500);
+      return;
+    }
     try {
       if (st === 'ready') {
         if (!v) return;
