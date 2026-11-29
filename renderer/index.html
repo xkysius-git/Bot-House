@@ -16,7 +16,7 @@
       <div class="screen" id="screenWrap">
         <div class="lcd" id="lcdScreen">
                 <nav class="holo-tabs" id="holoTabs" aria-label="화면">
-                  <button type="button" class="holo-tab" data-tab="room"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="4"/></svg><span>ROOM</span></button><button type="button" class="holo-tab on" data-tab="characters"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="2" y="3" width="8" height="1"/><rect x="1" y="4" width="1" height="5"/><rect x="10" y="4" width="1" height="5"/><rect x="2" y="9" width="8" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="4" y="7" width="4" height="1"/></svg><span>CHARACTERS</span></button><button type="button" class="holo-tab" data-tab="usage"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="10" width="10" height="1"/><rect x="2" y="7" width="2" height="3"/><rect x="5" y="5" width="2" height="5"/><rect x="8" y="2" width="2" height="8"/></svg><span>USAGE</span></button><button type="button" class="holo-tab" data-tab="settings"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1"/><rect x="5" y="10" width="2" height="1"/><rect x="0" y="5" width="1" height="2"/><rect x="11" y="5" width="1" height="2"/><rect x="2" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="9" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/><rect x="3" y="3" width="6" height="6"/><rect class="hole" x="5" y="5" width="2" height="2"/></svg><span>SETTINGS</span></button>
+                  <button type="button" class="holo-tab" data-tab="room"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="4"/></svg><span>ROOM</span></button><button type="button" class="holo-tab on" data-tab="characters"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="2" y="3" width="8" height="1"/><rect x="1" y="4" width="1" height="5"/><rect x="10" y="4" width="1" height="5"/><rect x="2" y="9" width="8" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="4" y="7" width="4" height="1"/></svg><span>CHARACTERS</span></button><button type="button" class="holo-tab" data-tab="chat"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="10" height="1"/><rect x="1" y="8" width="5" height="1"/><rect x="8" y="8" width="3" height="1"/><rect x="0" y="3" width="1" height="5"/><rect x="11" y="3" width="1" height="5"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="2"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="8" y="5" width="1" height="1"/></svg><span>CHAT</span></button><button type="button" class="holo-tab" data-tab="settings"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1"/><rect x="5" y="10" width="2" height="1"/><rect x="0" y="5" width="1" height="2"/><rect x="11" y="5" width="1" height="2"/><rect x="2" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="9" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/><rect x="3" y="3" width="6" height="6"/><rect class="hole" x="5" y="5" width="2" height="2"/></svg><span>SETTINGS</span></button>
                 </nav>
                 <div class="lcd-top">
                   <div class="lcd-tabs" id="viewSwitch">
@@ -98,6 +98,16 @@
                       <div class="usage-grid" id="usageGrid"></div>
                       <p class="usage-note" id="usageNote"></p>
                     </div>
+                  </section>
+
+                  <section class="page page-chat" id="chatView" hidden>
+                    <div class="chat-topics" id="chatTopics"></div>
+                    <div class="chat-list" id="chatList"></div>
+                    <p class="chat-note" id="chatNote" hidden></p>
+                    <form class="chat-input" id="chatForm" autocomplete="off">
+                      <input id="chatText" type="text" spellcheck="false" placeholder="메시지">
+                      <button type="submit" id="chatSend">보내기</button>
+                    </form>
                   </section>
 
                   <!-- 액정 시트: 메뉴 -->
@@ -381,6 +391,7 @@
   <script src="tamagotchi.js"></script>
   <script src="sfx.js"></script>
   <script src="preview.js"></script>
+  <script src="chat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

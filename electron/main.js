@@ -199,7 +199,7 @@ const DONE_WORDS = /(완료|끝났|마쳤|마무리했|반영했|보고드립니
 function applyChatSignal(msg) {
   if (!msg || !msg.username) return;
   // Instinct는 장현님 계정으로 "[Instinct] …" 를 보낸다 (봇 계정이 아님)
-  const instinct = /^s*[Instinct]/i.test(msg.text || '');
+  const instinct = /^\s*\[Instinct\]/i.test(msg.text || '');
   if (!msg.isBot && !instinct) return;
   const def = instinct ? BOTS.find((b) => b.id === 'instinct')
     : BOTS.find((b) => b.handle && b.handle.replace(/^@/, '').toLowerCase() === msg.username.toLowerCase());
@@ -589,6 +589,11 @@ function registerIpc() {
   ipcMain.handle('chat:logout', () => chat.logout());
   ipcMain.handle('chat:history', (_e, opts) => chat.history(opts || {}));
   ipcMain.handle('chat:send', (_e, payload) => chat.send(payload || {}));
+  // CHAT 화면: 이 PC 채팅 기록(로그 봇)으로 토픽별 대화·첨부 보기
+  ipcMain.handle('chatlog:history', (_e, opts) => (chatLog ? chatLog.history(opts || {}) : []));
+  ipcMain.handle('chatlog:topics', () => (chatLog ? chatLog.topics() : []));
+  ipcMain.handle('chatlog:file', (_e, p) => (chatLog ? chatLog.fileData(String(p || '')) : null));
+  ipcMain.handle('chatlog:open', (_e, p) => (chatLog && chatLog.isInside(String(p || '')) ? shell.openPath(String(p)) : 'outside'));
 
   ipcMain.handle('settings:pickDir', async () => {
     const result = await dialog.showOpenDialog(win, {
@@ -691,6 +696,7 @@ if (!gotLock) {
     // 이 PC의 채팅 기록으로도 봇 활동을 읽는다 (앱 채팅 로그인 없이도 상태 반영)
     chatLog = new ChatLogWatch(store.get('chatLogDir') || CHATLOG_DIR_DEFAULT);
     chatLog.on('message', applyChatSignal);
+    chatLog.on('raw', (m) => send('chatlog:message', m));
     if (chatLog.start()) manager.log('채팅 기록으로 봇 상태 읽는 중', 'info');
 
     manager.on('log', (entry) => send('log', entry));

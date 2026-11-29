@@ -1,4 +1,10 @@
 @font-face {
+  font-family: 'Galmuri9';
+  src: url('fonts/Galmuri9.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
   font-family: 'Galmuri14';
   src: url('fonts/Galmuri14.woff2') format('woff2');
   font-weight: 400;
@@ -2832,3 +2838,50 @@ html.ui-holo .screen .zone-label { font-size: 10px; letter-spacing: 1px; text-sh
    홀로그램이 --hz배라 글자 크기를 실제 화면 15px(Galmuri14 원래 크기)로 맞춘다. 아래 이름표만 12px(Galmuri11 원래 크기) */
 html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'Galmuri14', 'Galmuri11', monospace !important; font-size: calc(15px / var(--hz, 1)) !important; line-height: 1.2; text-shadow: none !important; letter-spacing: 0 !important; }
 html.ui-holo .screen .statusbar .status-chip .name { font-family: 'Galmuri11', monospace !important; font-size: calc(12px / var(--hz, 1)) !important; }
+/* C안: Galmuri9(원래 10px)을 정확히 2배 20px = 도트 2x2 */
+html.ui-holo .screen, html.ui-holo .screen *:not(svg):not(svg *) { font-family: 'Galmuri9', monospace !important; font-size: calc(20px / var(--hz, 1)) !important; line-height: 1.1; }
+html.ui-holo .screen .statusbar .status-chip .name { font-family: 'Galmuri9', monospace !important; font-size: calc(10px / var(--hz, 1)) !important; }
+html.ui-holo .screen .statusbar .status-chip .name { font-size: calc(20px / var(--hz, 1)) !important; }
+html.ui-holo .statusbar .status-chip .avatar { display: none; }
+html.ui-holo .statusbar { gap: 2px !important; }
+html.ui-holo .statusbar .status-chip .avatar { display: block !important; width: 12px; height: 12px; }
+/* 16) CHAT 화면 (장현님 11-29 4725·4728): USAGE 대신 텔레그램 그룹. 토픽 줄 · 대화 · 입력 */
+.page-chat { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 7px; min-height: 0; }
+.page-chat[hidden] { display: none !important; }
+.chat-topics { display: flex; gap: 4px; flex: 0 0 auto; overflow-x: auto; scrollbar-width: none; }
+.chat-topic { flex: 0 0 auto; padding: 2px 9px; border: 1px solid rgba(127, 230, 255, .3); background: rgba(6, 22, 44, .6); color: #b9eef8; cursor: pointer; border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.chat-topic.on { border-color: var(--holo-edge, #7fe6ff); background: rgba(70, 230, 255, .2); color: #eafcff; }
+.chat-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 2px 0; scrollbar-width: thin; scrollbar-color: rgba(127, 230, 255, .4) transparent; }
+.chat-empty { margin: auto; color: rgba(185, 238, 248, .6); }
+.chat-msg { display: flex; gap: 6px; align-items: flex-start; max-width: 94%; }
+.chat-msg.me { align-self: flex-end; }
+.chat-av { width: 24px; height: 24px; flex: 0 0 auto; margin-top: 2px; }
+.chat-body { min-width: 0; padding: 3px 8px 4px; background: rgba(6, 22, 44, .72); border: 1px solid rgba(127, 230, 255, .22); clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+.chat-msg.me .chat-body { background: rgba(70, 230, 255, .14); border-color: rgba(127, 230, 255, .5); clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px); }
+.chat-meta { display: flex; gap: 8px; align-items: baseline; }
+.chat-meta b { color: #eafcff; }
+.chat-meta time { color: rgba(185, 238, 248, .5); }
+.chat-msg.me .chat-meta { justify-content: flex-end; }
+.chat-meta b[data-bot="oiji"] { color: #6fe39a; }
+.chat-meta b[data-bot="takuan"] { color: #f6ead6; }
+.chat-meta b[data-bot="sbji"] { color: #cf95f5; }
+.chat-meta b[data-bot="claude"] { color: #ff9b80; }
+.chat-meta b[data-bot="instinct"] { color: #4fd9a3; }
+.chat-meta b[data-bot="osanji"] { color: #ff8ea3; }
+.chat-meta b[data-bot="osaji"] { color: #c3a0ff; }
+.chat-text { color: #dff8ff; white-space: pre-wrap; word-break: break-word; }
+.chat-files { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.chat-img { padding: 0; border: 1px solid rgba(127, 230, 255, .35); background: rgba(0, 0, 0, .3); cursor: zoom-in; }
+.chat-img img { display: block; max-width: 180px; max-height: 120px; }
+.chat-img.miss { display: none; }
+.chat-file { padding: 2px 7px; border: 1px dashed rgba(127, 230, 255, .45); background: transparent; color: #b9eef8; cursor: pointer; }
+.chat-note { margin: 0; color: #ffe37a; }
+.chat-input { display: flex; gap: 4px; flex: 0 0 auto; }
+.chat-input input { flex: 1 1 auto; min-width: 0; padding: 3px 7px; color: #eafcff; background: rgba(4, 18, 38, .85); border: 1px solid rgba(127, 230, 255, .4); border-radius: 0; outline: none; }
+.chat-input input:focus { border-color: var(--holo-edge, #7fe6ff); box-shadow: inset 0 0 8px rgba(80, 200, 255, .3); }
+.chat-input button { padding: 3px 10px; color: #04121f; background: var(--holo-edge, #7fe6ff); border: 0; border-radius: 0; cursor: pointer; }
+.chat-input input:disabled { opacity: .5; }
+/* CHAT 아이콘 그림 오기 전 임시: 탭은 SVG, 기기 LCD는 비워 둠 */
+html.ui-holo .holo-tab[data-tab="chat"]::before { display: none; }
+html.ui-holo .holo-tab[data-tab="chat"] svg { display: block; width: 18px; height: 18px; margin: 0 auto 2px; fill: currentColor; }
+.chat-input button { white-space: nowrap; }

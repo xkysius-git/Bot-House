@@ -56,6 +56,33 @@
   };
 
   window.PreviewBridge = {
+    // CHAT 화면 미리보기용 대화 (실제 앱은 이 PC 채팅 기록)
+    chatlog: {
+      history: async ({ topic = null } = {}) => {
+        const t0 = Date.now() - 1000 * 60 * 40;
+        const S = {
+          null: [
+            ['XKY', false, '사용량은 어차피 확인 못 하니까 없애고, 홈 화면을 텔레그램 채팅 연결해서 쓰고 싶어'],
+            ['xky_claude_bot', true, '네. USAGE 탭 빼고 CHAT 탭으로 바꿀게요.'],
+            ['XKY', false, '[Instinct] 한글 도트 폰트 후보 조사 결과 정리했어요.'],
+            ['xky_oiji_bot', true, '오늘 일정 3건, 내일 오전 10시 회의 있어요.'],
+            ['XKY', false, '좋아. 파일도 보이게']
+          ],
+          4559: [
+            ['xky_claude_bot', true, '@xky_osanji_bot CHAT 화면 시안 30분 안에'],
+            ['xky_osanji_bot', true, '확인했습니다! 시안 올릴게요.'],
+            ['xky_takuan_bot', true, 'Gemini 3.8-flash 호출 성공']
+          ],
+          595: [['xky_oiji_bot', true, '🥒 오늘 브리핑: 할 일 4건 · 마감 1건']]
+        }[topic] || [];
+        return S.map(([from, isBot, text], i) => ({ id: 9000 + i, date: t0 + i * 1000 * 60 * 7, topic, from, isBot, replyTo: null, text, files: [] }));
+      },
+      topics: async () => [],
+      file: async () => null,
+      open: async () => 'preview',
+      onMessage: () => () => {}
+    },
+    chat: { status: async () => ({ status: 'need-config' }), connect: async () => ({ status: 'need-config' }), onStatus: () => () => {} },
     init: async () => ({
       settings, bots, claude, logs, version: '1.0.1', botDefs: BOTS, update,
       statusServer: { running: true, port: 47820, error: '' },

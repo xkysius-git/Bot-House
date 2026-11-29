@@ -66,5 +66,13 @@ contextBridge.exposeInMainWorld('botHouse', {
     onMessage: (handler) => on('chat:message', handler),
     onEdited: (handler) => on('chat:edited', handler)
   },
+  // CHAT 화면: 채팅 기록(이 PC)으로 토픽별 대화·첨부 보기 — 로그인 없이 읽기
+  chatlog: {
+    history: (opts) => ipcRenderer.invoke('chatlog:history', opts),
+    topics: () => ipcRenderer.invoke('chatlog:topics'),
+    file: (p) => ipcRenderer.invoke('chatlog:file', p),
+    open: (p) => ipcRenderer.invoke('chatlog:open', p),
+    onMessage: (handler) => on('chatlog:message', handler)
+  },
   platform: process.platform
 });

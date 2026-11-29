@@ -26,10 +26,10 @@
   };
 
   const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
-  const VIEWS = ['tamagotchi', 'house', 'usage', 'settings'];
-  // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · USAGE · SETTINGS
-  const TABS = ['house', 'tamagotchi', 'usage', 'settings'];
-  const TAB_OF = { house: 'room', tamagotchi: 'characters', usage: 'usage', settings: 'settings' };
+  const VIEWS = ['tamagotchi', 'house', 'chat', 'settings'];
+  // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · CHAT · SETTINGS (장현님 11-29: USAGE 대신 텔레그램 채팅)
+  const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
+  const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
   // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
   const SETTING_ROWS = ['claudeRestart', 'claudeLog', 'settingsBtn', 'updateRow'];
   const CARE = ['pet', 'snack', 'cheer', 'sleep'];
@@ -656,9 +656,11 @@
     el('tamaModes').hidden = app.view !== 'tamagotchi';
     el('sceneHolder').hidden = app.view !== 'house';
     el('usageView').hidden = app.view !== 'usage';
+    el('chatView').hidden = app.view !== 'chat';
     if (app.sheet) closeSheet();
     if (window.Tama) window.Tama.setVisible(app.view === 'tamagotchi');
     if (app.view === 'usage') loadUsage(false);
+    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.show(); }
     else if (app.view === 'house') window.House.setSelected(app.selected);
     else if (app.view === 'settings') { openSheet('menu'); paintSettingSel(); }
     if (app.view === 'tamagotchi' && isHolo()) { app.monsIn = false; paintMonsList(); }
@@ -874,6 +876,7 @@
       if (window.House.stepRoom) { app.selected = id; window.House.setSelected(id); renderAll(); }
       else stepRoomBot(step);
     }
+    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.step(step); }
     else if (app.view === 'usage') { if (document.documentElement.classList.contains('ui-holo')) { app.usageIdx = (app.usageIdx || 0) + step; paintUsagePage(); } else pageStep(step); }
     else if (app.view === 'settings') {
       if (app.sheet !== 'menu') return;
@@ -905,6 +908,7 @@
       openPopover(id);
     }
     else if (app.view === 'usage') loadUsage(true);
+    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.focusInput(); }
     else if (app.view === 'settings') {
       if (app.sheet !== 'menu') { openSheet('menu'); return; }
       const n = el(SETTING_ROWS[app.settingIdx]);
@@ -1017,7 +1021,7 @@
       const sheet = Array.from(document.querySelectorAll('.sheet')).find((s) => !s.hidden);
       return scrollerIn(sheet);
     }
-    const views = { tamagotchi: 'tamaView', house: 'sceneHolder', usage: 'usageView' };
+    const views = { tamagotchi: 'tamaView', house: 'sceneHolder', usage: 'usageView', chat: 'chatList' };
     return scrollerIn(el(views[app.view]));
   }
 
