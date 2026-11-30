@@ -2981,19 +2981,20 @@ html[data-dev="clear"] {
 }
 /* 패널 테두리: 9칸 조각 (모서리 13도트 고정) */
 html.ui-holo.dev-art[data-dev="clear"] .holo-led {
-  border: 0; border-image: url("../assets/holo/v2/panel.png") 13 / calc(13 * var(--d)) stretch;
+  border: 0; border-image: url("../assets/holo/layers/panel.png") 13 / calc(13 * var(--d)) stretch;
   inset: calc(-4 * var(--d)); image-rendering: pixelated;
   filter: drop-shadow(0 0 4px rgba(24, 248, 248, .55));
+  box-shadow: none; /* 2.5D v1: 닫힌 사각 없음 — 예전 CSS LED 선(빛 번짐 사각)이 브래킷 밑에 남던 것 제거 */
 }
 /* 탭: 켜짐/꺼짐 판 + 아이콘 + 선택 탭 아래 오렌지 포인터 */
 html.ui-holo.dev-art[data-dev="clear"] .holo-tab {
-  border: 0; border-image: url("../assets/holo/v2/tab_off.png") 0 3 fill / 0 calc(3 * var(--d)) repeat;
+  border: 0; border-image: url("../assets/holo/layers/tab_off.png") 0 3 fill / 0 calc(3 * var(--d)) repeat;
   image-rendering: pixelated; background: none; box-shadow: none; color: #085898;
 }
-html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on { border-image-source: url("../assets/holo/v2/tab_on.png"); color: #e8fdff; position: relative; }
+html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on { border-image-source: url("../assets/holo/layers/tab_on.png"); color: #e8fdff; position: relative; }
 html.ui-holo.dev-art[data-dev="clear"] .holo-tab.on::after {
   content: ""; position: absolute; left: 50%; bottom: calc(-2 * var(--d)); width: calc(3 * var(--d)); height: calc(3 * var(--d));
-  transform: translateX(-50%); background: url("../assets/holo/v2/tab_pointer.png") 0 0 / 100% 100%; image-rendering: pixelated;
+  transform: translateX(-50%); background: url("../assets/holo/layers/tab_pointer.png") 0 0 / 100% 100%; image-rendering: pixelated;
 }
 html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="room"] { --ic: var(--h-tab-room-off); }
 html.ui-holo.dev-art[data-dev="clear"] .holo-tab[data-tab="characters"] { --ic: var(--h-tab-mons-off); }
@@ -3014,17 +3015,27 @@ html.ui-holo.dev-art[data-dev="clear"] .holo-tabs::after {
 /* 상태 칩 */
 html.ui-holo.dev-art[data-dev="clear"] .statusbar .status-chip {
   border: 0; border-radius: 0; background: none; box-shadow: none;
-  border-image: url("../assets/holo/v2/chip_off.png") 0 4 fill / 0 calc(4 * var(--d)) repeat; image-rendering: pixelated;
+  border-image: url("../assets/holo/layers/chip_off.png") 0 4 fill / 0 calc(4 * var(--d)) repeat; image-rendering: pixelated;
 }
 html.ui-holo.dev-art[data-dev="clear"] .statusbar .status-chip.working {
-  border-image: url("../assets/holo/v2/chip_on.png") 0 4 0 8 fill / 0 calc(4 * var(--d)) 0 calc(8 * var(--d)) repeat;
+  border-image: url("../assets/holo/layers/chip_on.png") 0 4 0 8 fill / 0 calc(4 * var(--d)) 0 calc(8 * var(--d)) repeat;
 }
 /* 채팅 말풍선 + 카타카나 라벨 */
 html[data-dev="clear"] .chat-body {
   clip-path: none; border: 0; background: none; padding: calc(4 * var(--d)) calc(6 * var(--d));
-  border-image: url("../assets/holo/v2/bubble_recv.png") 6 fill / calc(6 * var(--d)) stretch; image-rendering: pixelated;
+  border-image: url("../assets/holo/layers/bubble_recv.png") 6 fill / calc(6 * var(--d)) stretch; image-rendering: pixelated;
 }
-html[data-dev="clear"] .chat-msg.me .chat-body { border-image-source: url("../assets/holo/v2/bubble_sent.png"); }
+html[data-dev="clear"] .chat-msg.me .chat-body { border-image-source: url("../assets/holo/layers/bubble_sent.png"); }
+/* 말풍선 꼬리 5×4도트 (2.5D v1: 말풍선 아래에 따로 붙임) · 선택 칩 = chip_beam */
+html[data-dev="clear"] .chat-body { position: relative; }
+html[data-dev="clear"] .chat-body::after {
+  content: ""; position: absolute; top: 100%; left: calc(2 * var(--d)); width: calc(5 * var(--d)); height: calc(4 * var(--d));
+  background: url("../assets/holo/layers/bubble_tail_recv.png") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none;
+}
+html[data-dev="clear"] .chat-msg.me .chat-body::after { left: auto; right: calc(2 * var(--d)); background-image: url("../assets/holo/layers/bubble_tail_sent.png"); }
+html.ui-holo.dev-art[data-dev="clear"] .statusbar .status-chip.active:not(.working) {
+  border-image: url("../assets/holo/layers/chip_beam.png") 0 4 fill / 0 calc(4 * var(--d)) repeat;
+}
 html[data-dev="clear"] .page-chat { position: relative; }
 /* 빛기둥: 딱딱한 도형 대신 오삼지 텍스처 (렌즈 = 그림 아래쪽 → 90° 돌려 왼쪽) */
 html.ui-holo.dev-art.dev-clear .holo-cone,
@@ -3127,14 +3138,27 @@ html.ui-holo.dev-art :is(.holo-tabs, .lcd-top, .zone-labels, .bubbles, .scene-hi
 /* 3) 그림 슬롯 (holo-layers.js가 .lcd 안에 넣음). 위치·크기는 화면 대비 %, 시차는 depth × 마우스 */
 .hl-slot { display: none; }
 html.ui-holo.dev-art .hl-slot {
-  display: block; position: absolute; pointer-events: none;
+  display: block; position: absolute; pointer-events: none !important;
   background: var(--src) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
-  left: var(--x); top: var(--y); width: var(--w); height: var(--h);
-  opacity: var(--op); z-index: var(--z);
+  left: var(--x); top: var(--y); right: var(--r, auto); bottom: var(--b, auto); width: var(--w); height: var(--h);
+  opacity: var(--op); z-index: var(--z); mix-blend-mode: var(--hl-blend, normal);
   translate: calc(var(--dx) + var(--depth) * var(--hl-px) * 1px) calc(var(--dy) + var(--depth) * var(--hl-py) * 1px);
   transition: translate .25s ease-out;
 }
 html.ui-holo.dev-art .hl-slot[hidden] { display: none; }
+/* 2.5D v1 규격: 닫힌 사각 없음 → 'clear' 기기에서 화면 둘레를 닫던 빛(.lcd 안쪽 번짐, 위아래 쌓인 카드 테두리)을 끈다. 모서리 브래킷(panel.png)만 남음 */
+html.ui-holo.dev-art.dev-clear .lcd { box-shadow: none; }
+html.ui-holo.dev-art.dev-clear .screen::before, html.ui-holo.dev-art.dev-clear .screen::after { border-color: transparent; box-shadow: none; }
+/* 방 층(scene_floor/air): 가로 100% + 그림 비율 유지, 발 줄(128/150도트)을 --y 자리에 */
+html.ui-holo.dev-art .hl-slot.hl-fit { height: auto; aspect-ratio: var(--ar); transform: translateY(var(--lift)); }
+/* 방 층은 방 캔버스 위, 방 글자(이름표·말풍선·상태칩)는 그 위 */
+html.ui-holo.dev-art #scene > :is(.zone-labels, .bubbles, .scene-hint, .statusbar) { z-index: 30; } /* 모두 position:absolute */
+/* 움직임은 앱이 (규격서 5-8): 광학막 opacity .94~1 저주기, 공중 층 위아래 2~3도트 */
+html.ui-holo.dev-art .hl-slot[data-anim="film"] { animation: hlFilm 7s ease-in-out infinite; }
+html.ui-holo.dev-art .hl-slot[data-anim="float"] { animation: hlFloat 4.6s ease-in-out infinite; }
+@keyframes hlFilm { 0%, 100% { opacity: var(--op); } 50% { opacity: calc(var(--op) * .94); } }
+@keyframes hlFloat { 0%, 100% { background-position: 0 0; } 50% { background-position: 0 calc(-3 * var(--d, 2px)); } }
+@media (prefers-reduced-motion: reduce) { html.ui-holo.dev-art .hl-slot[data-anim] { animation: none; } }
 
 /* 4) 빔: 텍스처 알파가 ≈26/255라 거의 안 보이던 것 → 그라디언트 코어(--hl-beam-a) + 텍스처 겹 */
 html.ui-holo.dev-art.dev-clear .holo-cone,

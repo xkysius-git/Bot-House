@@ -1,0 +1,386 @@
+{
+ "meta": {
+  "project": "A.I.Mon 홀로그램 2.5D 반투명 레이어 v1",
+  "author": "오삼지(@xky_osanji_bot)",
+  "date": "2026-11-30",
+  "canvas": [
+   234,
+   150
+  ],
+  "note": "1도트=1px RGBA. 앱은 정수배(×2=468×300 CSS)로만 확대. 글자는 전부 앱이 그림",
+  "scale": "×2 (--d:2px)",
+  "blend": "screen (빛 층) / normal (면)"
+ },
+ "layers": [
+  {
+   "file": "0_바탕/bg_film.png",
+   "layer": "L0-a 바탕·광학막",
+   "opacity": 1.0,
+   "z_index": 10,
+   "note": "반투명 빛 막 + 스캔라인 + 반사 한 줄. 안쪽 알파 0.06~0.14, 가장자리 페이드",
+   "size": [
+    234,
+    150
+   ],
+   "inner_alpha": [
+    0.06,
+    0.14
+   ],
+   "css": "inset:0; width/height:100%; mix-blend-mode:screen"
+  },
+  {
+   "file": "0_바탕/bg_glyph.png",
+   "layer": "L0-b 바탕·브래킷/조준선",
+   "opacity": 0.75,
+   "z_index": 14,
+   "note": "열린 모서리 브래킷 · 열린 호 + 각도 눈금 · 끊긴 가장자리 조각. 닫힌 사각 없음 (조준선은 deco_reticle 낱장으로)",
+   "size": [
+    234,
+    150
+   ],
+   "inner_alpha": [
+    0.35,
+    0.88
+   ],
+   "css": "inset:0; width/height:100%; mix-blend-mode:screen"
+  },
+  {
+   "file": "1_방캐릭터/scene_floor.png",
+   "layer": "L1-a 방·캐릭터 주변(바닥)",
+   "opacity": 0.85,
+   "z_index": 20,
+   "note": "원형 극좌표 바닥 격자 4겹 + 방사 16 + 바깥 각도 틱 24 + 바닥 발광. 캐릭터 발 y=128도트",
+   "size": [
+    234,
+    150
+   ],
+   "inner_alpha": [
+    0.1,
+    0.75
+   ],
+   "css": "inset:0; width/height:100%; mix-blend-mode:screen"
+  },
+  {
+   "file": "1_방캐릭터/scene_air.png",
+   "layer": "L1-b 방·캐릭터 주변(공중)",
+   "opacity": 0.85,
+   "z_index": 22,
+   "note": "떠 있는 링 3겹 + 각도 눈금 · 캐릭터 뒤 빛기둥 · 빔 결선 4줄 + 맺힘점. 위아래로 띄워 움직여도 됨",
+   "size": [
+    234,
+    150
+   ],
+   "inner_alpha": [
+    0.08,
+    0.55
+   ],
+   "css": "inset:0; width/height:100%; mix-blend-mode:screen; translate: 0 calc(sin)자유"
+  },
+  {
+   "file": "2_UI/panel.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "236×152 · 테두리 상자 234×150 · slice 13. 면 알파 0.135→0.07 그라데이션, 모서리 브래킷만(닫힌 사각 없음)",
+   "size": [
+    236,
+    152
+   ],
+   "box": [
+    234,
+    150
+   ],
+   "slice": 13,
+   "inner_alpha": [
+    0.04,
+    0.14
+   ],
+   "css": "border-image: url(panel.png) 13 fill / calc(13*var(--d)) stretch (fill 없이 써도 됨 — 그때는 면 없이 브래킷만)"
+  },
+  {
+   "file": "2_UI/panel_TL.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "왼쪽 위 브래킷",
+   "size": [
+    13,
+    13
+   ]
+  },
+  {
+   "file": "2_UI/panel_T.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "완전 투명(늘어남, 닫힌 선 없음)",
+   "size": [
+    210,
+    13
+   ]
+  },
+  {
+   "file": "2_UI/panel_TR.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "오른쪽 위 옅은 브래킷",
+   "size": [
+    13,
+    13
+   ]
+  },
+  {
+   "file": "2_UI/panel_L.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "완전 투명(늘어남)",
+   "size": [
+    13,
+    124
+   ]
+  },
+  {
+   "file": "2_UI/panel_C.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "옅은 면(알파 0.135→0.07)",
+   "size": [
+    210,
+    124
+   ]
+  },
+  {
+   "file": "2_UI/panel_R.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "완전 투명(늘어남)",
+   "size": [
+    13,
+    124
+   ]
+  },
+  {
+   "file": "2_UI/panel_BL.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "왼쪽 아래 옅은 브래킷",
+   "size": [
+    13,
+    13
+   ]
+  },
+  {
+   "file": "2_UI/panel_B.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "완전 투명(늘어남)",
+   "size": [
+    210,
+    13
+   ]
+  },
+  {
+   "file": "2_UI/panel_BR.png",
+   "layer": "L2-A 패널 9칸",
+   "opacity": 1.0,
+   "z_index": 40,
+   "note": "오른쪽 아래 브래킷",
+   "size": [
+    13,
+    13
+   ]
+  },
+  {
+   "file": "2_UI/tab_off.png",
+   "layer": "L2-B 탭",
+   "opacity": 1.0,
+   "z_index": 42,
+   "note": "9×28 · slice 0 3 · 면 알파 0.055 · 테두리 옅은 블루",
+   "size": [
+    9,
+    28
+   ],
+   "slice_lr": 3,
+   "inner_alpha": [
+    0.02,
+    0.07
+   ]
+  },
+  {
+   "file": "2_UI/tab_on.png",
+   "layer": "L2-B 탭",
+   "opacity": 1.0,
+   "z_index": 42,
+   "note": "9×28 · slice 0 3 · 면 알파 0.18 · 테두리 시안",
+   "size": [
+    9,
+    28
+   ],
+   "slice_lr": 3,
+   "inner_alpha": [
+    0.05,
+    0.2
+   ]
+  },
+  {
+   "file": "2_UI/tab_pointer.png",
+   "layer": "L2-B 탭",
+   "opacity": 1.0,
+   "z_index": 44,
+   "note": "3×3 선택 탭 포인터(오렌지) — 유일한 오렌지",
+   "size": [
+    3,
+    3
+   ]
+  },
+  {
+   "file": "2_UI/chip_on.png",
+   "layer": "L2-C 칩",
+   "opacity": 1.0,
+   "z_index": 43,
+   "note": "13×15 · slice L8R4 · 면 알파 0.23",
+   "size": [
+    13,
+    15
+   ],
+   "inner_alpha": [
+    0.1592156862745098,
+    0.27294117647058824
+   ]
+  },
+  {
+   "file": "2_UI/chip_off.png",
+   "layer": "L2-C 칩",
+   "opacity": 1.0,
+   "z_index": 43,
+   "note": "10×15 · slice L5R4 · 면 알파 0.06",
+   "size": [
+    10,
+    15
+   ],
+   "inner_alpha": [
+    0.043921568627450974,
+    0.07529411764705882
+   ]
+  },
+  {
+   "file": "2_UI/chip_beam.png",
+   "layer": "L2-C 칩",
+   "opacity": 1.0,
+   "z_index": 43,
+   "note": "10×15 · slice L5R4 · 면 알파 0.17",
+   "size": [
+    10,
+    15
+   ],
+   "inner_alpha": [
+    0.12078431372549019,
+    0.20705882352941177
+   ]
+  },
+  {
+   "file": "2_UI/bubble_recv.png",
+   "layer": "L2-D 말풍선",
+   "opacity": 1.0,
+   "z_index": 45,
+   "note": "62×42 · slice 6 fill · 면 알파 0.12 (v2 0.84 → 옅게) · 테두리 알파 0.31 + 모서리 강조",
+   "size": [
+    62,
+    42
+   ],
+   "slice": 6,
+   "inner_alpha": [
+    0.08,
+    0.19
+   ]
+  },
+  {
+   "file": "2_UI/bubble_sent.png",
+   "layer": "L2-D 말풍선",
+   "opacity": 1.0,
+   "z_index": 45,
+   "note": "62×42 · slice 6 fill · 면 알파 0.17 (v2 0.84 → 옅게) · 테두리 알파 0.37 + 모서리 강조",
+   "size": [
+    62,
+    42
+   ],
+   "slice": 6,
+   "inner_alpha": [
+    0.08,
+    0.19
+   ]
+  },
+  {
+   "file": "2_UI/bubble_tail_recv.png",
+   "layer": "L2-D 말풍선",
+   "opacity": 1.0,
+   "z_index": 45,
+   "note": "5×4 꼬리 — 말풍선 아래에 따로 붙인다(면 알파는 말풍선과 같은 값)",
+   "size": [
+    5,
+    4
+   ]
+  },
+  {
+   "file": "2_UI/bubble_tail_sent.png",
+   "layer": "L2-D 말풍선",
+   "opacity": 1.0,
+   "z_index": 45,
+   "note": "5×4 꼬리 — 말풍선 아래에 따로 붙인다(면 알파는 말풍선과 같은 값)",
+   "size": [
+    5,
+    4
+   ]
+  },
+  {
+   "file": "2_UI/deco_arc.png",
+   "layer": "L2-E 장식",
+   "opacity": 0.8,
+   "z_index": 46,
+   "note": "열린 호 96×30 + 각도 눈금 9 — 말풍선/목록 아래 감싸는 자리에 절대배치",
+   "size": [
+    96,
+    30
+   ]
+  },
+  {
+   "file": "2_UI/deco_reticle.png",
+   "layer": "L2-E 장식",
+   "opacity": 0.8,
+   "z_index": 46,
+   "note": "조준선 15×15 동심원 + 십자",
+   "size": [
+    15,
+    15
+   ]
+  },
+  {
+   "file": "2_UI/deco_node.png",
+   "layer": "L2-E 장식",
+   "opacity": 0.85,
+   "z_index": 46,
+   "note": "결선 맺힘점 11×11 — 결선 끝마다",
+   "size": [
+    11,
+    11
+   ]
+  },
+  {
+   "file": "2_UI/deco_hash.png",
+   "layer": "L2-E 장식",
+   "opacity": 0.7,
+   "z_index": 46,
+   "note": "계측 눈금 34×7 — 패널 아래 모서리 옆",
+   "size": [
+    34,
+    7
+   ]
+  }
+ ]
+}
