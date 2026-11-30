@@ -393,6 +393,16 @@ function createWindow() {
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(ROOT, 'renderer', 'index.html'));
 
+  // 화면(렌더러)이 죽으면 다시 그린다. GPU 프로세스와 같이 죽으면 투명 창만 남아
+  // "최소화했다가 다시 안 나옴"이 되던 것 (QA 1.0.22, 11-30)
+  const reloadRenderer = (why) => {
+    if (quitting || !win || win.isDestroyed()) return;
+    try { if (manager) manager.log(`화면 다시 불러옴 (${why})`, 'warn'); } catch (_) { /* noop */ }
+    try { win.webContents.reload(); } catch (err) { console.error('[win] reload 실패:', err.message); }
+  };
+  win.webContents.on('render-process-gone', (_e, details) => reloadRenderer(`render-process-gone: ${details && details.reason}`));
+  win.on('unresponsive', () => reloadRenderer('unresponsive'));
+
   // 페이지를 새로 그릴 때마다 확대율 다시 적용 (Electron은 새로고침 때 확대율이 풀릴 수 있음)
   win.webContents.on('did-finish-load', () => win.webContents.setZoomFactor(deviceScale()));
 
@@ -419,6 +429,7 @@ function showWindow() {
     createWindow();
     return;
   }
+  if (win.webContents.isCrashed()) win.webContents.reload(); // 죽은 화면을 그대로 보여 주지 않는다
   if (win.isMinimized()) win.restore();
   const wasHidden = !win.isVisible();
   win.show();
@@ -549,6 +560,7 @@ function registerIpc() {
     claude: claudeSnapshot(),
     logs: manager.logBuffer.slice(-300),
     version: app.getVersion(),
+    isDev: !app.isPackaged,
     update: { ...updateState },
     statusServer: { running: statusServer.running, port: statusServer.port, error: statusServer.error },
     home: os.homedir()

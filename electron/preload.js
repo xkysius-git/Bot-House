@@ -1,6 +1,10 @@
 'use strict';
 
 const { contextBridge, ipcRenderer } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ASSETS = path.join(__dirname, '..', 'assets');
 
 const listeners = new Map();
 
@@ -71,6 +75,12 @@ contextBridge.exposeInMainWorld('botHouse', {
     file: (p) => ipcRenderer.invoke('chatlog:file', p),
     open: (p) => ipcRenderer.invoke('chatlog:open', p),
     onMessage: (handler) => on('chatlog:message', handler)
+  },
+  // 선택 에셋(방 그림 등)이 있는지 미리 본다: 없는 파일을 불러 콘솔 오류가 쌓이지 않게
+  assetExists: (rel) => {
+    const p = path.resolve(ASSETS, String(rel || ''));
+    if (!p.startsWith(ASSETS + path.sep)) return false;
+    try { return fs.statSync(p).isFile(); } catch (_) { return false; }
   },
   platform: process.platform
 });

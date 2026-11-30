@@ -53,6 +53,7 @@
     selected: null,
     view: { w: 0, h: 0, scale: 1, ox: 0, oy: 0, dpr: 1 },
     raf: null,
+    active: true,
     lastT: 0,
     bubbleEls: new Map(),
     particles: [],
@@ -793,7 +794,10 @@
 
   async function loadCustomRooms() {
     // 오이지가 방 그림을 주면 assets/rooms/ 에 넣는다. 셋 다 있어야 쓴다.
+    const has = window.botHouse && window.botHouse.assetExists;
     for (const t of ['day', 'night']) {
+      // 없는 그림은 아예 부르지 않는다 (콘솔 404 방지, QA 1.0.22)
+      if (!has || !ROOMS.every((r) => has(`rooms/${r}_${t}.png`))) continue;
       const imgs = await Promise.all(ROOMS.map((r) => loadImage(`../assets/rooms/${r}_${t}.png`)));
       if (imgs.every(Boolean)) {
         const c = document.createElement('canvas');
@@ -861,7 +865,7 @@
     ro.observe(state.scene);
     bindPointer();
     state.lastT = performance.now();
-    state.raf = requestAnimationFrame(loop);
+    wake();
     return true;
   }
 
@@ -1368,10 +1372,23 @@
   }
 
   /* ------------------------------------------------------------ 루프 */
+  // 성능 (QA 1.0.22 #8): ROOM이 안 보이거나 창이 숨으면 루프를 멈추고, 보일 때도 30fps까지만 그린다
+  const FRAME_MS = 1000 / 30;
+  function wake() {
+    if (state.raf || !state.active || document.hidden) return;
+    state.lastT = performance.now();
+    state.raf = requestAnimationFrame(loop);
+  }
+  function setActive(on) { state.active = !!on; wake(); }
+  document.addEventListener('visibilitychange', wake);
+
   function loop(now) {
+    state.raf = null;
+    if (!state.active || document.hidden) return;
+    if (now - state.lastT < FRAME_MS - 2) { state.raf = requestAnimationFrame(loop); return; }
     const dt = Math.min(0.05, (now - state.lastT) / 1000);
     state.lastT = now;
-    if (state.canvas && state.canvas.offsetParent !== null) {
+    if (state.canvas) {
       for (const actor of state.actors.values()) {
         stepActor(actor, dt, now);
         if (actor.hop > 0) actor.hop = Math.max(0, actor.hop - dt * 2.2);
@@ -1430,5 +1447,5 @@
     return { x: rect.left + p.x, y: rect.top + p.y };
   }
 
-  window.House = { init, setBots, setTheme, setSelected, anchorOf, stepRoom, botsIn, currentRoom, focusBot, focused, roomCanvas: buildRoom };
+  window.House = { init, setActive, setBots, setTheme, setSelected, anchorOf, stepRoom, botsIn, currentRoom, focusBot, focused, roomCanvas: buildRoom };
 })();

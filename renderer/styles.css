@@ -3025,7 +3025,7 @@ html[data-dev="clear"] .chat-body {
   border-image: url("../assets/holo/v2/bubble_recv.png") 6 fill / calc(6 * var(--d)) stretch; image-rendering: pixelated;
 }
 html[data-dev="clear"] .chat-msg.me .chat-body { border-image-source: url("../assets/holo/v2/bubble_sent.png"); }
-html[data-dev="clear"] .page-chat { position: relative; }
+/* (QA 1.0.22 #2) .page-chat은 .page의 absolute; inset:0 그대로 — relative면 목록이 6,857px로 펼쳐져 최신 글·입력칸이 화면 밖으로 나갔다 */
 /* 빛기둥: 딱딱한 도형 대신 오삼지 텍스처 (렌즈 = 그림 아래쪽 → 90° 돌려 왼쪽) */
 html.ui-holo.dev-art.dev-clear .holo-cone,
 html.ui-holo.dev-art.dev-clear[data-win="wide"] .holo-cone { background: none !important; clip-path: none; -webkit-mask-image: none; overflow: visible; }
@@ -3089,3 +3089,63 @@ html.ui-holo.touch-mode .screen :is(.holo-led, .holo-fx) { pointer-events: none 
 html.ui-holo.touch-mode .screen .lcd::after { pointer-events: none !important; }
 html.ui-holo .holo-led, html.ui-holo .holo-fx { pointer-events: none !important; }
 html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen :is(.holo-led, .holo-fx), html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen .lcd::after { pointer-events: none !important; }
+
+/* ================================================================
+   24) QA 1.0.22 고침 (뒤로 · 채팅 · 선택 표시 · 누르는 자리). 홀로그램 그림 자체는 그대로
+   ================================================================ */
+/* 채팅: 목록은 남은 높이 안에서 스크롤, 입력칸·보내기는 늘 아래에 보임 */
+.page-chat { position: absolute; inset: 0; overflow: hidden; }
+.page-chat .chat-list { overscroll-behavior: contain; }
+.page-chat .chat-input { position: relative; z-index: 2; }
+.page-chat .chat-input input, .page-chat .chat-input button { min-height: 24px; }
+
+/* 장식 층은 절대 클릭을 막지 않는다 (움직이는 띠 .holo-band/.holo-slice 포함) */
+html.ui-holo .holo-fx, html.ui-holo .holo-fx *, html.ui-holo .lcd::after, html.ui-holo .lcd-glass, html.ui-holo .holo-led,
+html.ui-holo.touch-mode:not(.holo-off):not(.power-off) .screen :is(.holo-fx, .holo-fx *, .lcd-glass, .tama-glass, .holo-led, .bubbles, .zone-labels, .cell-stars, .tama-page, [aria-hidden="true"]) { pointer-events: none !important; }
+html.ui-holo.touch-mode .screen .lcd::after { pointer-events: none !important; }
+
+/* 조작 A: 홀로그램 안에서도 누를 수 있는 것은 누를 수 있게 (나머지는 창 밖으로 통과 = 죽은 영역 없음) */
+html.ui-holo:not(.holo-off):not(.power-off) .screen :is(.holo-tab, .status-chip, .lcd-chip, .chat-topic, .chat-input, .chat-input *, .mons-row, .emo, .chat-img, .chat-file,
+  .lcd > .modal, .lcd > .modal *, .lcd > .popover, .lcd > .popover *, .sheet:not([hidden]) :is(button, input, summary, label)) { pointer-events: auto !important; }
+html.ui-holo:not(.holo-off):not(.power-off) .screen :is(.holo-tab, .status-chip, .lcd-chip, .chat-topic, .chat-input button, .mons-row, .emo, .sheet button, .lcd > .modal button) { cursor: pointer !important; }
+html.ui-holo:not(.holo-off):not(.power-off) .screen :is(.chat-input input, .sheet input, .lcd > .modal input[type="text"]) { cursor: text !important; }
+html.ui-holo:not(.holo-off):not(.power-off) .screen .lcd-glass { pointer-events: none !important; }
+
+/* 고른 줄: 채움 + 글로우 (선 하나로는 안 보였음) */
+html.ui-holo .menu-sheet .kbd-sel, html.ui-holo .lcd > .modal .kbd-sel, html.ui-holo .mons-row.sel {
+  background: rgba(70, 230, 255, .30) !important;
+  box-shadow: 0 0 0 2px var(--holo-edge, #7fe6ff), 0 0 14px var(--holo-glow, rgba(64, 210, 255, .75)) !important;
+  outline: none !important;
+  color: #f2fdff !important;
+}
+/* 탭 줄에 초점: 고른 탭을 더 밝게 */
+html.ui-holo[data-focus="tabs"] .holo-tab.on {
+  background-color: rgba(70, 230, 255, .28);
+  box-shadow: 0 0 0 2px var(--holo-edge, #7fe6ff), 0 0 16px var(--holo-glow, rgba(64, 210, 255, .75));
+}
+/* ✓ 눌림 깜빡임 */
+html.ui-holo .ok-flash { animation: okFlash .26s ease-out 1 !important; }
+@keyframes okFlash {
+  0% { background-color: rgba(235, 255, 255, .85); box-shadow: 0 0 0 2px #fff, 0 0 24px #fff; }
+  100% { background-color: rgba(70, 230, 255, .30); }
+}
+
+/* MONS 캐릭터 화면: 윗줄 이름이 패널 테두리에 잘리던 것 */
+html.ui-holo .tama-hud { left: 22px; top: 14px; right: 16px; }
+
+/* SETTINGS: 텔레그램 연결 칸 */
+.tg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.tg-fields input { min-width: 0; padding: 3px 6px; color: #eafcff; background: rgba(4, 18, 38, .85); border: 1px solid rgba(127, 230, 255, .4); border-radius: 0; outline: none; font: inherit; }
+.tg-fields input:focus { border-color: var(--holo-edge, #7fe6ff); box-shadow: inset 0 0 8px rgba(80, 200, 255, .3); }
+.tg-step { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
+.tg-step[hidden] { display: none; }
+.tg-step span { flex: 0 0 auto; color: #ffe37a; }
+.tg-step input { flex: 1 1 auto; }
+#tgLoginBtn { grid-column: 1 / -1; }
+.tg-card .desc { margin: 4px 0 0; }
+.tg-card .hint[data-st="ready"] { color: #7dffb0; }
+
+/* 성능: 흐르는 띠를 top 대신 transform으로 (보이는 모양은 같음: 9% 높이 띠가 -10% → 110%).
+   top 애니메이션은 매 프레임 레이아웃을 다시 계산했다 (초당 60회) */
+html.ui-holo .holo-band { animation-name: bandSweepT; will-change: transform; }
+@keyframes bandSweepT { from { transform: translateY(0); } to { transform: translateY(1333.33%); } }

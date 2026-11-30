@@ -135,6 +135,21 @@
                         </div>
                       </section>
 
+                      <!-- 앱 채팅 텔레그램 연결 (QA 1.0.22 #6): 값은 my.telegram.org 에서. 로그인 단계도 여기서 (채팅 화면에는 안내를 띄우지 않음, 장현님 4832) -->
+                      <section class="card tg-card" id="tgCard">
+                        <div class="card-head">
+                          <h2>텔레그램 연결</h2>
+                          <span class="hint" id="tgState">연결 안 됨</span>
+                        </div>
+                        <div class="tg-fields">
+                          <input type="text" id="tgApiId" spellcheck="false" autocomplete="off" placeholder="API ID (숫자)">
+                          <input type="text" id="tgApiHash" spellcheck="false" autocomplete="off" placeholder="API Hash">
+                          <label class="tg-step" id="tgStepWrap" hidden><span id="tgStepLabel">전화번호</span><input type="text" id="tgStep" spellcheck="false" autocomplete="off"></label>
+                          <button class="ghost" id="tgLoginBtn" type="button">로그인</button>
+                        </div>
+                        <p class="desc" id="tgNote">my.telegram.org 에서 받은 API ID · Hash를 넣고 로그인하면 CHAT에서 보낼 수 있어요.</p>
+                      </section>
+
                       <section class="card">
                         <div class="card-head">
                           <h2>봇 상태</h2>

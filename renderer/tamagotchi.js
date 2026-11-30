@@ -1084,17 +1084,24 @@
   }
 
   /* ------------------------------------------------------- 루프 */
+  // 성능 (QA 1.0.22 #8): 화면에 보일 때만 30fps로 그리고, 안 보이면 0.5초마다 상태(돌보기 수치)만 진행
+  const FRAME_MS = 1000 / 30;
+  let lastDraw = 0;
   function loop(now) {
-    const dt = Math.min(0.08, Math.max(0, (now - state.last) / 1000));
+    const shown = state.visible && !document.hidden;
+    if (shown && now - lastDraw < FRAME_MS - 2) { requestAnimationFrame(loop); return; }
+    lastDraw = now;
+    const dt = Math.min(shown ? 0.08 : 1, Math.max(0, (now - state.last) / 1000));
     state.last = now;
     if (state.chewing > 0) state.chewing = Math.max(0, state.chewing - dt);
     tickCare(dt);
-    if (state.visible && state.mode === 'focus') draw(now / 1000, dt);
-    if (now - state.lastHud > HUD_TICK) {
+    if (shown && state.mode === 'focus') draw(now / 1000, dt);
+    if (shown && now - state.lastHud > HUD_TICK) {
       state.lastHud = now;
       renderHud();
     }
-    requestAnimationFrame(loop);
+    if (shown) requestAnimationFrame(loop);
+    else setTimeout(() => loop(performance.now()), 500);
   }
 
   /* ------------------------------------------------------- 공개 API */

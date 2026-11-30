@@ -149,12 +149,13 @@
   };
 
   async function refreshStatus() {
-    if (!bridge.chat || !bridge.chat.status) { state.status = { status: 'off' }; paintInput(); return; }
+    if (!bridge.chat || !bridge.chat.status) { state.status = { status: 'off' }; paintInput(); paintLogin(); return; }
     try { state.status = await bridge.chat.status(); } catch (_) { state.status = { status: 'error' }; }
     if (state.status && state.status.status === 'off' && bridge.chat.connect) {
       try { state.status = await bridge.chat.connect(); } catch (_) { /* 그대로 */ }
     }
     paintInput();
+    paintLogin();
   }
 
   function paintInput() {
@@ -166,7 +167,7 @@
     const step = STEP[st];
     // 장현님 4832: 채팅 화면에 텔레그램 연결 정보(API·로그인 안내)를 띄우지 않는다. 입력칸은 그대로 두고,
     // 연결 전이면 보낼 때만 한 줄 안내
-    if (st !== 'ready' && !state.setup) {
+    if (st !== 'ready') {
       note.hidden = true;
       input.type = 'text';
       input.placeholder = '메시지';
@@ -201,7 +202,7 @@
     const st = input.dataset.step;
     const c = bridge.chat || {};
     if (st === 'locked') {
-      flash('보내기는 텔레그램 연결 후에 돼요');
+      flash('보내기는 SETTINGS > 텔레그램 연결에서 로그인한 뒤에 돼요');
       setTimeout(() => { const n = $('chatNote'); if (n && input.dataset.step === 'locked') n.hidden = true; }, 2500);
       return;
     }
@@ -263,13 +264,87 @@
     if (form) form.addEventListener('submit', submit);
     // 입력칸에서 키 입력이 기기 단축키로 새지 않게
     const input = $('chatText');
-    if (input) input.addEventListener('keydown', (e) => e.stopPropagation());
+    // Esc는 통과시켜 뒤로가기가 되게 (QA 1.0.22 #1)
+    if (input) input.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+    const btn = $('tgLoginBtn');
+    if (btn) btn.addEventListener('click', login);
+    const step = $('tgStep');
+    if (step) step.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); login(); } });
+    refreshStatus();
     if (bridge.chatlog && bridge.chatlog.onMessage) bridge.chatlog.onMessage(onLive);
-    if (bridge.chat && bridge.chat.onStatus) bridge.chat.onStatus((s) => { state.status = s; if (isOpen()) paintInput(); });
+    if (bridge.chat && bridge.chat.onStatus) bridge.chat.onStatus((s) => { state.status = s; if (isOpen()) paintInput(); paintLogin(); });
+  }
+
+  // ↑↓ = 목록 스크롤 (끝에서 탭을 넘기지 않음, QA 1.0.22 #2)
+  function scroll(dir) {
+    const l = $('chatList');
+    if (!l) return;
+    l.scrollBy({ top: dir * Math.max(40, Math.round(l.clientHeight * 0.7)), behavior: 'smooth' });
+  }
+
+  /* ---------------------------------------------------------------- SETTINGS > 텔레그램 연결 (QA 1.0.22 #6)
+   * 로그인 버튼 = state.setup 을 켜고 기존 단계(API → 전화번호 → 코드 → 2단계 비밀번호)를 이 칸에서 진행 */
+  function paintLogin() {
+    const btn = $('tgLoginBtn'), wrap = $('tgStepWrap'), lab = $('tgStepLabel'), inp = $('tgStep'), tag = $('tgState');
+    if (!btn) return;
+    const st = (state.status && state.status.status) || 'off';
+    const s = window.__aimonSettings || {};
+    const id = $('tgApiId'), hash = $('tgApiHash');
+    if (id && document.activeElement !== id && !id.value) id.value = s.tgApiId || '';
+    if (hash && document.activeElement !== hash && !hash.value) hash.value = s.tgApiHash || '';
+    if (tag) {
+      tag.dataset.st = st;
+      tag.textContent = st === 'ready' ? '연결됨' : st === 'connecting' ? '연결 중…' : st === 'code-sent' || st === 'need-password' ? '로그인 중' : '연결 안 됨';
+    }
+    const step = state.setup && STEP[st] && st !== 'need-config' ? STEP[st] : null;
+    wrap.hidden = !step;
+    if (step) {
+      lab.textContent = step.label.replace('텔레그램 로그인: ', '');
+      inp.type = step.secret ? 'password' : 'text';
+      inp.placeholder = step.ph;
+      btn.textContent = step.btn;
+    } else {
+      btn.textContent = st === 'ready' ? '다시 연결' : '로그인';
+    }
+  }
+
+  function note(msg) { const n = $('tgNote'); if (n) n.textContent = msg; }
+
+  async function login() {
+    const c = bridge.chat || {};
+    const st = (state.status && state.status.status) || 'off';
+    const id = ($('tgApiId') || {}).value ? $('tgApiId').value.trim() : '';
+    const hash = ($('tgApiHash') || {}).value ? $('tgApiHash').value.trim() : '';
+    const v = ($('tgStep') || {}).value ? $('tgStep').value.trim() : '';
+    const btn = $('tgLoginBtn');
+    try {
+      if (btn) btn.disabled = true;
+      if (state.setup && st === 'need-login' && v) { state.status = await c.sendCode(v); $('tgStep').value = ''; }
+      else if (state.setup && st === 'code-sent' && v) { state.status = await c.submitCode(v); $('tgStep').value = ''; }
+      else if (state.setup && st === 'need-password' && v) { state.status = await c.submitPassword(v); $('tgStep').value = ''; }
+      else {
+        if (!/^\d+$/.test(id) || !hash) { note('API ID(숫자)와 API Hash를 넣어 주세요 (my.telegram.org)'); return; }
+        state.setup = true;
+        const s = window.__aimonSettings || {};
+        if (s.tgApiId !== id || s.tgApiHash !== hash) await bridge.saveSettings({ tgApiId: id, tgApiHash: hash });
+        if (c.connect) state.status = await c.connect();
+      }
+      const now = (state.status && state.status.status) || 'off';
+      note(now === 'ready' ? '연결됐어요. CHAT에서 보낼 수 있어요.' : (state.status && state.status.message) || '');
+      if (STEP[now] && now !== 'need-config') { const i = $('tgStep'); if (i) setTimeout(() => i.focus(), 0); }
+    } catch (err) {
+      note(err && err.message ? err.message : '실패');
+    } finally {
+      if (btn) btn.disabled = false;
+      paintLogin();
+      paintInput();
+    }
   }
 
   window.AimonChat = {
     show,
+    scroll,
+    login,
     step: (n) => pick(state.idx + n),
     focusInput: () => { const i = $('chatText'); if (i) i.focus(); }
   };

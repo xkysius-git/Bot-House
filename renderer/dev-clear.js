@@ -35,14 +35,23 @@
   layer('lens', 'dc-lens');
   if (D.lens.glow) layer(D.lens.glow, 'dc-lens-glow');
 
+  // 누를 자리는 화면에서 최소 40px (기기는 0.56배로 그려짐). 뒤로 키가 49×14px라 잘 안 눌리던 것 (QA 1.0.22 #1)
+  const SCALE = 0.56, MIN_HIT = Math.ceil(40 / SCALE);
+  const grow = (h) => {
+    const r = { ...h };
+    if (r.w < MIN_HIT) { r.x -= (MIN_HIT - r.w) / 2; r.w = MIN_HIT; }
+    if (r.h < MIN_HIT) { r.y -= (MIN_HIT - r.h) / 2; r.h = MIN_HIT; }
+    return r;
+  };
   for (const [role, b] of Object.entries(D.buttons)) {
+    const hit = grow(b.hit);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'dc-btn';
     btn.dataset.role = role;
     btn.title = LABEL[role] || role;
     btn.setAttribute('aria-label', LABEL[role] || role);
-    Object.assign(btn.style, { left: b.hit.x + 'px', top: b.hit.y + 'px', width: b.hit.w + 'px', height: b.hit.h + 'px' });
+    Object.assign(btn.style, { left: hit.x + 'px', top: hit.y + 'px', width: hit.w + 'px', height: hit.h + 'px' });
     box.appendChild(btn);
   }
   base.appendChild(box);
@@ -50,6 +59,14 @@
   // 누르는 동안 그 버튼의 On 그림 + 캡 내려감
   const root = document.documentElement;
   const press = (role, on) => box.classList.toggle('down-' + role, on);
+  // 키보드·AimonKeys로 눌러도 150ms 빛나게 (마우스는 누르는 동안 + 150ms)
+  const flashT = {};
+  window.AimonFlashKey = (role) => {
+    if (!D.buttons[role]) return;
+    press(role, true);
+    clearTimeout(flashT[role]);
+    flashT[role] = setTimeout(() => { if (!box.querySelector(`.dc-btn[data-role="${role}"]:active`)) press(role, false); }, 150);
+  };
   box.querySelectorAll('.dc-btn').forEach((btn) => {
     const role = btn.dataset.role;
     let t = null;
@@ -83,27 +100,56 @@
   root.style.setProperty('--dc-lens-y', D.lensCenter[1] + 'px');
 })();
 
-/* 빈 곳 클릭 통과: 마우스가 기기·보이는 홀로그램·열린 창 위가 아니면 창이 클릭을 받지 않는다 (장현님 5135) */
+/* 빈 곳 클릭 통과: 마우스가 실제로 누를 수 있는 것 위가 아니면 창이 클릭을 받지 않는다 (장현님 5135, QA 1.0.22 #5·#16)
+ * - 기기: 본체 그림의 불투명한 부분과 버튼만 (외곽 바깥 투명 모서리는 통과)
+ * - 홀로그램: 누를 수 있는 것(탭·칩·토픽·입력·보내기·목록 등) 위에서만. 터치(B)는 켜진 화면 전체 */
 (function () {
   const bridge = window.botHouse || {};
   const dev = bridge.device;
   if (!dev || !dev.clickThrough) return;
   const root = document.documentElement;
   let through = null;
-  const SOLID = '.dc, .holo-base, #settingsModal:not([hidden]), .popover:not([hidden]), .menu-sheet:not([hidden])';
+  const HIT = '.dc-btn, .holo-key, .hb-top, .hb-back, #settingsModal:not([hidden]), .popover:not([hidden]), '
+    + '.holo-tab, .status-chip, .lcd-chip, .chat-topic, .chat-input, .chat-list, .mons-row, .emo, .menu-sheet:not([hidden]), .sheet:not([hidden]), button, input, summary, a';
+  // 본체 그림 알파 (한 번만 읽음). 못 읽으면 기기 사각형 전체를 잡는다
+  let alpha = null;
+  const D = window.DEV_CLEAR;
+  if (D) {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0);
+        alpha = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+      } catch (_) { alpha = null; }
+    };
+    img.src = '../assets/device/clear/body.png';
+  }
+  const onBody = (x, y) => {
+    const box = document.getElementById('devClear');
+    if (!box) return false;
+    const r = box.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    if (!alpha) return true;
+    const px = Math.floor((x - r.left) / r.width * alpha.w), py = Math.floor((y - r.top) / r.height * alpha.h);
+    return alpha.d[(py * alpha.w + px) * 4 + 3] > 24;
+  };
   const solidAt = (x, y) => {
     const e = document.elementFromPoint(x, y);
     if (!e) return false;
-    if (e.closest(SOLID)) return true;
+    if (e.closest('.dc')) return !!e.closest('.dc-btn') || onBody(x, y);
+    if (e.closest('.holo-base')) return true; // 옛 기기
     const holoOn = !root.classList.contains('holo-off') && !root.classList.contains('power-off');
-    if (!holoOn) return false;
-    const scr = document.querySelector('.screen');
-    const r = scr && scr.getBoundingClientRect();
-    return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; // 화면은 pointer-events가 꺼져 있어 영역으로 판단
+    if (!holoOn || !e.closest('.screen')) return false;
+    if (root.classList.contains('touch-mode')) return true;
+    return !!e.closest(HIT);
   };
   const set = (on) => { if (on !== through) { through = on; dev.clickThrough(on); } };
   window.addEventListener('mousemove', (ev) => set(!solidAt(ev.clientX, ev.clientY)));
   window.addEventListener('mouseleave', () => set(false));
+  window.AimonSolidAt = solidAt; // 시험용
 })();
 
 /* 조작 방식 (장현님 5140): A = 기기 버튼(기본), B = 홀로그램을 직접 눌러 조작. 설정 > 기기 > 조작 방식 */
@@ -113,8 +159,17 @@
   try { if (localStorage.getItem(KEY) === 'touch') mode = 'touch'; } catch (_) { /* 저장소 없으면 기본 */ }
   const apply = () => root.classList.toggle('touch-mode', mode === 'touch');
   apply();
+  const set = (m, save) => {
+    if (m !== 'touch' && m !== 'device') return;
+    mode = m;
+    apply();
+    try { localStorage.setItem(KEY, mode); } catch (_) { /* 무시 */ }
+    const br = window.botHouse; // settings.json에도 (QA 1.0.22 #12)
+    if (save && br && br.saveSettings) br.saveSettings({ controlMode: mode }).catch(() => {});
+  };
   window.AimonControl = {
     label: () => (mode === 'touch' ? 'B 터치' : 'A 기기 버튼'),
-    toggle: () => { mode = mode === 'touch' ? 'device' : 'touch'; apply(); try { localStorage.setItem(KEY, mode); } catch (_) { /* 무시 */ } }
+    set: (m) => set(m, false),
+    toggle: () => set(mode === 'touch' ? 'device' : 'touch', true)
   };
 })();

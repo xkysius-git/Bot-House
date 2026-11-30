@@ -21,7 +21,11 @@ const DEFAULTS = {
   // 앱 안 채팅 (텔레그램 사용자 계정). API ID/Hash는 my.telegram.org 에서 발급
   tgApiId: '',
   tgApiHash: '',
-  chatId: '-1003722460872'
+  chatId: '-1003722460872',
+  chatLogDir: '', // 그룹 채팅 기록 폴더. 비우면 C:/claude-telegram/chatlog
+  // 기기 색 · 조작 방식 (예전엔 localStorage에만 있어 날아갈 수 있었음, QA 1.0.22 #12)
+  deviceColor: 'clear',      // clear · gunmetal · obsidian
+  controlMode: 'device'      // device(A 기기 버튼) · touch(B 터치)
 };
 
 class Store {

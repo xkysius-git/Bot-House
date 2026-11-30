@@ -31,7 +31,8 @@
   const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
   const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
   // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
-  const SETTING_ROWS = ['claudeLog', 'settingsBtn', 'updateRow'];
+  // 텔레그램 연결 칸 (QA 1.0.22 #6): API ID · Hash · 로그인 단계 입력 · 로그인 버튼
+  const SETTING_ROWS = ['claudeLog', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
   const CARE = ['pet', 'snack', 'cheer', 'sleep'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
   // 장현님 11-29: MONS = 캐릭터 리스트 → ✓ 로 들어가기 → 안에서 하단 감정 3개 (◀ ▶ 고르기, ✓ 실행), 뒤로 = 리스트
@@ -96,30 +97,38 @@
     return sheetDims[id];
   }
 
+  // 바뀐 때만 쓴다 (같은 값을 다시 써도 스타일 재계산이 돈다)
+  function setBg(node, size, pos) {
+    if (node.dataset.bgs !== size) { node.dataset.bgs = size; node.style.backgroundSize = size; }
+    if (node.dataset.bgp !== pos) { node.dataset.bgp = pos; node.style.backgroundPosition = pos; }
+  }
+
   function paintAvatars() {
     const frames = { idle: [0, 1], walk: [2, 3, 4, 5], work: [6, 7, 8, 9], sleep: [10] };
     const gridRows = { idle: 0, emotion: 1, work: 2, sleep: 3, walk: 4 };
     app.avatarFrame += 1;
-    document.querySelectorAll('.avatar').forEach((node) => {
+    if (document.hidden) return;
+    // 보이는 아바타만, 크기는 먼저 한꺼번에 읽는다 (매 틱 레이아웃 강제 줄이기)
+    const nodes = [...document.querySelectorAll('.avatar')].filter((n) => n.dataset.bot && !n.closest('[hidden]'));
+    const sizes = nodes.map((n) => n.offsetWidth);
+    nodes.forEach((node, ni) => {
       const id = node.dataset.bot;
-      if (!id) return;
+      if (!sizes[ni]) return;
       const src = `url('../assets/sprites/${id}.png')`;
       if (node.style.backgroundImage !== src) node.style.backgroundImage = src;
       const st = (app.bots[id] && app.bots[id].state) || 'idle';
       const anim = st === 'working' ? 'work' : st === 'offline' || (app.bots[id] && app.bots[id].sleeping) ? 'sleep' : 'idle';
       const step = Math.floor(app.avatarFrame / (anim === 'work' ? 3 : 6));
-      const size = node.offsetWidth || 40; // 레이아웃 크기 (홀로그램 zoom 영향 없음)
+      const size = sizes[ni]; // 레이아웃 크기 (홀로그램 zoom 영향 없음)
       const dim = sheetDim(id);
       if (dim.h >= 256) {
         const k = size / 128;
         const cols = Math.min(4, Math.max(1, Math.floor(dim.w / 128))); // 아바타는 대기·작업·잠만 → 4칸
-        node.style.backgroundSize = `${dim.w * k}px ${dim.h * k}px`;
-        node.style.backgroundPosition = `${-(step % cols) * size}px ${-gridRows[anim] * size}px`;
+        setBg(node, `${dim.w * k}px ${dim.h * k}px`, `${-(step % cols) * size}px ${-gridRows[anim] * size}px`);
       } else {
         const list = frames[anim];
         const idx = list[step % list.length];
-        node.style.backgroundSize = `${size * 11}px ${size}px`;
-        node.style.backgroundPosition = `${-idx * size}px 0`;
+        setBg(node, `${size * 11}px ${size}px`, `${-idx * size}px 0`);
       }
     });
   }
@@ -352,6 +361,7 @@
     setAvatar(el('popAvatar'), id);
 
     const toggle = el('popToggle');
+    toggle.hidden = !app.isDev; // 시험용 버튼은 개발 실행에서만 (QA 1.0.22 #10)
     toggle.textContent = st.state === 'working' ? '테스트: 대기로 표시' : '테스트: 작업 중으로 표시';
     toggle.dataset.bot = id;
 
@@ -655,6 +665,7 @@
     el('chatView').hidden = app.view !== 'chat';
     if (app.sheet) closeSheet();
     if (window.Tama) window.Tama.setVisible(app.view === 'tamagotchi');
+    if (window.House.setActive) window.House.setActive(app.view === 'house');
     if (app.view === 'usage') loadUsage(false);
     else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.show(); }
     else if (app.view === 'house') window.House.setSelected(app.selected);
@@ -676,7 +687,11 @@
     switchView(TABS[(i + step + TABS.length) % TABS.length]);
   }
 
+  // 숨은 칸(로그인 단계 전 등)은 고르지 않는다
+  const settingOk = (i) => { const n = el(SETTING_ROWS[i]); return !!n && !n.hidden && !n.closest('[hidden]'); };
+  function firstSettingIdx() { const i = SETTING_ROWS.findIndex((_, k) => settingOk(k)); return Math.max(0, i); }
   function paintSettingSel() {
+    if (!settingOk(app.settingIdx)) app.settingIdx = firstSettingIdx();
     SETTING_ROWS.forEach((id, i) => {
       const n = el(id);
       if (n) n.classList.toggle('kbd-sel', app.view === 'settings' && app.focus === 'view' && i === app.settingIdx);
@@ -806,7 +821,11 @@
   function modalControls() {
     const card = el('settingsModal');
     return Array.from(card.querySelectorAll('input, button, summary'))
-      .filter((n) => n.id !== 'settingsClose' && n.offsetParent !== null && !n.readOnly);
+      .filter((n) => {
+        if (n.id === 'settingsClose' || n.readOnly || n.offsetParent === null) return false;
+        const d = n.closest('details'); // 접힌 고급 설정 안 칸은 건너뛴다 (요약줄만)
+        return !d || d.open || n.tagName === 'SUMMARY';
+      });
   }
 
   function paintModalSel() {
@@ -838,6 +857,13 @@
     el('settingsModal').hidden = false;
     app.modalIdx = 0;
     paintModalSel();
+  }
+
+  // 닫을 때 바뀐 값은 저장한다 (조용히 버리지 않음, QA 1.0.22 #8)
+  function closeSettingsModal() {
+    if (el('settingsModal').hidden) return;
+    el('settingsModal').hidden = true;
+    saveSettings();
   }
 
   function stepIn(list, cur, step) {
@@ -881,7 +907,10 @@
     else if (app.view === 'usage') { if (document.documentElement.classList.contains('ui-holo')) { app.usageIdx = (app.usageIdx || 0) + step; paintUsagePage(); } else pageStep(step); }
     else if (app.view === 'settings') {
       if (app.sheet !== 'menu') return;
-      app.settingIdx = (app.settingIdx + step + SETTING_ROWS.length) % SETTING_ROWS.length;
+      const n0 = SETTING_ROWS.length;
+      let i = app.settingIdx;
+      for (let k = 0; k < n0; k++) { i = (i + step + n0) % n0; if (settingOk(i)) break; }
+      app.settingIdx = i;
       paintSettingSel();
       const n = el(SETTING_ROWS[app.settingIdx]);
       if (n) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -890,10 +919,15 @@
 
   function holoOk() {
     if (!el('settingsModal').hidden) { okModal(); return; }
+    // 탭 줄에서 ✓ = 화면 안으로 들어가기만 (실행은 한 번 더 ✓). QA 1.0.22 #1·#9
     if (app.focus === 'tabs') {
-      setFocus('view'); paintSettingSel();
-      if (app.view !== 'house' && !(app.view === 'tamagotchi' && isHolo())) return;
+      setFocus('view');
+      if (app.view === 'settings') { if (app.sheet !== 'menu') openSheet('menu'); app.settingIdx = firstSettingIdx(); }
+      paintSettingSel();
+      okFlash(currentSel());
+      return;
     }
+    okFlash(currentSel());
     if (app.view === 'tamagotchi') {
       if (isHolo()) { if (app.monsIn) runEmote(); else setMonsIn(true); }
       else if (app.sheet === 'care') runCare(); else openSheet('care');
@@ -913,29 +947,59 @@
     else if (app.view === 'settings') {
       if (app.sheet !== 'menu') { openSheet('menu'); return; }
       const n = el(SETTING_ROWS[app.settingIdx]);
-      if (n) n.click();
+      if (!n) return;
+      if (n.tagName === 'INPUT') { n.focus(); n.select(); return; } // 글자칸은 키보드로 (Enter/Esc로 끝)
+      n.click();
     }
   }
 
-  // 뒤로: 열린 창(설정 창 → 팝오버 → 액정 시트)부터 닫고, 없으면 탭 줄로
+  // 지금 고른 것 (✓ 깜빡임 대상)
+  function currentSel() {
+    if (!el('settingsModal').hidden) return el('settingsModal').querySelector('.kbd-sel');
+    if (app.focus === 'tabs') return document.querySelector('#holoTabs .holo-tab.on');
+    if (app.view === 'tamagotchi') return document.querySelector(app.monsIn ? '#emoteBar .emo.sel' : '#monsList .mons-row.sel');
+    if (app.view === 'settings') return el(SETTING_ROWS[app.settingIdx]);
+    if (app.view === 'chat') return el('chatForm');
+    return null;
+  }
+
+  // ✓ 누름 깜빡임 (QA 1.0.22 #3)
+  function okFlash(node) {
+    if (!node) return;
+    node.classList.remove('ok-flash');
+    void node.offsetWidth;
+    node.classList.add('ok-flash');
+    setTimeout(() => node.classList.remove('ok-flash'), 260);
+  }
+
+  // 뒤로 한 번 = 열린 것을 모두 닫고 탭 줄로. 탭 줄에서 한 번 더 = ROOM (장현님 5071, QA 1.0.22 #1)
   function holoBack() {
-    if (!el('settingsModal').hidden) { el('settingsModal').hidden = true; return; }
-    if (app.view === 'tamagotchi' && isHolo() && app.monsIn) { setMonsIn(false); return; }
-    if (app.view === 'house' && window.House.focused && window.House.focused()) { roomFocus(null); return; }
-    if (!el('popover').hidden) { closePopover(); return; }
-    if (app.sheet && app.view !== 'settings') { closeSheet(); return; }
-    if (app.sheet === 'log') { openSheet('menu'); return; }
-    // 새 기기(clear): 더 닫을 게 없으면 탭 줄로 (장현님 5071). 옛 기기: 홈(ROOM)으로
-    if (document.documentElement.classList.contains('dev-clear')) { setFocus('tabs'); paintSettingSel(); return; }
-    if (app.view !== 'house') switchView('house');
-    setFocus('view');
+    const a = document.activeElement;
+    if (a && a !== document.body && a.blur) a.blur();
+    const wasTabs = app.focus === 'tabs';
+    let closed = false;
+    if (!el('settingsModal').hidden) { closeSettingsModal(); closed = true; }
+    if (app.view === 'tamagotchi' && app.monsIn) { setMonsIn(false); closed = true; }
+    if (window.House.focused && window.House.focused()) { roomFocus(null); closed = true; }
+    if (!el('popover').hidden) { closePopover(); closed = true; }
+    if (app.sheet === 'log' && app.view === 'settings') { openSheet('menu'); closed = true; }
+    else if (app.sheet && app.view !== 'settings') { closeSheet(); closed = true; }
+    if (wasTabs && !closed && app.view !== 'house') switchView('house');
+    setFocus('tabs');
     paintSettingSel();
   }
 
   function bindHoloKeys() {
     // 새 기기(clear) 버튼 (dev-clear.js): ◀▶ = 탭 줄에 있으면 탭 바꾸기, 화면 안이면 고르기 / ✓ = 들어가기·실행 / 뒤로
-    const lr = (step) => { if (app.focus === 'tabs') stepTab(step); else holoMove(step); };
-    window.AimonKeys = { left: () => lr(-1), right: () => lr(1), ok: () => holoOk(), back: () => holoBack() };
+    const lr = (step) => { if (app.focus === 'tabs' && el('settingsModal').hidden) stepTab(step); else holoMove(step); };
+    // 키보드·AimonKeys로 눌러도 기기 키가 150ms 빛난다 (QA 1.0.22 #3)
+    const lit = (role) => { if (window.AimonFlashKey) window.AimonFlashKey(role); };
+    window.AimonKeys = {
+      left: () => { lit('left'); lr(-1); },
+      right: () => { lit('right'); lr(1); },
+      ok: () => { lit('ok'); holoOk(); },
+      back: () => { lit('back'); holoBack(); }
+    };
     if (document.documentElement.classList.contains('dev-clear')) setFocus('tabs');
     const ok = document.querySelector('.holo-key.ok');
     // 좌·우 키는 위/아래 반으로 나뉜 시소: 윗쪽 = 메뉴(탭) 전환, 아랫쪽 = 메뉴 안 이동 (홀로그램을 만지지 않고 조작)
@@ -985,6 +1049,7 @@
     const screen = el('screenWrap');
     if (!screen || !document.documentElement.classList.contains('ui-holo')) return;
     const once = () => {
+      if (document.hidden) return;
       const dir = Math.random() < 0.5 ? -1 : 1;
       screen.style.setProperty('--glitch-x', `${dir * (2 + Math.random() * 4)}px`);
       screen.style.setProperty('--slice-y', `${10 + Math.random() * 75}%`);
@@ -1042,9 +1107,10 @@
 
   // 위·아래: 넘길 게 남았으면 한 화면 넘기고, 끝이면 다음 화면(홈·집·사용량)으로
   function pageStep(dir) {
+    if (app.view === 'chat' && window.AimonChat) { window.AimonChat.scroll(dir); return; }
     const sc = activeScroller();
     if (sc && pageBy(sc, dir)) return;
-    stepView(dir);
+    if (!isHolo()) stepView(dir); // 홀로그램: 끝에서 탭이 바뀌지 않게 (QA 1.0.22 #2)
   }
 
   let wheelLock = 0;
@@ -1150,10 +1216,12 @@
     el('careClose').addEventListener('click', closeSheet);
 
     el('settingsBtn').addEventListener('click', openSettingsModal);
-    el('settingsClose').addEventListener('click', () => { el('settingsModal').hidden = true; });
+    el('settingsClose').addEventListener('click', closeSettingsModal);
     el('settingsModal').addEventListener('click', (e) => {
-      if (e.target === el('settingsModal')) el('settingsModal').hidden = true;
+      if (e.target === el('settingsModal')) closeSettingsModal();
     });
+    // 체크·글자칸은 바뀌면 바로 저장
+    el('settingsModal').addEventListener('change', (e) => { if (e.target.matches('input')) saveSettings(); });
     el('settingsSave').addEventListener('click', saveSettings);
     el('devColorBtn').addEventListener('click', () => { if (window.AimonDevice) window.AimonDevice.nextColor(); paintDeviceRows(); });
     el('devSizeBtn').addEventListener('click', cycleDeviceSize);
@@ -1192,10 +1260,31 @@
         await checkUpdate();
       }
     });
-    el('updateRow').addEventListener('click', checkUpdate);
+    // 받아 둔 새 버전이 있으면 기기에서 바로 재시작 (QA 1.0.22 #7)
+    el('updateRow').addEventListener('click', async () => {
+      if ((app.update || {}).status === 'ready' && bridge.installUpdate) await bridge.installUpdate();
+      else await checkUpdate();
+    });
     el('updateCheck').addEventListener('click', checkUpdate);
 
     el('popClose').addEventListener('click', closePopover);
+
+    // 터치(B)·마우스: MONS 줄을 누르면 그 캐릭터로, 감정 칸을 누르면 바로 실행 (QA 1.0.22 #5)
+    el('monsList').addEventListener('click', (e) => {
+      const row = e.target.closest('.mons-row');
+      if (!row) return;
+      app.monsIdx = Math.max(0, monsIds().indexOf(row.dataset.id));
+      setFocus('view');
+      setMonsIn(true);
+    });
+    el('emoteBar').addEventListener('click', (e) => {
+      const emo = e.target.closest('.emo');
+      if (!emo) return;
+      app.emoIdx = Number(emo.dataset.i) || 0;
+      paintEmoteBar();
+      setFocus('view');
+      runEmote();
+    });
     el('popToggle').addEventListener('click', async () => {
       const id = el('popToggle').dataset.bot;
       const st = app.bots[id] || {};
@@ -1205,31 +1294,26 @@
       openPopover(id);
     });
 
+    const K = () => window.AimonKeys || {};
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.target.blur(); return; }
-        holoBack(); return;
-      }
-      if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') {
-        if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+      // Esc = 뒤로 (글자칸 안에서도: 입력을 끝내고 바로 탭 줄로)
+      if (e.key === 'Escape') { e.preventDefault(); K().back(); return; }
+      const typing = e.target && e.target.tagName === 'INPUT' && (e.target.type === 'text' || e.target.type === 'password');
+      if (typing) {
+        if (e.key === 'Enter' && e.target.id !== 'chatText') { e.preventDefault(); e.target.blur(); }
         return;
       }
+      if (e.repeat && e.key === 'Enter') return;
       // 설정 창이 열려 있으면 ← → Enter 는 창 안 이동·실행
-      if (!el('settingsModal').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Enter')) {
+      // 홀로그램 3버튼과 같은 키: ← → = 이동, Enter = ✓ (설정 창이 열려 있으면 창 안 이동·실행)
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
-        if (e.key === 'Enter') okModal(); else moveModal(e.key === 'ArrowLeft' ? -1 : 1);
+        if (e.key === 'ArrowLeft') K().left(); else K().right();
         return;
       }
-
-      // 홀로그램 3버튼과 같은 키: ← → = 이동, Enter = ✓
-      if (el('settingsModal').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      if (e.key === 'Enter') {
         e.preventDefault();
-        holoMove(e.key === 'ArrowLeft' ? -1 : 1);
-        return;
-      }
-      if (el('settingsModal').hidden && e.key === 'Enter') {
-        e.preventDefault();
-        holoOk();
+        K().ok();
         return;
       }
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown') {
@@ -1251,8 +1335,8 @@
       }
     });
 
-    // 휠도 한 줄씩이 아니라 한 화면씩 (설정 창은 그대로 일반 스크롤)
-    el('screenWrap').addEventListener('wheel', onWheel, { passive: false });
+    // 휠 = 기본 스크롤 (QA 1.0.22 #2). 옛 기기(홀로그램 아님)만 한 화면씩
+    if (!isHolo()) el('screenWrap').addEventListener('wheel', onWheel, { passive: false });
 
     document.addEventListener('tama-mode', (e) => {
       applyWindowMode((e.detail || {}).mode, true);
@@ -1276,7 +1360,7 @@
       if (e.target.closest('.status-chip') || e.target.closest('.bot-row')) return;
       if (e.target.closest('#scene')) return;
       // 기기 키(가운데=열기/닫기, 아래=방 이동, 왼쪽 키=뒤로)는 각자 상태창을 다룬다
-      if (e.target.closest('.holo-key, .hb-top, .hb-back')) return;
+      if (e.target.closest('.holo-key, .hb-top, .hb-back, .dc')) return;
       closePopover();
     });
   }
@@ -1291,6 +1375,10 @@
     app.logs = init.logs || [];
     app.statusServer = init.statusServer || {};
     app.update = init.update || {};
+    app.isDev = !!init.isDev;
+    // 기기 색·조작 방식은 settings.json이 기준 (QA 1.0.22 #12)
+    if (window.AimonDevice && app.settings.deviceColor) window.AimonDevice.set(app.settings.deviceColor);
+    if (window.AimonControl && app.settings.controlMode) window.AimonControl.set(app.settings.controlMode);
 
     applyTheme(app.settings.theme || 'night');
     applyHoloSize();
@@ -1366,14 +1454,20 @@
   root.classList.add('dev-art');
   root.dataset.dev = c;
   root.classList.toggle('dev-clear', c === 'clear');
-  const nextColor = () => {
-    c = COLORS[(COLORS.indexOf(c) + 1) % COLORS.length];
+  const setColor = (next, save) => {
+    if (!COLORS.includes(next)) return;
+    const changed = next !== c;
+    c = next;
     root.dataset.dev = c;
     root.classList.toggle('dev-clear', c === 'clear');
-    if (window.AimonHoloSize) window.AimonHoloSize();
+    if (changed && window.AimonHoloSize) window.AimonHoloSize();
     try { localStorage.setItem(KEY, c); } catch (err) { /* 무시 */ }
+    // settings.json에도 (localStorage만이면 날아갈 수 있음, QA 1.0.22 #12)
+    const br = window.botHouse;
+    if (save && br && br.saveSettings) br.saveSettings({ deviceColor: c }).catch(() => {});
   };
-  window.AimonDevice = { nextColor, colorLabel: () => COLOR_NAMES[c] || c };
+  const nextColor = () => setColor(COLORS[(COLORS.indexOf(c) + 1) % COLORS.length], true);
+  window.AimonDevice = { nextColor, set: (v) => setColor(v, false), colorLabel: () => COLOR_NAMES[c] || c };
 
   /* 전원 · 홀로그램 켜고 끄기 연출 (장현님 11-29)
    * 홀로그램 끄기: 밝게 번쩍 → 가로 한 줄로 접힘 → 점 → 렌즈로 빨려 들어감. 켜기는 거꾸로 + 깜빡임
@@ -1472,8 +1566,9 @@
   view.appendChild(tag);
   const ids = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
   setInterval(() => {
-    if (!window.Tama || view.hidden) return;
+    if (!window.Tama || view.hidden || document.hidden) return;
     const i = ids.indexOf(window.Tama.focusId());
-    tag.textContent = (i < 0 ? 1 : i + 1) + ' / ' + ids.length;
+    const t = (i < 0 ? 1 : i + 1) + ' / ' + ids.length;
+    if (tag.textContent !== t) tag.textContent = t;
   }, 250);
 })();
