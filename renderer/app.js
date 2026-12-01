@@ -847,7 +847,7 @@
   function okModal() {
     const n = modalControls()[app.modalIdx || 0];
     if (!n) return;
-    if (n.tagName === 'INPUT' && n.type === 'text') { n.focus(); n.select(); return; } // 글자는 키보드로
+    if (n.tagName === 'INPUT' && (n.type === 'text' || n.type === 'password')) { n.focus(); n.select(); return; } // 글자는 키보드로
     n.click();
     setTimeout(paintModalSel, 30); // 고급 설정을 펼치면 항목 수가 바뀐다
   }

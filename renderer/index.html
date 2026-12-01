@@ -142,8 +142,9 @@
                           <span class="hint" id="tgState">연결 안 됨</span>
                         </div>
                         <div class="tg-fields">
-                          <input type="text" id="tgApiId" spellcheck="false" autocomplete="off" placeholder="API ID (숫자)">
-                          <input type="text" id="tgApiHash" spellcheck="false" autocomplete="off" placeholder="API Hash">
+                          <!-- API 값은 가림 처리 (장현님 5741) -->
+                          <input type="password" id="tgApiId" spellcheck="false" autocomplete="off" placeholder="API ID (숫자)">
+                          <input type="password" id="tgApiHash" spellcheck="false" autocomplete="off" placeholder="API Hash">
                           <label class="tg-step" id="tgStepWrap" hidden><span id="tgStepLabel">전화번호</span><input type="text" id="tgStep" spellcheck="false" autocomplete="off"></label>
                           <button class="ghost" id="tgLoginBtn" type="button">로그인</button>
                         </div>
