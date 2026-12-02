@@ -8,13 +8,13 @@
   document.documentElement.dataset.win = 'compact';
 
   const BOTS = [
-    { id: 'oiji', name: 'OIJI', role: '피클 · 메인 비서', handle: '@xky_oiji_bot', color: '#3FBF6A', seat: { x: 268, y: 178 }, home: { x: 92, y: 240 }, tagline: '일정 · 루틴' },
-    { id: 'takuan', name: 'TAKUAN', role: '뮤즈 · 석박지 관리', handle: '@xky_takuan_bot', color: '#F2E3CB', seat: { x: 336, y: 178 }, home: { x: 148, y: 252 }, tagline: '더블체크 · IA' },
-    { id: 'sbji', name: 'SBJI', role: 'K-EXAONE 두뇌', handle: '@xky_sbji_bot', color: '#B15CE8', seat: { x: 400, y: 178 }, home: { x: 186, y: 238 }, tagline: '조사 · 분석' },
-    { id: 'claude', name: 'CLAUDE', role: 'Claude Code · 채널', handle: '@xky_claude_bot', color: '#E07A5F', seat: { x: 448, y: 178 }, home: { x: 120, y: 230 }, tagline: '작업 실행' },
-    { id: 'instinct', name: 'INSTINCT', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재' },
-    { id: 'osanji', name: 'OSANJI', role: '작업 · 디자인 · 도구', handle: '@xky_osanji_bot', color: '#E0607A', seat: { x: 380, y: 200 }, home: { x: 210, y: 246 }, tagline: '디자인 · 도구' },
-    { id: 'osaji', name: 'OSAJI', role: '작업 · 디자인 (2D)', handle: '@xky_oyonji_bot', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '디자인' }
+    { id: 'oiji', name: 'OIJI', role: '피클 · 메인 비서', handle: '@xky_oiji_bot', color: '#3FBF6A', seat: { x: 268, y: 178 }, home: { x: 92, y: 240 }, tagline: '일정 · 루틴', kana: 'オイジ', model: 'Pickle', since: '2026-11-23' },
+    { id: 'takuan', name: 'TAKUAN', role: '뮤즈 · 석박지 관리', handle: '@xky_takuan_bot', color: '#F2E3CB', seat: { x: 336, y: 178 }, home: { x: 148, y: 252 }, tagline: '더블체크 · IA', model: 'Muse', since: '2026-11-23' },
+    { id: 'sbji', name: 'SBJI', role: 'K-EXAONE 두뇌', handle: '@xky_sbji_bot', color: '#B15CE8', seat: { x: 400, y: 178 }, home: { x: 186, y: 238 }, tagline: '조사 · 분석', model: 'LG EXAONE', since: '2026-11-23' },
+    { id: 'claude', name: 'CLAUDE', role: 'Claude Code · 채널', handle: '@xky_claude_bot', color: '#E07A5F', seat: { x: 448, y: 178 }, home: { x: 120, y: 230 }, tagline: '작업 실행', model: 'Claude', since: '2026-11-23' },
+    { id: 'instinct', name: 'INSTINCT', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재', model: 'Instinct', since: '2026-11-28' },
+    { id: 'osanji', name: 'OSANJI', role: '작업 · 디자인 · 도구', handle: '@xky_osanji_bot', color: '#E0607A', seat: { x: 380, y: 200 }, home: { x: 210, y: 246 }, tagline: '디자인 · 도구', kana: 'オサンジ', model: 'Pickle', since: '2026-11-29' },
+    { id: 'osaji', name: 'OSAJI', role: '작업 · 디자인 (2D)', handle: '@xky_oyonji_bot', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '디자인', kana: 'オサジ', model: 'Pickle', since: '2026-12-01' }
   ];
 
   const params = new URLSearchParams(location.search);

@@ -346,6 +346,8 @@
 
   /* -------------------------------------------------- 캐릭터 팝오버 */
   function openPopover(id) {
+    const pp = el('popover');
+    if (pp) { clearTimeout(pp._hudT); pp.classList.remove('hud-closing'); }
     app.selected = id;
     app.popBot = id;
     window.House.setSelected(id);
@@ -422,8 +424,16 @@
     paintEmoteBar();
   }
 
+  // 홀로 창 닫힘: 지이잉 직선으로 접혔다가 사라짐 (장현님 6956~6958)
+  function hudClose(node, done) {
+    if (!node || node.hidden || !isHolo()) { if (node) node.hidden = true; if (done) done(); return; }
+    clearTimeout(node._hudT);
+    node.classList.add('hud-closing');
+    node._hudT = setTimeout(() => { node.classList.remove('hud-closing'); node.hidden = true; if (done) done(); }, 260);
+  }
+
   function closePopover() {
-    el('popover').hidden = true;
+    hudClose(el('popover'));
     app.selected = null;
     app.popBot = null;
     window.House.setSelected(null);
@@ -707,15 +717,62 @@
   }
 
   /* 감정 바 (Mons 화면 하단) */
+  // 도감: 쓰다듬기·인사하기 뒤에 그 캐릭터 감정표현 전부 (◀ ▶ 로 넘겨 보고 ✓ 로 재생)
+  function emoteItems() {
+    const id = window.Tama && window.Tama.focusId ? window.Tama.focusId() : '';
+    const extra = window.Tama && window.Tama.emotes ? window.Tama.emotes(id) : [];
+    // 장현님 6891: 쓰다듬기·인사하기 빼고 ◀ ▶ 로 바로 감정표현 이동, ✓ 재생
+    return { id, items: extra };
+  }
+  const TH = 18;
+  function thumbHtml(t) {
+    const s = TH / 128;
+    return `<i class="emo-thumb" style="background-image:url('../assets/sprites/${t.file}.png');background-size:${t.w * s}px ${t.h * s}px;background-position:-${t.col * TH}px -${t.row * TH}px"></i>`;
+  }
+  function paintDex() {
+    const box = el('tamaDex');
+    if (!box || !window.Tama || !window.Tama.dexInfo) return;
+    const d = window.Tama.dexInfo();
+    const def = app.botDefs.find((b) => b.id === window.Tama.focusId()) || {};
+    const items = emoteItems().items;
+    const grid = items.map((e, i) => (e.thumb ? `<span class="dex-emo" data-i="${i}" title="${e.label}">${thumbHtml(e.thumb)}</span>` : '')).join('');
+    // 레이어드 홀로그램 패널: 뒤에 겹친 판 2장 + 앞 카드 (픽셀 도감 구조: 번호·이름 / 설명 / 능력치 줄 / 감정 칸)
+    // 도감번호·이름·닉네임은 위쪽 박스 따로 (장현님 6907)
+    const top = el('tamaDexTop');
+    if (top) top.innerHTML = `<span class="dex-no">No.${String(d.no).padStart(3, '0')}</span>`
+      + `<span class="dex-name">${def.kana ? `<b class="kana">${def.kana}</b><small>${d.name}</small>` : `<b>${d.name}</b>`}</span>`
+      + `<span class="dex-tag">${d.handle}</span><span class="dex-count"><i class="dex-dots"></i>${d.no} / ${d.total}</span><i class="dex-deco"></i>`;
+    const eq = Array.from({ length: 14 }, (_, i) => `<b style="--h:${[5, 9, 6, 11, 7, 4, 10, 8, 5, 12, 6, 9, 4, 7][i]}px;--d:${(i % 5) * 0.13}s"></b>`).join('');
+    box.innerHTML = `<i class="dex-layer l2"></i><i class="dex-layer l1"></i>
+      <div class="dex-card">
+        <div class="dex-sec"><em>DATA</em><i></i></div>
+        <ul class="dex-stats">
+          <li><i>◆</i><em>MODEL</em><b>${d.model}</b></li>
+          <li><i>◆</i><em>SINCE</em><b>${d.since ? d.since.replace(/-/g, '.') : '-'}</b></li>
+          <li><i>◆</i><em>TOGETHER</em><b>${d.days ? 'DAY ' + d.days : '-'}</b></li>
+        </ul>
+        <div class="dex-sec"><em>EMOTES</em><i></i><b>${items.length}</b></div>
+        <div class="dex-emos">${grid}</div>
+        <div class="dex-eq">${eq}</div>
+      </div>
+      <i class="dex-deco"></i>`;
+  }
+
   function paintEmoteBar() {
     const bar = el('emoteBar');
     if (!bar) return;
-    if (!bar.childElementCount) {
-      bar.innerHTML = EMOTE_BAR.map((e, i) => `<span class="emo" data-i="${i}"><i>${e.icon}</i>${e.label}</span>`).join('');
+    const { id, items } = emoteItems();
+    if (bar.dataset.id !== id || bar.dataset.n !== String(items.length)) {
+      bar.dataset.n = String(items.length);
+      if (bar.dataset.id && bar.dataset.id !== id) app.emoIdx = 0;
+      bar.dataset.id = id;
+      // 아래 바 = 쓰다듬기·인사하기, 감정표현은 도감 카드 안 칸 (◀ ▶ 는 바 → 칸 순서로 이어서 이동)
+      bar.innerHTML = items.map((e, i) => (e.thumb ? '' : `<span class="emo" data-i="${i}"><i>${e.icon}</i>${e.label}</span>`)).join('');
+      paintDex();
     }
 
-    app.emoIdx = ((app.emoIdx || 0) % EMOTE_BAR.length + EMOTE_BAR.length) % EMOTE_BAR.length;
-    bar.querySelectorAll('.emo').forEach((n, i) => n.classList.toggle('sel', i === app.emoIdx));
+    app.emoIdx = ((app.emoIdx || 0) % items.length + items.length) % items.length;
+    document.querySelectorAll('#emoteBar .emo, #tamaDex .dex-emo').forEach((n) => n.classList.toggle('sel', Number(n.dataset.i) === app.emoIdx));
     const cur = bar.querySelector('.emo.sel');
     if (cur) {
       // 고른 칸이 바 가운데쯤 오게 가로로만 옮긴다
@@ -725,11 +782,12 @@
   }
 
   function runEmote() {
-    const e = EMOTE_BAR[app.emoIdx || 0];
+    const e = emoteItems().items[app.emoIdx || 0];
     if (!e || !window.Tama) return;
-    if (e.act) window.Tama.act(e.act);
+    if (e.play) window.Tama.play(e.play);
+    else if (e.act) window.Tama.act(e.act);
     else if (window.Tama.emote) window.Tama.emote(e.emo);
-    const n = el('emoteBar') && el('emoteBar').querySelector('.emo.sel');
+    const n = document.querySelector('#emoteBar .emo.sel, #tamaDex .dex-emo.sel');
     if (n) { n.classList.remove('fire'); void n.offsetWidth; n.classList.add('fire'); }
   }
 
@@ -745,19 +803,19 @@
     const ids = monsIds();
     if (list.dataset.ids !== ids.join(',')) {
       list.dataset.ids = ids.join(',');
-      list.innerHTML = ids.map((id) => {
-        const def = app.botDefs.find((b) => b.id === id) || { name: id, tagline: '' };
-        return `<div class="mons-row" data-id="${id}"><span class="avatar" data-bot="${id}"></span><b>${def.name}</b><em>${def.tagline || def.role || ''}</em><span class="mons-st"></span></div>`;
-      }).join('');
+      // 도감 선택창 = 번호 칸 그리드 (장현님 6880: 레퍼 E 디지몬 도감), 빈 칸은 아직 못 만난 ??? (상태는 Room에서)
+      const cells = ids.map((id, i) => `<div class="mons-row" data-id="${id}"><span class="avatar" data-bot="${id}"></span><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`);
+      const slots = Math.ceil((ids.length + 1) / 4) * 4;
+      for (let i = ids.length; i < slots; i += 1) cells.push(`<div class="mons-cell-empty"><b>?</b><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`);
+      list.innerHTML = `<div class="dex-grid-head"><b>MONS FIELD GUIDE</b><span>FOUND ${ids.length} · REGISTERED ${ids.length}</span></div>`
+        + `<div class="dex-grid">${cells.join('')}</div><div class="dex-grid-name"></div>`;
     }
     app.monsIdx = ((app.monsIdx || 0) % ids.length + ids.length) % ids.length;
-    list.querySelectorAll('.mons-row').forEach((row, i) => {
-      row.classList.toggle('sel', i === app.monsIdx);
-      const st = app.bots[row.dataset.id] || { state: 'idle' };
-      const s = row.querySelector('.mons-st');
-      s.textContent = stateLabel[st.state] || '쉬는 중';
-      s.dataset.state = st.state || 'idle';
-    });
+    list.querySelectorAll('.mons-row').forEach((row, i) => row.classList.toggle('sel', i === app.monsIdx));
+    const selId = ids[app.monsIdx];
+    const sd = app.botDefs.find((b) => b.id === selId) || { name: selId };
+    const nameBox = list.querySelector('.dex-grid-name');
+    if (nameBox) nameBox.innerHTML = `<span class="dex-no">No.${String(app.monsIdx + 1).padStart(3, '0')}</span>${sd.kana ? `<b class="kana">${sd.kana}</b>` : ''}<b>${sd.name}</b><em>${sd.handle || ''}</em>`;
     const tv = el('tamaView');
     if (tv) tv.classList.toggle('mons-in', !!app.monsIn);
   }
@@ -862,7 +920,7 @@
   // 닫을 때 바뀐 값은 저장한다 (조용히 버리지 않음, QA 1.0.22 #8)
   function closeSettingsModal() {
     if (el('settingsModal').hidden) return;
-    el('settingsModal').hidden = true;
+    hudClose(el('settingsModal'));
     saveSettings();
   }
 
@@ -879,6 +937,13 @@
     app.selected = id;
     window.House.setSelected(id);
     renderAll();
+    roomGreet(id);
+  }
+
+  // ROOM에서 캐릭터를 고르면 자동으로 인사 (머리 위 말풍선, 장현님 6895)
+  function roomGreet(id) {
+    if (!id || !window.Tama || !window.Tama.greetLine || !window.House.say) return;
+    window.House.say(id, window.Tama.greetLine(id), 3.5);
   }
 
   function holoMove(step) {
@@ -1342,6 +1407,7 @@
       applyWindowMode((e.detail || {}).mode, true);
     });
 
+    document.addEventListener('tama-focus', () => { if (app.view === 'tamagotchi') setTimeout(paintEmoteBar, 0); });
     document.addEventListener('tama-focus', (e) => {
       if (app.sheet !== 'care') return;
       const id = (e.detail || {}).id;

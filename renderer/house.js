@@ -943,6 +943,12 @@
     return state.cam.follow;
   }
   function focused() { return state.cam.follow || null; }
+  // 머리 위 말풍선에 잠깐 대사 (ROOM에서 고르면 인사, 장현님 6895)
+  function say(id, text, sec) {
+    if (!state.says) state.says = {};
+    if (!id || !text) return;
+    state.says[id] = { text, until: performance.now() + (sec || 3.5) * 1000 };
+  }
 
   function setTheme(theme) { state.theme = theme === 'day' ? 'day' : 'night'; }
   function setBots(bots) { state.botStates = bots || {}; }
@@ -1356,7 +1362,9 @@
       const offline = bs.state === 'offline';
       const selected = state.selected === actor.def.id;
       let text = '';
-      if (selected) {
+      const say = state.says && state.says[actor.def.id];
+      if (say && performance.now() < say.until) text = say.text;
+      else if (selected) {
         if (working) text = bs.note && bs.note.length < 18 ? bs.note : '작업 중…';
         else if (offline) text = '자고 있어…';
         else text = actor.def.name;
@@ -1368,7 +1376,7 @@
       const p = toScreen(actor.x, actor.y - DRAW - FLOAT - 6);
       el.hidden = false;
       el.textContent = text;
-      el.className = `bubble${working ? ' work' : ''}${offline ? ' off' : ''}`;
+      el.className = `bubble${working ? ' work' : ''}${offline ? ' off' : ''}${say && performance.now() < say.until ? ' say' : ''}`;
       el.style.left = `${p.x}px`;
       el.style.top = `${p.y}px`;
     }
@@ -1450,5 +1458,5 @@
     return { x: rect.left + p.x, y: rect.top + p.y };
   }
 
-  window.House = { init, setActive, setBots, setTheme, setSelected, anchorOf, stepRoom, botsIn, currentRoom, focusBot, focused, roomCanvas: buildRoom };
+  window.House = { init, setActive, setBots, setTheme, setSelected, anchorOf, stepRoom, botsIn, currentRoom, focusBot, focused, say, roomCanvas: buildRoom };
 })();

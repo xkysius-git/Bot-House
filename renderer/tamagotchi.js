@@ -469,7 +469,10 @@
     state.view = { w, h, s, lw: w / s, lh: h / s, dpr };
   }
 
+  // 도감(홀로그램 MONS): 캐릭터는 왼쪽 타원 바닥 홀로그램 위, 오른쪽은 겹친 정보 패널 (장현님 6833·6834·6872)
+  function isDex() { return document.documentElement.classList.contains('ui-holo'); }
   function cxOf() {
+    if (isDex()) return Math.round(state.view.lw * 0.27);
     return Math.round(state.view.lw / 2);
   }
 
@@ -477,7 +480,7 @@
     // 아래쪽 미니 게이지에 발이 가리지 않게 기존보다 살짝 위에 세운다
     // 홀로그램: 게이지 + 감정 바(약 80px) 위에 세운다
     if (document.documentElement.classList.contains('ui-holo')) {
-      return Math.round(state.view.lh - 84 / (state.view.s || 1));
+      return Math.round(state.view.lh - 40 / (state.view.s || 1));
     }
     return Math.round(state.view.lh - clamp(state.view.lh * 0.2, 20, 38));
   }
@@ -653,6 +656,61 @@
     px(ctx, x + 12, baseY - h - 4, 2, 4, day ? '#c26a52' : '#4a416f');
   }
 
+  // 도감 무대: 어두운 바탕 + 도트 격자 + 타원 바닥 홀로그램 (형광 시안)
+  const CYAN = '127,230,255';
+  function dotEllipse(ctx, cx, cy, rx, ry, color, fill) {
+    for (let dy = -ry; dy <= ry; dy += 1) {
+      const t = 1 - (dy * dy) / (ry * ry);
+      const w = Math.round(rx * Math.sqrt(Math.max(0, t)));
+      if (fill) px(ctx, cx - w, cy + dy, w * 2, 1, color);
+      else { px(ctx, cx - w, cy + dy, 1, 1, color); px(ctx, cx + w - 1, cy + dy, 1, 1, color); }
+    }
+    for (let x = -rx; x <= rx; x += 1) {
+      const t = 1 - (x * x) / (rx * rx);
+      const h = Math.round(ry * Math.sqrt(Math.max(0, t)));
+      if (!fill) { px(ctx, cx + x, cy - h, 1, 1, color); px(ctx, cx + x, cy + h, 1, 1, color); }
+    }
+  }
+  function drawDexStage(ctx, now) {
+    const v = state.view;
+    const cx = cxOf();
+    const feet = groundY() + 2;
+    // 도트 격자 (아주 옅게)
+    for (let x = 4; x < v.lw * 0.54; x += 8) for (let y = 6; y < v.lh - 30; y += 8) px(ctx, x, y, 1, 1, `rgba(${CYAN},.09)`);
+    const sp = spriteSize();
+    const rx = Math.round(sp * 0.46);
+    const ry = Math.max(4, Math.round(rx * 0.26));
+    // 바닥 빛 (안쪽 채움) + 링 3겹
+    ctx.save();
+    ctx.globalAlpha = 0.16; dotEllipse(ctx, cx, feet, rx, ry, `rgb(${CYAN})`, true);
+    ctx.globalAlpha = 0.9; dotEllipse(ctx, cx, feet, rx, ry, `rgb(${CYAN})`, false);
+    ctx.globalAlpha = 0.45; dotEllipse(ctx, cx, feet, Math.round(rx * 0.7), Math.round(ry * 0.7), `rgb(${CYAN})`, false);
+    ctx.globalAlpha = 0.3; dotEllipse(ctx, cx, feet + 3, rx + 6, ry + 2, `rgb(${CYAN})`, false);
+    // 바깥으로 퍼지는 파동 링
+    const k = (now * 0.6) % 1;
+    ctx.globalAlpha = 0.5 * (1 - k);
+    dotEllipse(ctx, cx, feet, Math.round(rx * (0.5 + k * 0.7)), Math.round(ry * (0.5 + k * 0.7)), `rgb(${CYAN})`, false);
+    ctx.restore();
+  }
+  // 바닥에서 올라오는 빛기둥 (캐릭터 위에 옅게 겹침) + 스캔라인
+  function drawDexBeam(ctx, now) {
+    const cx = cxOf();
+    const feet = groundY() + 2;
+    const sp = spriteSize();
+    const rx = Math.round(sp * 0.46);
+    const top = feet - sp - 10;
+    ctx.save();
+    for (let y = top; y < feet; y += 1) {
+      const t = (y - top) / (feet - top);
+      ctx.globalAlpha = 0.07 * t;
+      px(ctx, cx - rx + 2, y, rx * 2 - 4, 1, `rgb(${CYAN})`);
+    }
+    const sy = top + ((now * 28) % (feet - top));
+    ctx.globalAlpha = 0.22;
+    px(ctx, cx - rx + 4, sy, rx * 2 - 8, 1, `rgb(${CYAN})`);
+    ctx.restore();
+  }
+
   function drawGround(ctx) {
     const lh = state.view.lh;
     const ground = groundY();
@@ -684,9 +742,9 @@
   function isGrid(img) { return !!img && img.height >= 256; }
   function cellOf(img, anim, step) {
     if (isGrid(img)) {
-      // 감정 줄만 8칸까지 쓸 수 있고, 대기·작업·잠·걷기는 4칸 (시트가 8열이어도 앞 4칸만)
+      // 칸 수 = 시트 가로 칸 전부 (기본 4칸, 인스팅트 v4는 6칸)
       const all = Math.max(1, Math.floor(img.width / GRID_CELL));
-      const cols = anim === 'emotion' ? all : Math.min(4, all);
+      const cols = all; // 인스팅트 v4는 6칸 (장현님 6915), 나머지 시트는 4칸
       const row = GRID_ROWS[anim] !== undefined ? GRID_ROWS[anim] : 0;
       return { sx: (step % cols) * GRID_CELL, sy: row * GRID_CELL, s: GRID_CELL, grid: true };
     }
@@ -722,14 +780,15 @@
     const clips = state.extra.claudeEmotes;
     const morph = !plain && cons ? Math.floor(cons.width / GRID_CELL) : 0;
     const rows = id === 'claude' && clips ? Math.floor(clips.height / GRID_CELL) : 0;
+    const pick = (v, n) => (opts && Number.isInteger(v) && v >= 0 && v < n ? v : -1);
     const kinds = Object.keys(EMO_ICONS);
     state.emote = {
       id, start: now,
       until: now + (morph ? 3.2 : rows ? 2.7 : 2.2),
       kind: kind || kinds[Math.floor(Math.random() * kinds.length)],
       plain: !!plain && !!state.extra['cons_' + id], // 변신 캐릭터의 쓰다듬기 = 감정 줄 4번째 칸(기쁨)만
-      consonant: morph ? Math.floor(Math.random() * morph) : -1,
-      clipRow: rows ? (plain ? 0 : Math.floor(Math.random() * rows)) : -1
+      consonant: morph ? (pick(opts && opts.consonant, morph) >= 0 ? opts.consonant : Math.floor(Math.random() * morph)) : -1,
+      clipRow: rows ? (pick(opts && opts.clipRow, rows) >= 0 ? opts.clipRow : plain ? 0 : Math.floor(Math.random() * rows)) : -1
     };
     state.nextEmote = state.emote.until + 5 + Math.random() * 7;
     hop();
@@ -800,8 +859,10 @@
     const cx = g.cx;
     const y = feet - sp + bob + hopY;
 
-    // 그림자
+    // 그림자 (도감은 빛나는 타원 바닥이라 그림자 없음)
     ctx.save();
+    if (isDex()) ctx.globalAlpha = 0;
+    else
     ctx.globalAlpha = 0.22;
     const shCol = state.theme === 'day' ? '#3c4a2c' : '#0d0a1c';
     const rx = Math.round(sp * 0.3);
@@ -964,9 +1025,10 @@
     ctx.setTransform(v.dpr * v.s, 0, 0, v.dpr * v.s, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, v.lw, v.lh);
-    drawSky(ctx, now);
-    drawGround(ctx);
+    if (isDex()) drawDexStage(ctx, now);
+    else { drawSky(ctx, now); drawGround(ctx); }
     drawCharacter(ctx, now, dt);
+    if (isDex()) drawDexBeam(ctx, now);
     drawEffects(ctx, now, dt);
   }
 
@@ -1038,7 +1100,9 @@
     const look = lookOf(id);
     const m = metrics(id);
 
-    state.nodes.name.textContent = def.name;
+    // 오이지·오삼지·오사지는 카타카나 이름 (픽셀 폰트 MaruMinya, 장현님 6824) + 영문 작게
+    if (def.kana) state.nodes.name.innerHTML = `<span class="tama-kana">${def.kana}</span><small class="tama-en">${def.name}</small>`;
+    else state.nodes.name.textContent = def.name;
     state.nodes.role.textContent = def.role || '';
     const stText = look === 'sleep' && st !== 'offline' ? '자는 중' : STATE_TEXT[st] || '쉬는 중';
     state.nodes.state.textContent = stText;
@@ -1051,7 +1115,8 @@
     if (m.tokens) bits.push(`오늘 ${fmtTokens(m.tokens)} 토큰`);
     if (look === 'work' && b.note) bits.push(b.note);
     else if (look !== 'work' && b.note && b.note.length < 22) bits.push(b.note);
-    state.nodes.meta.textContent = bits.join(' · ');
+    // 도감: 상태는 Room에서 보니까 여기선 태그(@아이디)만 (장현님 6810·6812)
+    state.nodes.meta.textContent = def.handle || bits.join(' · ');
 
     paintMeter('cond', m.cond);
     paintMeter('energy', m.energy);
@@ -1239,5 +1304,47 @@
     else if (kind === "star") sparkles(6);
   }
 
-  window.Tama = { init, setBots, setTheme, setVisible, anchorOf, focus, act, emote, setMode, focusId };
+  /* ------------------------------------------------------- 도감 (장현님 12-03 6810~6815) */
+  // MONS = 도감: 감정표현 전부 + 이름·태그·AI 모델·수집일·함께한 시간
+  const JAMO = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  function emotes(id) {
+    id = id || state.focus;
+    const out = [];
+    const sheet = spriteImg(id);
+    const cons = state.extra['cons_' + id];
+    const clips = id === 'claude' && state.extra.claudeEmotes;
+    const thumb = (img, file, col, row) => ({ file, col, row, w: img.width, h: img.height });
+    if (clips) {
+      const rows = Math.floor(clips.height / GRID_CELL);
+      for (let r = 0; r < rows; r += 1) out.push({ label: `EMOTE ${r + 1}`, play: { clipRow: r }, thumb: thumb(clips, 'claude-emotes', 0, r) });
+      return out;
+    }
+    if (sheet && isGrid(sheet)) out.push({ label: 'JOY', play: { noMorph: true }, thumb: thumb(sheet, id, 3, 1) });
+    if (cons) {
+      const n = Math.floor(cons.width / GRID_CELL);
+      for (let i = 0; i < n; i += 1) out.push({ label: JAMO[i] || String(i + 1), play: { consonant: i }, thumb: thumb(cons, `${id}-consonants`, i, 0) });
+    }
+    return out;
+  }
+  function play(spec) {
+    if (!state.focus) return;
+    const now = performance.now() / 1000;
+    if (spec && spec.noMorph) hearts(3);
+    startEmote(now, spec && spec.noMorph ? 'heart' : undefined, spec || {});
+  }
+  function dexInfo(id) {
+    id = id || state.focus;
+    const def = defOf(id);
+    const no = BOT_IDS.indexOf(id) + 1;
+    let days = null;
+    if (def.since) {
+      const t = new Date(def.since + 'T00:00:00+09:00').getTime();
+      if (!Number.isNaN(t)) days = Math.max(0, Math.floor((Date.now() - t) / 86400000)) + 1;
+    }
+    return { no, total: BOT_IDS.length, name: def.name, handle: def.handle || '', model: def.model || '-', since: def.since || '', days };
+  }
+
+  function greetLine(id) { return rnd(LINES.greet[id] || LINES.greet.oiji); }
+
+  window.Tama = { init, setBots, setTheme, setVisible, anchorOf, focus, act, emote, setMode, focusId, emotes, play, dexInfo, greetLine };
 })();

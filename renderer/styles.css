@@ -3150,3 +3150,248 @@ html.ui-holo .tama-hud { left: 22px; top: 14px; right: 16px; }
    top 애니메이션은 매 프레임 레이아웃을 다시 계산했다 (초당 60회) */
 html.ui-holo .holo-band { animation-name: bandSweepT; will-change: transform; }
 @keyframes bandSweepT { from { transform: translateY(0); } to { transform: translateY(1333.33%); } }
+
+/* 13) MONS = 도감 (장현님 12-03 6810~6872): 픽셀 도감 구조 + 레이어드 홀로그램.
+   왼쪽 = 캐릭터가 타원 바닥 홀로그램 위 (tamagotchi.js drawDexStage), 오른쪽 = 겹친 반투명 판 + 정보 카드.
+   상태(게이지·상태칩·토큰)는 Room에서 보니까 여기선 뺌 */
+html.ui-holo .tama-meters, html.ui-holo #tamaState, html.ui-holo #tokenChip, html.ui-holo #tamaFocus .tama-hud, html.ui-holo .tama-page { display: none !important; }
+.tama-dex { display: none; }
+html.ui-holo .tama-dex {
+  position: absolute; left: 50%; right: 12px; top: 54px; bottom: 12px; z-index: 3; display: block;
+  font: 400 10px/1.25 'Galmuri11', monospace; color: var(--holo-muted, rgba(160,225,255,.62));
+}
+html.ui-holo .dex-layer, html.ui-holo .dex-card {
+  position: absolute; inset: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+html.ui-holo .dex-layer { border: 1px solid rgba(127, 230, 255, .22); background: rgba(127, 230, 255, .035); }
+html.ui-holo .dex-layer.l2 { transform: translate(12px, -9px); opacity: .55; }
+html.ui-holo .dex-layer.l1 { transform: translate(5px, -4px); opacity: .8; }
+html.ui-holo .dex-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 10px;
+  border: 1px solid rgba(127, 230, 255, .5); background: linear-gradient(180deg, rgba(8, 30, 58, .72), rgba(6, 22, 44, .55));
+  box-shadow: inset 0 0 14px rgba(64, 210, 255, .12);
+}
+html.ui-holo .dex-card::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(127,230,255,.05) 0 1px, transparent 1px 3px); }
+html.ui-holo .dex-head { display: flex; justify-content: space-between; align-items: baseline; }
+html.ui-holo .dex-no { font: 700 12px/1 'Galmuri11', monospace; color: var(--holo-edge, #7fe6ff); letter-spacing: .06em; }
+html.ui-holo .dex-count { font-size: 8px; opacity: .7; }
+html.ui-holo .dex-name { display: flex; align-items: baseline; gap: 6px; padding-bottom: 3px; border-bottom: 1px dashed rgba(127, 230, 255, .3); }
+html.ui-holo .dex-name b { font: 700 17px/1.1 'Galmuri11', monospace; color: #e8fbff; text-shadow: 0 0 6px rgba(64, 210, 255, .6); }
+html.ui-holo .dex-name b.kana { font-family: 'AimonPixel', 'Galmuri11', monospace; font-weight: 400; letter-spacing: .04em; }
+html.ui-holo .dex-name small { font: 700 9px/1 'Galmuri11', monospace; opacity: .75; letter-spacing: .06em; }
+html.ui-holo .dex-tag { color: var(--holo-edge, #7fe6ff); font-size: 9px; }
+html.ui-holo .dex-desc { font-size: 9px; color: rgba(200, 240, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ui-holo .dex-stats { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+html.ui-holo .dex-stats li { display: flex; align-items: center; gap: 5px; padding: 2px 5px; background: rgba(127, 230, 255, .06); border-left: 2px solid rgba(127, 230, 255, .55); }
+html.ui-holo .dex-stats i { font-style: normal; font-size: 7px; color: var(--holo-edge, #7fe6ff); }
+html.ui-holo .dex-stats em { font-style: normal; font-size: 8px; width: 5.2em; flex: 0 0 auto; white-space: nowrap; }
+html.ui-holo .dex-stats b { color: #e8fbff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ui-holo .dex-emos-h { display: flex; justify-content: space-between; margin-top: 3px; font-size: 8px; }
+html.ui-holo .dex-emos-h em { font-style: normal; }
+html.ui-holo .dex-emos-h b { color: var(--holo-edge, #7fe6ff); }
+html.ui-holo .dex-emos { display: grid; grid-template-columns: repeat(auto-fill, 20px); gap: 2px; }
+html.ui-holo .dex-emo { width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid rgba(127, 230, 255, .25); background: rgba(6, 22, 44, .6); }
+html.ui-holo .dex-emo .emo-thumb { width: 18px; height: 18px; }
+html.ui-holo .dex-emo.sel { border-color: var(--holo-edge, #7fe6ff); background: rgba(127, 230, 255, .25); box-shadow: 0 0 8px var(--holo-glow, rgba(64,210,255,.55)); }
+html.ui-holo .dex-emo.fire { animation: emoFire .35s steps(3) 1; }
+.emo-thumb { display: inline-block; width: 22px; height: 22px; background-repeat: no-repeat; image-rendering: pixelated; }
+.mons-row .dex-no { font: 700 9px/1 'Galmuri11', monospace; color: var(--holo-muted, rgba(160,225,255,.62)); margin-right: 6px; letter-spacing: .04em; }
+/* 14) 도감 선택창: 번호 칸 그리드 (레퍼 E). 위 = 제목·수집 수, 가운데 = 4열 칸, 아래 = 고른 칸 이름판 */
+html.ui-holo #tamaView:not(.mons-in) .mons-list { display: flex !important; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 10px 14px !important; }
+html.ui-holo .dex-grid-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px; border-bottom: 1px solid rgba(127, 230, 255, .35); font: 400 9px/1 'Galmuri11', monospace; color: var(--holo-muted, rgba(160,225,255,.62)); }
+html.ui-holo .dex-grid-head b { font: 700 12px/1 'Galmuri11', monospace; color: var(--holo-edge, #7fe6ff); letter-spacing: .08em; }
+html.ui-holo .dex-grid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px; min-height: 0; }
+html.ui-holo .dex-grid .mons-row, html.ui-holo .mons-cell-empty {
+  position: relative; display: grid !important; place-items: center; padding: 0 !important; gap: 0 !important; grid-template-columns: 1fr !important;
+  border: 1px solid rgba(127, 230, 255, .28); background: linear-gradient(180deg, rgba(10, 40, 72, .7), rgba(6, 22, 44, .6));
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+html.ui-holo .dex-grid .mons-row .avatar { width: 48px !important; height: 48px !important; }
+html.ui-holo .dex-grid .dex-no { position: absolute; right: 5px; bottom: 3px; font: 700 8px/1 'Galmuri11', monospace; color: var(--holo-muted, rgba(160,225,255,.62)); letter-spacing: .04em; margin: 0; }
+html.ui-holo .mons-cell-empty { opacity: .45; }
+html.ui-holo .mons-cell-empty b { font: 700 20px/1 'Galmuri11', monospace; color: rgba(127, 230, 255, .5); }
+html.ui-holo .dex-grid .mons-row.sel { border-color: var(--holo-edge, #7fe6ff); background: rgba(70, 230, 255, .2); box-shadow: inset 0 0 14px rgba(80, 200, 255, .45); }
+html.ui-holo .dex-grid .mons-row.sel .dex-no { color: #eafcff; }
+html.ui-holo .dex-grid .mons-row.sel b::before { content: none; }
+html.ui-holo .dex-grid-name { display: flex; align-items: baseline; gap: 8px; padding: 5px 9px; border: 1px solid rgba(127, 230, 255, .45); background: rgba(6, 22, 44, .7);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); font: 400 10px/1 'Galmuri11', monospace; color: var(--holo-muted, rgba(160,225,255,.62)); }
+html.ui-holo .dex-grid-name .dex-no { font: 700 11px/1 'Galmuri11', monospace; color: var(--holo-edge, #7fe6ff); }
+html.ui-holo .dex-grid-name b { font: 700 13px/1 'Galmuri11', monospace; color: #eafcff; }
+html.ui-holo .dex-grid-name b.kana { font-family: 'AimonPixel', 'Galmuri11', monospace; font-weight: 400; }
+html.ui-holo .dex-grid-name em { font-style: normal; margin-left: auto; color: var(--holo-edge, #7fe6ff); }
+html.ui-holo #tamaView .emote-bar { display: none !important; }
+/* 15) ROOM 캐릭터 고르면 인사 말풍선 (장현님 6895) */
+html.ui-holo .bubble.say { color: #eafcff; border-color: var(--holo-edge, #7fe6ff); box-shadow: 0 0 10px var(--holo-glow, rgba(64,210,255,.55)); }
+/* 16) 도감 위쪽 박스: 번호·이름·닉네임 (장현님 6907), 도감에선 시계 뺌 */
+.tama-dex-top { display: none; }
+html.ui-holo .tama-dex-top {
+  position: absolute; left: 12px; right: 12px; top: 8px; height: 34px; z-index: 3;
+  display: flex; align-items: center; gap: 12px; padding: 0 12px;
+  border: 1px solid rgba(127, 230, 255, .5); background: linear-gradient(90deg, rgba(10, 44, 80, .78), rgba(6, 22, 44, .5));
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  font: 400 10px/1 'Galmuri11', monospace; color: var(--holo-muted, rgba(160,225,255,.62));
+}
+html.ui-holo .tama-dex-top .dex-no { font: 700 13px/1 'Galmuri11', monospace; color: var(--holo-edge, #7fe6ff); letter-spacing: .06em; padding-right: 12px; border-right: 1px solid rgba(127, 230, 255, .35); }
+html.ui-holo .tama-dex-top .dex-name { display: flex; align-items: baseline; gap: 6px; border: 0; padding: 0; }
+html.ui-holo .tama-dex-top .dex-name b { font: 700 17px/1 'Galmuri11', monospace; color: #e8fbff; text-shadow: 0 0 6px rgba(64, 210, 255, .6); }
+html.ui-holo .tama-dex-top .dex-name b.kana { font-family: 'AimonPixel', 'Galmuri11', monospace; font-weight: 400; letter-spacing: .04em; }
+html.ui-holo .tama-dex-top .dex-name small { font: 700 9px/1 'Galmuri11', monospace; opacity: .75; letter-spacing: .06em; }
+html.ui-holo .tama-dex-top .dex-tag { color: var(--holo-edge, #7fe6ff); font-size: 10px; }
+html.ui-holo .tama-dex-top .dex-count { margin-left: auto; font-size: 9px; opacity: .7; }
+html.ui-holo #tamaView:not(.mons-in) .tama-dex-top { display: none; }
+html.ui-holo .lcd:has(.holo-tab.on[data-tab="characters"]) .lcd-clock { display: none !important; }
+/* 17) 도감 창 장식 (장현님 6909~6911: 레퍼 C 홀로 SF 창처럼, 기본 도형 말고)
+   모서리 꺾쇠 + 위·아래 빛 띠 + 안쪽 겹선 + 섹션 제목 줄 + 이퀄라이저 막대 + 왼쪽 눈금자 */
+html.ui-holo .dex-deco { --c: var(--holo-edge, #7fe6ff); position: absolute; inset: -1px; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / 16px 2px no-repeat, linear-gradient(var(--c), var(--c)) left top / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 16px 2px no-repeat, linear-gradient(var(--c), var(--c)) right top / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 16px 2px no-repeat, linear-gradient(var(--c), var(--c)) left bottom / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 16px 2px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) 50% 0 / 34% 3px no-repeat, linear-gradient(var(--c), var(--c)) 50% 100% / 18% 3px no-repeat;
+  filter: drop-shadow(0 0 3px var(--holo-glow, rgba(64,210,255,.7)));
+}
+html.ui-holo .dex-deco::after { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(127, 230, 255, .2);
+  -webkit-mask: linear-gradient(90deg, #000 0 30%, transparent 30% 70%, #000 70%); mask: linear-gradient(90deg, #000 0 30%, transparent 30% 70%, #000 70%); }
+html.ui-holo .tama-dex-top { clip-path: none; overflow: visible; }
+html.ui-holo .tama-dex-top .dex-deco { background:
+    linear-gradient(var(--c), var(--c)) left top / 12px 2px no-repeat, linear-gradient(var(--c), var(--c)) left top / 2px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 12px 2px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 2px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) 30% 100% / 26% 3px no-repeat; }
+html.ui-holo .tama-dex-top .dex-deco::after { display: none; }
+html.ui-holo .dex-dots { display: inline-block; width: 16px; height: 4px; margin-right: 8px; vertical-align: middle;
+  background: radial-gradient(circle, var(--holo-edge, #7fe6ff) 1.5px, transparent 2px) 0 50% / 6px 4px repeat-x; }
+html.ui-holo .dex-sec { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 8px; }
+html.ui-holo .dex-sec em { font-style: normal; font-weight: 700; color: var(--holo-edge, #7fe6ff); letter-spacing: .12em; }
+html.ui-holo .dex-sec i { flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, rgba(127, 230, 255, .6), rgba(127, 230, 255, .05)); }
+html.ui-holo .dex-sec b { color: #e8fbff; }
+html.ui-holo .dex-eq { margin-top: auto; display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+html.ui-holo .dex-eq b { width: 3px; height: var(--h); background: var(--holo-edge, #7fe6ff); opacity: .75; box-shadow: 0 0 4px var(--holo-glow, rgba(64,210,255,.6)); animation: dexEq 1.2s steps(3) infinite alternate; animation-delay: var(--d); }
+@keyframes dexEq { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+html.ui-holo .dex-eq b { transform-origin: bottom; }
+html.ui-holo .dex-card { clip-path: none; }
+html.ui-holo .dex-stage-frame { display: none; }
+html.ui-holo #tamaView.mons-in .dex-stage-frame { display: block; position: absolute; left: 12px; right: calc(50% + 10px); top: 54px; bottom: 12px; z-index: 1; pointer-events: none; }
+html.ui-holo .dex-stage-frame .dex-deco { background:
+    linear-gradient(var(--c), var(--c)) left top / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) left top / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) right top / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) left bottom / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) right bottom / 2px 14px no-repeat; opacity: .8; }
+html.ui-holo .dex-stage-frame .dex-deco::after { display: none; }
+html.ui-holo .dex-label { position: absolute; left: 10px; top: 6px; font: 700 8px/1 'Galmuri11', monospace; letter-spacing: .14em; color: var(--holo-edge, #7fe6ff); opacity: .85; }
+html.ui-holo .dex-ruler { position: absolute; left: 6px; top: 22px; bottom: 18px; width: 5px;
+  background: linear-gradient(90deg, rgba(127, 230, 255, .55) 0 2px, transparent 2px) 0 0 / 5px 6px repeat-y,
+              linear-gradient(90deg, rgba(127, 230, 255, .8) 0 5px, transparent 5px) 0 0 / 5px 30px repeat-y;
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% 1px repeat-y; }
+html.ui-holo .dex-ruler { background-image: repeating-linear-gradient(180deg, rgba(127, 230, 255, .6) 0 1px, transparent 1px 6px); width: 3px; }
+/* 18) 홀로 HUD 창 모양 (장현님 6953~6954: 오사지 스타일 판 v5 적용)
+   사선 컷 모서리 + 위·아래 노치 + 밝은 모서리 + 글로우. ::before = 테두리, ::after = 안쪽 채움 (같은 모양) */
+html.ui-holo { --hud-cut: 10px; --hud-nd: 4px; --hud-edge: rgba(127, 230, 255, .6); --hud-hi: #c9f8ff;
+  --hud-shape: polygon(var(--hud-cut) 0, 32% 0, calc(32% + var(--hud-nd)) var(--hud-nd), calc(68% - var(--hud-nd)) var(--hud-nd), 68% 0, calc(100% - var(--hud-cut)) 0, 100% var(--hud-cut), 100% calc(100% - var(--hud-cut)), calc(100% - var(--hud-cut)) 100%, 68% 100%, calc(68% - var(--hud-nd)) calc(100% - var(--hud-nd)), calc(32% + var(--hud-nd)) calc(100% - var(--hud-nd)), 32% 100%, var(--hud-cut) 100%, 0 calc(100% - var(--hud-cut)), 0 var(--hud-cut));
+  --hud-shape-plain: polygon(var(--hud-cut) 0, calc(100% - var(--hud-cut)) 0, 100% var(--hud-cut), 100% calc(100% - var(--hud-cut)), calc(100% - var(--hud-cut)) 100%, var(--hud-cut) 100%, 0 calc(100% - var(--hud-cut)), 0 var(--hud-cut)); }
+html.ui-holo :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid-name, .dex-grid .mons-row, .mons-cell-empty) {
+  clip-path: none !important; border: 0 !important; background: none !important; box-shadow: none !important; isolation: isolate;
+  filter: drop-shadow(0 0 3px rgba(64, 210, 255, .55));
+}
+html.ui-holo :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid-name, .dex-grid .mons-row, .mons-cell-empty)::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--hud-shape);
+  background:
+    linear-gradient(var(--hud-hi), var(--hud-hi)) left top / 26px 26px no-repeat,
+    linear-gradient(var(--hud-hi), var(--hud-hi)) right bottom / 26px 26px no-repeat,
+    linear-gradient(var(--hud-hi), var(--hud-hi)) 50% 0 / 40% 5px no-repeat,
+    var(--hud-edge);
+}
+html.ui-holo :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid-name, .dex-grid .mons-row, .mons-cell-empty)::after {
+  content: ''; position: absolute; inset: 1.5px; z-index: -1; clip-path: var(--hud-shape); pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(127, 230, 255, .045) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(10, 38, 70, .92), rgba(5, 18, 38, .88));
+}
+/* 작은 칸은 노치 없이 컷만 */
+html.ui-holo :is(.dex-grid .mons-row, .mons-cell-empty, .dex-grid-name)::before, html.ui-holo :is(.dex-grid .mons-row, .mons-cell-empty, .dex-grid-name)::after { clip-path: var(--hud-shape-plain); }
+html.ui-holo :is(.dex-grid .mons-row, .mons-cell-empty)::before { background: linear-gradient(var(--hud-hi), var(--hud-hi)) right top / 18px 18px no-repeat, rgba(127, 230, 255, .4); }
+html.ui-holo .dex-grid .mons-row.sel::before { background: var(--hud-hi); }
+html.ui-holo .dex-grid .mons-row.sel { filter: drop-shadow(0 0 6px rgba(64, 210, 255, .9)); }
+html.ui-holo .dex-grid .mons-row.sel::after { background: linear-gradient(180deg, rgba(30, 90, 140, .92), rgba(8, 30, 60, .9)); }
+html.ui-holo .mons-cell-empty { filter: none; }
+/* 예전 코드 장식(꺾쇠·겹선)은 새 창 모양으로 대체 */
+html.ui-holo .dex-deco, html.ui-holo .dex-layer { display: none !important; }
+html.ui-holo .dex-stage-frame { background: none !important; }
+html.ui-holo .dex-stage-frame::after { background: linear-gradient(180deg, rgba(10, 38, 70, .35), rgba(5, 18, 38, .25)); }
+/* 글자 크기: 창 비율에 맞춰 (장현님 6941) */
+html.ui-holo .dex-sec { font-size: 10px; }
+html.ui-holo .dex-stats em { font-size: 9px; }
+html.ui-holo .dex-stats b { font-size: 11px; }
+html.ui-holo .dex-label { font-size: 10px; top: 9px; left: 14px; }
+html.ui-holo .dex-card { padding: 10px 14px; }
+html.ui-holo .dex-stats li { background: none; border-left: 0; border-bottom: 1px solid rgba(127, 230, 255, .14); padding: 3px 2px; }
+/* 19) 홀로 창 켜짐·꺼짐 (장현님 6956~6958): 가로 직선에서 지이잉 펼쳐졌다가 살짝 줄며 자리 잡음, 닫힐 땐 직선으로 접힘 */
+@keyframes hudOpen {
+  0% { transform: scale(.35, .02); opacity: 0; filter: brightness(3); }
+  25% { transform: scale(1, .02); opacity: 1; filter: brightness(3); }
+  60% { transform: scale(1, 1.07); filter: brightness(1.5); }
+  78% { transform: scale(1, .96); opacity: .85; }
+  88% { opacity: 1; }
+  92% { opacity: .7; }
+  100% { transform: scale(1, 1); opacity: 1; filter: none; }
+}
+@keyframes hudClose {
+  0% { transform: scale(1, 1); opacity: 1; }
+  45% { transform: scale(1, .02); opacity: 1; filter: brightness(3); }
+  100% { transform: scale(0, .02); opacity: 0; filter: brightness(3); }
+}
+html.ui-holo :is(.tama-dex-top, .dex-card, .dex-stage-frame, .mons-list, .dex-grid-name, .lcd > .popover, .lcd > .modal, .chat-panel, .page-house .popover) { transform-origin: 50% 50%; }
+html.ui-holo :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid, .lcd > .popover:not([hidden]), .lcd > .modal:not([hidden])) { animation: hudOpen .42s steps(14) both; }
+html.ui-holo .dex-card { animation-delay: .06s; }
+html.ui-holo .dex-stage-frame { animation-delay: .03s; }
+html.ui-holo .hud-closing { animation: hudClose .26s steps(8) both !important; }
+/* 도감 캐릭터 창 채움은 캐릭터 뒤로 */
+html.ui-holo #tamaView.mons-in #tamaStage { position: relative; z-index: 2; }
+html.ui-holo #tamaView.mons-in .dex-stage-frame { z-index: 0; }
+/* 20) HOLO 스티커 뺌 (장현님 6966) */
+html.ui-holo.dev-art[data-dev="clear"] .holo-tabs::after { display: none !important; }
+/* ================================================================
+   23) 깔끔한 홀로그램 (장현님 6965~6970: 사이버펑크 버리고 깔끔하게, 덕지덕지 빼고, 구조도 정리)
+   - 픽셀 아트 판·스티커·칩 그림 대신 얇은 빛 선 + 옅은 반투명 면
+   - 시계 줄 없앰 (새 버전 알림 있을 때만 보임)
+   - 도감: 장식(눈금자·막대·점·밝은 모서리) 빼고 얇은 선만
+   ================================================================ */
+html.ui-holo.dev-clear { --clean-line: rgba(127, 230, 255, .42); --clean-hi: rgba(190, 245, 255, .95); --clean-fill: rgba(8, 34, 62, .38); }
+/* 바깥 화면 틀: 얇은 선 한 줄 */
+html.ui-holo.dev-art.dev-clear .holo-led { border: 1px solid var(--clean-line) !important; border-image: none !important; inset: -2px !important; filter: drop-shadow(0 0 6px rgba(64, 210, 255, .35)) !important; }
+/* 탭: 판 그림·아이콘 없이 글자 + 선택 밑줄 */
+html.ui-holo.dev-art.dev-clear .holo-tabs { border-bottom: 1px solid var(--clean-line); padding: 6px 14px 0; gap: 0; }
+html.ui-holo.dev-art.dev-clear .holo-tab { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important;
+  color: rgba(160, 225, 255, .55); font-size: calc(18px / var(--hz, 1)); letter-spacing: .12em; padding: 8px 2px 9px; }
+html.ui-holo.dev-art.dev-clear .holo-tab::before { display: none !important; }
+html.ui-holo.dev-art.dev-clear .holo-tab.on { color: #e8fdff; text-shadow: 0 0 8px rgba(64, 210, 255, .8); box-shadow: inset 0 -2px 0 var(--clean-hi) !important; }
+html.ui-holo.dev-art.dev-clear .holo-tab.on::after { display: none !important; }
+html.ui-holo.dev-art.dev-clear[data-focus="tabs"] .holo-tab.on { animation: none; }
+/* 시계 줄 없앰 */
+html.ui-holo.dev-clear .lcd-top:not(:has(#updateBtn:not([hidden]))) { display: none !important; }
+/* 화면 결: 스캔라인·색 어긋남 약하게 */
+html.ui-holo.dev-art.dev-clear .lcd::after { background: repeating-linear-gradient(180deg, rgba(160, 250, 255, .04) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(24, 248, 248, .08), rgba(7, 98, 209, .06)) !important; }
+html.ui-holo.dev-art.dev-clear .screen :is(span, b, p, time, div):not(:has(*)) { text-shadow: 0 0 6px rgba(24, 248, 248, .4) !important; }
+/* 채팅 말풍선: 그림 판 대신 얇은 선 */
+html.ui-holo.dev-clear .chat-body { border-image: none !important; border: 1px solid var(--clean-line) !important; background: var(--clean-fill) !important; padding: 5px 9px !important; }
+html.ui-holo.dev-clear .chat-msg.me .chat-body { border-color: var(--clean-hi) !important; background: rgba(30, 90, 140, .35) !important; }
+/* ROOM 아래 이름 줄: 칩 그림 대신 글자 */
+html.ui-holo.dev-art.dev-clear .statusbar .status-chip { border-image: none !important; border: 0 !important; background: none !important; opacity: .7; }
+html.ui-holo.dev-art.dev-clear .statusbar .status-chip.working { opacity: 1; box-shadow: inset 0 -1px 0 var(--clean-hi) !important; }
+/* ROOM 상태 카드 · 설정 창: 얇은 선 */
+html.ui-holo.dev-clear .lcd > .popover { border: 1px solid var(--clean-line) !important; background: rgba(6, 26, 50, .78) !important; box-shadow: 0 0 10px rgba(64, 210, 255, .25) !important; }
+/* 도감: 얇은 선 창 (모서리 컷만 남김), 장식 뺌 */
+html.ui-holo.dev-clear :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid-name, .dex-grid .mons-row, .mons-cell-empty)::before { background: var(--clean-line) !important; clip-path: var(--hud-shape-plain) !important; }
+html.ui-holo.dev-clear :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid-name, .dex-grid .mons-row, .mons-cell-empty)::after { inset: 1px !important; clip-path: var(--hud-shape-plain) !important; background: var(--clean-fill) !important; }
+html.ui-holo.dev-clear :is(.tama-dex-top, .dex-card, .dex-stage-frame, .dex-grid-name, .dex-grid .mons-row) { filter: drop-shadow(0 0 4px rgba(64, 210, 255, .3)); }
+html.ui-holo.dev-clear .dex-grid .mons-row.sel::before { background: var(--clean-hi) !important; }
+html.ui-holo.dev-clear .dex-grid .mons-row.sel::after { background: rgba(30, 90, 140, .45) !important; }
+html.ui-holo.dev-clear .dex-stage-frame::after { background: rgba(8, 34, 62, .18) !important; }
+html.ui-holo.dev-clear :is(.dex-eq, .dex-ruler, .dex-dots) { display: none !important; }
+html.ui-holo.dev-clear .dex-sec i { background: var(--clean-line); }
+html.ui-holo.dev-clear .dex-stats i { display: none; }
+html.ui-holo.dev-clear .dex-grid-head { border-bottom: 0; }
+/* 시계 줄이 빠진 만큼 도감 위로 */
+html.ui-holo.dev-clear .tama-dex-top { top: 10px; }
+html.ui-holo.dev-clear .tama-dex { top: 54px !important; }
+html.ui-holo.dev-clear #tamaView.mons-in .dex-stage-frame { top: 54px; }
