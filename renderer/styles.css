@@ -2863,8 +2863,8 @@ html.ui-holo .statusbar .status-chip .avatar { display: block !important; width:
 .chat-meta { display: flex; gap: 8px; align-items: baseline; }
 .chat-meta b { color: #eafcff; }
 .chat-meta time { color: rgba(185, 238, 248, .5); }
-.chat-no { color: rgba(185, 238, 248, .38); font-size: .9em; font-variant-numeric: tabular-nums; }
-.chat-msg.me .chat-meta { justify-content: flex-end; }
+.chat-no { margin-left: auto; padding-left: 12px; color: rgba(185, 238, 248, .38); font-size: .9em; font-variant-numeric: tabular-nums; }
+.chat-msg.me .chat-meta { justify-content: flex-start; }
 .chat-meta b[data-bot="oiji"] { color: #6fe39a; }
 .chat-meta b[data-bot="takuan"] { color: #f6ead6; }
 .chat-meta b[data-bot="sbji"] { color: #cf95f5; }
