@@ -33,13 +33,13 @@
   // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
   // 텔레그램 연결 칸 (QA 1.0.22 #6): API ID · Hash · 로그인 단계 입력 · 로그인 버튼
   const SETTING_ROWS = ['claudeLog', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
-  const CARE = ['pet', 'snack', 'cheer', 'sleep'];
+  // 장현님 12-02 6697: 케어 = 쓰다듬기 + 인사하기 (간식·응원·재우기 없음, 상태를 못 바꾸니까)
+  const CARE = ['pet', 'greet'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
   // 장현님 11-29: MONS = 캐릭터 리스트 → ✓ 로 들어가기 → 안에서 하단 감정 3개 (◀ ▶ 고르기, ✓ 실행), 뒤로 = 리스트
   const EMOTE_BAR = [
     { act: 'pet', icon: '🤚', label: '쓰다듬기' },
-    { act: 'snack', icon: '🍪', label: '간식' },
-    { act: 'sleep', icon: '🌙', label: '재우기' }
+    { act: 'greet', icon: '👋', label: '인사하기' }
   ];
   // 홀로그램·글자 크기 (장현님 11-29: 글자 최소 10pt). 기본 크기 글자 10px × 1.35 = 13.5px ≈ 10pt
   const HOLO_SIZES = [

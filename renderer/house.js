@@ -118,8 +118,10 @@
     return { img: sh.img, sx: r.frames[frame % r.frames.length] * sh.cell, sy: r.row * sh.cell, s: sh.cell, flip: sh.flip };
   }
 
-  function consonantCount() {
-    const c = state.consonants;
+  // 12-02 장현님 6709·6711: 오삼지·오사지 = 오이지 이로치 → 같은 자음 14개 변신, 색만 각자 (빨강·보라)
+  const MORPH_IDS = ['oiji', 'osanji', 'osaji'];
+  function consonantCount(id) {
+    const c = state.consonants && state.consonants[id];
     return c ? Math.floor(c.width / 128) : 0;
   }
 
@@ -140,7 +142,7 @@
     }
     if (e.consonant < 0) return null;
     if (rel < 3) return frameOf(actor.def.id, 'emotion', Math.max(0, rel));
-    return { img: state.consonants, sx: e.consonant * 128, sy: 0, s: 128, flip: false };
+    return { img: state.consonants[actor.def.id], sx: e.consonant * 128, sy: 0, s: 128, flip: false };
   }
 
   function hasEmotion(id) {
@@ -823,7 +825,8 @@
     const sprites = await Promise.all(BOT_IDS.map((id) => loadImage(`../assets/sprites/${id}.png`)));
     BOT_IDS.forEach((id, i) => { state.sheets[id] = readSheet(sprites[i]); });
     // 피클 변신: 감정 줄 앞 3칸(힘주기 → 부글부글 → 뿅) 뒤에 자음 14개 중 하나로 정착 (128칸 가로 띠)
-    state.consonants = await loadImage('../assets/sprites/oiji-consonants.png');
+    state.consonants = {};
+    await Promise.all(MORPH_IDS.map(async (id) => { state.consonants[id] = await loadImage(`../assets/sprites/${id}-consonants.png`); }));
     // 클로드 감정: 공식 동작 여러 개(줄마다 8칸) 중 하나를 랜덤으로 재생
     state.claudeEmotes = await loadImage('../assets/sprites/claude-emotes.png');
     await loadCustomRooms();
@@ -1035,12 +1038,12 @@
       actor.anim = 'idle';
       if (now > actor.nextEmote) {
         const kinds = ['heart', 'note', 'star', 'excl'];
-        const morph = actor.def.id === 'oiji' && consonantCount() > 0;
+        const morph = MORPH_IDS.includes(actor.def.id) && consonantCount(actor.def.id) > 0;
         const clip = actor.def.id === 'claude' && emoteRows() > 0;
         actor.emote = {
           kind: kinds[Math.floor(Math.random() * kinds.length)], start: now,
           until: now + (morph ? 3200 : clip ? 2700 : 1800),
-          consonant: morph ? Math.floor(Math.random() * consonantCount()) : -1,
+          consonant: morph ? Math.floor(Math.random() * consonantCount(actor.def.id)) : -1,
           clipRow: clip ? Math.floor(Math.random() * emoteRows()) : -1,
           frame0: actor.frame
         };

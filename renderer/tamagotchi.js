@@ -42,7 +42,17 @@
       sbji: ['충전 완료', '일어났어'],
       claude: ['삐! 일어남', '준비됐어']
     },
-    hungry: ['배고픈데…', '간식 시간?', '출출해']
+    hungry: ['배고픈데…', '간식 시간?', '출출해'],
+    // 장현님 12-02 6697: 인사하기 = 감정 랜덤 + 인삿말 스크립트
+    greet: {
+      oiji: ['안녕! 오늘도 반가워', '왔어? 보고 싶었어', '안녕안녕~'],
+      osanji: ['안녕하세요!', '오삼지 출근 완료', '반가워요~'],
+      osaji: ['안녕~ 오사지야', '어서 와', '오늘 기분 어때?'],
+      takuan: ['어, 왔구나', '안녕', '좋은 하루'],
+      sbji: ['안녕. 데이터 정리 중', '왔어?', '반가워'],
+      claude: ['삐– 안녕!', '작업반장 대기 중', '반가워요'],
+      instinct: ['안녕! 뭐 찾아볼까?', '왔어요?', '반가워요']
+    }
   };
 
   const state = {
@@ -81,7 +91,7 @@
         Object.assign(base, {
           energy: clamp(prev.energy, 0, 100),
           mood: clamp(Number(prev.mood) || 70, 0, 100),
-          sleeping: !!prev.sleeping,
+          sleeping: false, // 12-02: 재우기 메뉴 없음 → 저장된 잠 상태는 풀어 준다
           updatedAt: Number(prev.updatedAt) || now
         });
         // 앱을 꺼 둔 동안의 시간만큼 천천히 흘려보낸다 (최대 12시간)
@@ -258,8 +268,14 @@
       c.mood = clamp(c.mood + 10, 0, 100);
       c.energy = clamp(c.energy + 1, 0, 100);
       hop(); hearts(5);
-      if (lookOf(id) === 'idle') startEmote(performance.now() / 1000, 'heart');
+      // 장현님 12-02 6700: 쓰다듬기 = 기뻐하는 감정
+      if (lookOf(id) !== 'sleep') startEmote(performance.now() / 1000, 'heart', { noMorph: true });
       setBubble(rnd(LINES.pet[id] || LINES.pet.oiji));
+    } else if (kind === 'greet') {
+      c.mood = clamp(c.mood + 6, 0, 100);
+      hop(); sparkles(4);
+      if (lookOf(id) !== 'sleep') startEmote(performance.now() / 1000);
+      setBubble(rnd(LINES.greet[id] || LINES.greet.oiji));
     } else if (kind === 'snack') {
       if (c.energy >= 98) { setBubble('배불러', 1.8); hop(); hearts(2); return; }
       c.energy = clamp(c.energy + 14, 0, 100);
@@ -698,19 +714,22 @@
     star: { color: '#fff3a0', art: ['...#...', '..###..', '#######', '.#####.', '.##.##.'] },
     excl: { color: '#7ff6ff', art: ['##', '##', '##', '..', '##'] }
   };
-  function startEmote(now, kind) {
+  // opts.noMorph: 쓰다듬기 = 기쁨 고정이라 변신·랜덤 동작 없이 감정 줄만 (장현님 6700)
+  function startEmote(now, kind, opts) {
     const id = state.focus;
-    const cons = state.extra.consonants;
+    const plain = opts && opts.noMorph;
+    const cons = state.extra['cons_' + id];
     const clips = state.extra.claudeEmotes;
-    const morph = id === 'oiji' && cons ? Math.floor(cons.width / GRID_CELL) : 0;
+    const morph = !plain && cons ? Math.floor(cons.width / GRID_CELL) : 0;
     const rows = id === 'claude' && clips ? Math.floor(clips.height / GRID_CELL) : 0;
     const kinds = Object.keys(EMO_ICONS);
     state.emote = {
       id, start: now,
       until: now + (morph ? 3.2 : rows ? 2.7 : 2.2),
       kind: kind || kinds[Math.floor(Math.random() * kinds.length)],
+      plain: !!plain && !!state.extra['cons_' + id], // 변신 캐릭터의 쓰다듬기 = 감정 줄 4번째 칸(기쁨)만
       consonant: morph ? Math.floor(Math.random() * morph) : -1,
-      clipRow: rows ? Math.floor(Math.random() * rows) : -1
+      clipRow: rows ? (plain ? 0 : Math.floor(Math.random() * rows)) : -1
     };
     state.nextEmote = state.emote.until + 5 + Math.random() * 7;
     hop();
@@ -723,10 +742,17 @@
       const cols = Math.max(1, Math.floor(clips.width / GRID_CELL));
       return { img: clips, sx: (k % cols) * GRID_CELL, sy: e.clipRow * GRID_CELL, s: GRID_CELL };
     }
-    if (e.consonant >= 0 && k >= 3) {
-      return { img: state.extra.consonants, sx: e.consonant * GRID_CELL, sy: 0, s: GRID_CELL };
+    // 변신: 쪼그라듦(0)·부글부글(1)·뿅(2) → 자음 → 돌아올 때 세로 길쭉({id}-return) 한 단계 → 대기 (장현님 6773·6781·6800)
+    if (e.consonant >= 0 && now > e.until - 0.25) {
+      const ret = state.extra['ret_' + e.id];
+      if (ret) return { img: ret, sx: 0, sy: 0, s: GRID_CELL };
+      const c2 = cellOf(img, 'emotion', 2);
+      return { img, sx: c2.sx, sy: c2.sy, s: c2.s };
     }
-    const c = cellOf(img, 'emotion', k);
+    if (e.consonant >= 0 && k >= 3) {
+      return { img: state.extra['cons_' + e.id], sx: e.consonant * GRID_CELL, sy: 0, s: GRID_CELL };
+    }
+    const c = cellOf(img, 'emotion', e.plain ? 3 : k);
     return { img, sx: c.sx, sy: c.sy, s: c.s };
   }
   function drawEmoteIcon(ctx, now, cx, top, sp) {
@@ -811,7 +837,20 @@
       if (state.chewing > 0 && Math.random() < 0.55) {
         ctx.translate(0, Math.random() < 0.5 ? -1 : 0);
       }
-      ctx.drawImage(src, cell.sx, cell.sy, cell.s, cell.s, Math.round(cx - sp / 2), Math.round(y), sp, sp);
+      // 변신 후: 살짝 커져서 둥실 뜬 (장현님 6773)
+      let ds = sp, dy = 0;
+      const em = state.emote;
+      if (em && em.consonant >= 0) {
+        const mt = (now - em.start) - 3 / 8;
+        if (mt >= 0 && now <= em.until - 0.25) {
+          if (!em.popped) { em.popped = true; sparkles(8); }
+          const grow = Math.min(1, mt / 0.35);
+          const ease = 1 - Math.pow(1 - grow, 3);
+          ds = Math.round(sp * (1 + 0.14 * ease));
+          dy = -Math.round(ease * sp * 0.06 + Math.sin(mt * 3.2) * sp * 0.035);
+        }
+      }
+      ctx.drawImage(src, cell.sx, cell.sy, cell.s, cell.s, Math.round(cx - ds / 2), Math.round(y + sp - ds + dy), ds, ds);
       ctx.restore();
     }
     if (state.emote) drawEmoteIcon(ctx, now, cx, y, sp);
@@ -1063,7 +1102,7 @@
       if (look === 'work') text = b.note && b.note.length < 20 ? b.note : '작업 중…';
       else if (look === 'sleep') text = '쿨쿨…';
       else if (look === 'offline') text = '자고 있어…';
-      else if (performance.now() > state.nextNag && m.energy < 25) {
+      else if (false && performance.now() > state.nextNag && m.energy < 25) { // 12-02: 간식 메뉴 없음 → 배고픔 투정 끔
         text = rnd(LINES.hungry);
         state.nextNag = performance.now() + 50000;
         state.bubbleUntil = performance.now() + 2600;
@@ -1134,7 +1173,7 @@
       img.src = `../assets/sprites/${id}.png`;
     })));
 
-    await Promise.all([['consonants', 'oiji-consonants'], ['claudeEmotes', 'claude-emotes']].map(([key, file]) => new Promise((resolve) => {
+    await Promise.all([['cons_oiji', 'oiji-consonants'], ['cons_osanji', 'osanji-consonants'], ['cons_osaji', 'osaji-consonants'], ['ret_oiji', 'oiji-return'], ['ret_osanji', 'osanji-return'], ['ret_osaji', 'osaji-return'], ['claudeEmotes', 'claude-emotes']].map(([key, file]) => new Promise((resolve) => {
       const img = new Image();
       img.onload = () => { state.extra[key] = img; resolve(); };
       img.onerror = () => resolve();

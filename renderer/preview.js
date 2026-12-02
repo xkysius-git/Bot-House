@@ -14,7 +14,7 @@
     { id: 'claude', name: 'CLAUDE', role: 'Claude Code · 채널', handle: '@xky_claude_bot', color: '#E07A5F', seat: { x: 448, y: 178 }, home: { x: 120, y: 230 }, tagline: '작업 실행' },
     { id: 'instinct', name: 'INSTINCT', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재' },
     { id: 'osanji', name: 'OSANJI', role: '작업 · 디자인 · 도구', handle: '@xky_osanji_bot', color: '#E0607A', seat: { x: 380, y: 200 }, home: { x: 210, y: 246 }, tagline: '디자인 · 도구' },
-    { id: 'osaji', name: 'OSAJI', role: '작업 2 · 초대 예정', handle: '', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '작업 2' }
+    { id: 'osaji', name: 'OSAJI', role: '작업 · 디자인 (2D)', handle: '@xky_oyonji_bot', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '디자인' }
   ];
 
   const params = new URLSearchParams(location.search);
