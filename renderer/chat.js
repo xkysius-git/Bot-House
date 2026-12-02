@@ -103,7 +103,7 @@
     return `<div class="chat-msg${w.me ? ' me' : ''}" data-id="${m.id}">
       ${w.me ? '' : `<span class="avatar chat-av"${w.id ? ` data-bot="${w.id}"` : ''}></span>`}
       <div class="chat-body">
-        <div class="chat-meta"><b${w.id ? ` data-bot="${w.id}"` : ''}>${esc(w.name)}</b><time>${hhmm(m.date)}</time></div>
+        <div class="chat-meta"><b${w.id ? ` data-bot="${w.id}"` : ''}>${esc(w.name)}</b><time>${hhmm(m.date)}</time><span class="chat-no">#${m.id}${m.replyToId ? ` ↩${m.replyToId}` : ''}</span></div>
         ${text ? `<div class="chat-text">${esc(text)}</div>` : ''}
         ${files ? `<div class="chat-files">${files}</div>` : ''}
       </div>
