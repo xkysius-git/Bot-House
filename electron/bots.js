@@ -71,12 +71,12 @@ const BOTS = [
     // 장현님 11-29: 오이지 이로치. 작업용 봇 2 (추후 초대, 아이디 정해지면 handle 채우기)
     id: 'osaji',
     name: 'OSAJI',
-    role: '작업 2 · 초대 예정',
-    handle: '',
+    role: '작업 · 디자인 (2D)',
+    handle: '@xky_oyonji_bot',
     color: '#9A6BE0',
     seat: { x: 440, y: 200 },
     home: { x: 240, y: 238 },
-    tagline: '작업 2'
+    tagline: '디자인'
   }
 ];
 
