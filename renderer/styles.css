@@ -2934,10 +2934,23 @@ html.ui-holo.dev-art.dev-clear .dc { display: block; position: absolute; inset: 
   opacity: 1; filter: brightness(3.2) saturate(1.4) drop-shadow(0 0 6px rgba(120, 240, 255, 1)) drop-shadow(0 0 12px rgba(70, 217, 255, .7));
   transition: filter .04s, opacity .04s;
 }
-/* 눌린 캡 자체도 밝게 (On 그림은 눌린 캡 + 켜짐이 들어 있음) */
+/* 눌린 캡: 밝기는 Glow·블룸이 내고, 캡은 아주 조금만 올린다.
+   예전 brightness(1.45)는 캡을 흰색으로 날려 `< ✓ >` 각인이 발광에 묻혔다 (오사지 피드백 2).
+   캡을 덜 태우면 각인(유리 홈)이 눌림 상태에서도 또렷하게 남는다 */
 .dc.down-left .dc-on-left, .dc.down-ok .dc-on-ok, .dc.down-right .dc-on-right {
-  filter: brightness(1.45) saturate(1.45) drop-shadow(0 0 6px rgba(110, 240, 255, .8));
+  filter: brightness(1) contrast(1.3) saturate(1.25) drop-shadow(0 0 6px rgba(110, 240, 255, .8));
 }
+/* 누르는 동안 각인을 어두운 시안으로 남기는 층 (dev-clear.js가 Glow와 같은 자리에 깐다).
+   마스크 = Glow 그림 그대로라 각인과 정확히 겹치고, 곱하기 합성이라 캡이 밝아도 각인만 어둡게 남는다 */
+.dc-emb {
+  background-color: #0b4a63; mix-blend-mode: multiply; opacity: 0; z-index: 2;
+  -webkit-mask: var(--emb-ic) 0 0 / 100% 100% no-repeat; mask: var(--emb-ic) 0 0 / 100% 100% no-repeat;
+  transition: opacity .04s;
+}
+.dc-emb-left { --emb-ic: url("../assets/device/clear/ui/keyLEmb.png"); }
+.dc-emb-ok { --emb-ic: url("../assets/device/clear/ui/keyOKEmb.png"); }
+.dc-emb-right { --emb-ic: url("../assets/device/clear/ui/keyREmb.png"); }
+.dc.down-left .dc-emb-left, .dc.down-ok .dc-emb-ok, .dc.down-right .dc-emb-right { opacity: .6; }
 /* 누른 키 둘레의 번짐(블룸) — 키 모양 그대로 밝게 퍼진다 */
 .dc-btn[data-role="left"]::after, .dc-btn[data-role="ok"]::after, .dc-btn[data-role="right"]::after {
   content: ''; position: absolute; inset: -26%; pointer-events: none; opacity: 0; border-radius: 40px;
@@ -2947,13 +2960,23 @@ html.ui-holo.dev-art.dev-clear .dc { display: block; position: absolute; inset: 
 .dc.down-left .dc-btn[data-role="left"]::after,
 .dc.down-ok .dc-btn[data-role="ok"]::after,
 .dc.down-right .dc-btn[data-role="right"]::after { opacity: .9; }
-/* 뒤로가기 키(v38): 조작부(◀ ✓ ▶) 아래 알약 — 왼쪽 화살표 각인 */
+/* 뒤로가기 키: 조작부(◀ ✓ ▶) 아래 알약 — ↩(되돌아가기) 각인.
+   방향키 `<` 와 같은 모양이라 헷갈린다는 피드백으로 꺾인 화살표로 바꿨다 (오사지 피드백 1).
+   모양은 앱 폰트 Galmuri11 의 U+21A9 를 20×16 픽셀(획 2px)로 다시 그린 것 —
+   폰트 원본 그대로는 꼬리와 축이 1px 떨어져 보여서 꼬리를 축에 붙이고 획을 2px로 두껍게 했다 */
 .dc-btn[data-role="back"]::before {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%);
-  background: #2c6f92; -webkit-mask: var(--back-ic) center / contain no-repeat;
-  mask: var(--back-ic) center / contain no-repeat; opacity: .6; transition: opacity .06s, filter .06s;
+  content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 16px; transform: translate(-50%, -50%);
+  background: #2c6f92; -webkit-mask: var(--back-ic) center / 100% 100% no-repeat;
+  mask: var(--back-ic) center / 100% 100% no-repeat; opacity: .62; transition: opacity .06s, filter .06s;
+  z-index: 1;
 }
-.dc.down-back .dc-btn[data-role="back"]::before { background: #7ff2ff; opacity: 1; filter: drop-shadow(0 0 4px rgba(120, 240, 255, .95)); }
+/* 눌림: 알약이 켜져도 각인은 어두운 시안으로 남는다 (예전엔 밝은 #7ff2ff 라 흰 발광에 묻혔다) */
+.dc.down-back .dc-btn[data-role="back"]::before { background: #0c4a64; opacity: 1; filter: none; }
+/* 뒤로가기 알약 LED: 누를 때 알약 둘레가 켜진다. 각인 위를 덮지 않도록 바깥 번짐(drop-shadow)만 쓴다 */
+.dc.down-back .dc-on-back {
+  filter: brightness(1.06) saturate(1.25) drop-shadow(0 0 4px rgba(150, 248, 255, .95)) drop-shadow(0 0 11px rgba(70, 217, 255, .62));
+  transition: filter .04s;
+}
 
 /* 빔: 렌즈 → 화면, 끝단·위아래를 흐리게 (도형 테두리가 보이지 않게, 장현님 5027) */
 html.ui-holo.dev-art.dev-clear .holo-cone,
@@ -2965,10 +2988,10 @@ html.ui-holo.dev-art.dev-clear[data-win="wide"] .holo-cone {
 }
 html.ui-holo.dev-art.dev-clear .holo-line { left: calc(var(--dc-x) + var(--dc-lens-x, 583px) * .56); }
 html.ui-holo.dev-art.dev-clear { --dev-glow: #46d9ff; }
-html.ui-holo.dev-art.dev-clear { --back-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%223%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%225%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%226%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%227%22%20width%3D%225%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%228%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%229%22%20width%3D%223%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E"); }
+html.ui-holo.dev-art.dev-clear { --back-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%2215%22%20y%3D%220%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%221%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%222%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%223%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%224%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%225%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%226%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%227%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%227%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%228%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%228%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%229%22%20width%3D%2216%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2210%22%20width%3D%2216%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2211%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2212%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2213%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2214%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2215%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E"); }
 
-/* 꺼짐: 3키 글자·렌즈 소등 */
-html.dev-clear.power-off .dc-glow, html.dev-clear.power-off .dc-lens-glow { opacity: 0; }
+/* 꺼짐: 3키 글자·렌즈 소등 (누를 때 까는 각인 층도 같이) */
+html.dev-clear.power-off .dc-glow, html.dev-clear.power-off .dc-lens-glow, html.dev-clear.power-off .dc-emb { opacity: 0 !important; }
 
 /* ON (오삼지 컷 2~5): < → ✓ → > 릴레이 점등 160ms씩, 렌즈 예열 520ms부터 */
 html.dev-clear.power-coming-on .dc-glow { animation: dcRelay 160ms steps(1, end) both, dcWarm 60ms linear both; }

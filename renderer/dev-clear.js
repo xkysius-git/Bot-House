@@ -26,11 +26,22 @@
   };
 
   layer('body', 'dc-body');
+  // 눌림 각인: Glow와 같은 자리·같은 모양의 어두운 시안 층을 하나 더 깐다 (곱하기 합성).
+  // 캡이 밝게 켜져도 각인이 발광에 묻히지 않는다 (오사지 피드백 2). 색·마스크는 styles.css
+  const emb = (role, glowName) => {
+    const b = D.layers[glowName];
+    if (!b) return;
+    const i = document.createElement('i');
+    i.className = 'dc-l dc-emb dc-emb-' + role;
+    i.dataset.l = 'emb-' + role;
+    Object.assign(i.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
+    box.appendChild(i);
+  };
   const LABEL = { left: '이전 탭 / 이전', ok: '확인', right: '다음 탭 / 다음', back: '뒤로', power: '전원 (길게 누르면 종료)', beam: '홀로그램 켜기/끄기' };
   for (const [role, b] of Object.entries(D.buttons)) {
     layer(b.file, 'dc-cap dc-' + role);
     if (b.on) layer(b.on, 'dc-on dc-on-' + role);
-    if (b.glow) layer(b.glow, 'dc-glow dc-glow-' + role);
+    if (b.glow) { layer(b.glow, 'dc-glow dc-glow-' + role); emb(role, b.glow); }
   }
   layer('lens', 'dc-lens');
   if (D.lens.glow) layer(D.lens.glow, 'dc-lens-glow');
