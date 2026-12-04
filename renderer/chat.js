@@ -130,6 +130,11 @@
     let msgs = [];
     if (isCustom()) {
       if (!bridge.chat || !bridge.chat.history) { state.loading = false; list.innerHTML = '<p class="chat-empty">채팅 서버에 연결되지 않았어요</p>'; return; }
+      if (state.status && state.status.status === 'need-config') {
+        state.loading = false;
+        list.innerHTML = '<p class="chat-empty">SETTINGS &gt; 채팅 서버 주소를 넣으면 봇들과 대화할 수 있어요</p>';
+        return;
+      }
       try {
         const raw = await bridge.chat.history({ topicId: want, limit: LIMIT });
         msgs = (raw || []).map(fromServer);
@@ -310,10 +315,12 @@
 
   async function show() {
     paintTopics();
+    // 연결 상태를 먼저 알아야 '주소를 넣어 주세요'와 '대화 없음'을 구분한다
+    if (isCustom()) await refreshStatus();
     await loadTopics();
     paintTopics();
     loadMessages();
-    refreshStatus();
+    if (!isCustom()) refreshStatus();
   }
 
   function init() {
@@ -331,7 +338,16 @@
     if (cbtn) cbtn.addEventListener('click', connectServer);
     refreshStatus();
     if (bridge.chatlog && bridge.chatlog.onMessage && !isCustom()) bridge.chatlog.onMessage(onLive);
-    if (bridge.chat && bridge.chat.onStatus) bridge.chat.onStatus((s) => { state.status = s; if (isOpen()) paintInput(); paintLogin(); paintServer(); });
+    if (bridge.chat && bridge.chat.onStatus) bridge.chat.onStatus((s) => {
+      const was = (state.status && state.status.status) || 'off';
+      state.status = s;
+      if (isOpen()) paintInput();
+      paintLogin(); paintServer();
+      // 주소·토콘을 넣어 방금 연결됐으면 대화를 다시 불러온다
+      if (isCustom() && was !== 'ready' && s && s.status === 'ready' && isOpen()) {
+        loadTopics().then(() => { paintTopics(); loadMessages(); });
+      }
+    });
     // 자체 채팅 서버: 새 메시지는 서버 push(또는 3초 폴링)로 들어온다
     if (bridge.chat && bridge.chat.onMessage) bridge.chat.onMessage((m) => { if (isCustom()) onLive(m); });
   }
