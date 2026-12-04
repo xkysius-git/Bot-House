@@ -35,7 +35,8 @@
   const VIEWS = ['tamagotchi', 'house', 'chat', 'settings'];
   // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · CHAT · SETTINGS (장현님 11-29: USAGE 대신 텔레그램 채팅)
   const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
-  const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
+  // usage는 탭이 아니라 SETTINGS › 정보 › 사용량으로 들어간다 → 탭 표시는 SETTINGS
+  const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings', usage: 'settings' };
   // SETTINGS 묶음 5개 (IA v3.1 §2): 연결 · 기기 · 화면 · 정보 · 고급 — 항목 목록은 settingsGroups()가 만든다
   // 장현님 12-02 6697: 케어 = 쓰다듬기 + 인사하기 (간식·응원·재우기 없음, 상태를 못 바꾸니까)
   const CARE = ['pet', 'greet'];
