@@ -300,6 +300,8 @@
       input.disabled = false;
       paintInput();
       paintServer();
+      // 보낸 뒤에도 입력칸에 커서를 남긴다 (disabled 되면서 포커스가 빠짐, 장현님 서버 22·24)
+      if (!input.disabled) input.focus();
     }
   }
 
