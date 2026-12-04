@@ -2246,7 +2246,10 @@ html.ui-holo.dev-art .hb-glow.r { left: 366px; top: 315px; width: 130px; height:
 html.ui-holo.dev-art .hb-glow.ok { left: 235px; top: 363px; width: 156px; height: 175px; --g: var(--dev-keyOKGlow); opacity: .35; }
 html.ui-holo.dev-art .holo-base:has(.holo-key[data-hkey="L"].down) .hb-glow.l,
 html.ui-holo.dev-art .holo-base:has(.holo-key[data-hkey="R"].down) .hb-glow.r,
-html.ui-holo.dev-art .holo-base:has(.holo-key.ok.down) .hb-glow.ok { opacity: 1; transition: opacity .05s; }
+html.ui-holo.dev-art .holo-base:has(.holo-key.ok.down) .hb-glow.ok {
+  opacity: 1; transition: opacity .05s;
+  filter: brightness(2.2) saturate(1.3) drop-shadow(0 0 5px var(--dev-glow, #7fe6ff));
+}
 html[data-dev="gunmetal"] { --dev-keyLGlow: url("../assets/device/gunmetal/keyLGlow.png"); --dev-keyRGlow: url("../assets/device/gunmetal/keyRGlow.png"); --dev-keyOKGlow: url("../assets/device/gunmetal/keyOKGlow.png"); }
 html[data-dev="obsidian"] { --dev-keyLGlow: url("../assets/device/obsidian/keyLGlow.png"); --dev-keyRGlow: url("../assets/device/obsidian/keyRGlow.png"); --dev-keyOKGlow: url("../assets/device/obsidian/keyOKGlow.png"); }
 
@@ -2414,7 +2417,7 @@ html.ui-holo.dev-art .holo-base:has(.holo-key.half.top[data-hkey="L"].down) .hb-
 html.ui-holo.dev-art .holo-base:has(.holo-key.half.bot[data-hkey="L"].down) .hb-on.lb,
 html.ui-holo.dev-art .holo-base:has(.holo-key.half.top[data-hkey="R"].down) .hb-on.rt,
 html.ui-holo.dev-art .holo-base:has(.holo-key.half.bot[data-hkey="R"].down) .hb-on.rb,
-html.ui-holo.dev-art .holo-base:has(.holo-key.ok.down) .hb-on.ok { opacity: 1; transition: opacity .04s; }
+html.ui-holo.dev-art .holo-base:has(.holo-key.ok.down) .hb-on.ok { opacity: 1; transition: opacity .04s; filter: brightness(1.45) saturate(1.2); }
 /* 키 자체는 살짝 눌리기만 (빛은 위 LED 그림이 담당) */
 html.ui-holo.dev-art .holo-key.down { filter: brightness(.92); }
 html.ui-holo.dev-art .hb-top.a.down { background-image: var(--dev-btnAOn); filter: none; }
@@ -2923,10 +2926,34 @@ html.ui-holo.dev-art.dev-clear .dc { display: block; position: absolute; inset: 
   cursor: pointer; -webkit-app-region: no-drag; outline: none; border-radius: 10px;
 }
 .dc-btn:focus-visible { box-shadow: 0 0 0 3px rgba(127, 230, 255, .6); }
-/* 눌림: On 그림으로 바꾸고 그 키의 Glow는 끈다 (On에 빛이 들어 있음) */
+/* 눌림: On 그림으로 바꾼다 (On에 눌린 캡 + 켜짐이 들어 있음) */
 .dc.down-left .dc-on-left, .dc.down-ok .dc-on-ok, .dc.down-right .dc-on-right,
 .dc.down-back .dc-on-back, .dc.down-power .dc-on-power, .dc.down-beam .dc-on-beam { opacity: 1; }
-.dc.down-left .dc-glow-left, .dc.down-ok .dc-glow-ok, .dc.down-right .dc-glow-right { opacity: 0; }
+/* 누를 때 LED를 확실히 밝게 (장현님 서버 99~100: 버튼 누를 때 LED가 어둡다) — Glow를 끄지 않고 밝기·번짐을 올린다 */
+.dc.down-left .dc-glow-left, .dc.down-ok .dc-glow-ok, .dc.down-right .dc-glow-right {
+  opacity: 1; filter: brightness(3.2) saturate(1.4) drop-shadow(0 0 6px rgba(120, 240, 255, 1)) drop-shadow(0 0 12px rgba(70, 217, 255, .7));
+  transition: filter .04s, opacity .04s;
+}
+/* 눌린 캡 자체도 밝게 (On 그림은 눌린 캡 + 켜짐이 들어 있음) */
+.dc.down-left .dc-on-left, .dc.down-ok .dc-on-ok, .dc.down-right .dc-on-right {
+  filter: brightness(1.45) saturate(1.45) drop-shadow(0 0 6px rgba(110, 240, 255, .8));
+}
+/* 누른 키 둘레의 번짐(블룸) — 키 모양 그대로 밝게 퍼진다 */
+.dc-btn[data-role="left"]::after, .dc-btn[data-role="ok"]::after, .dc-btn[data-role="right"]::after {
+  content: ''; position: absolute; inset: -26%; pointer-events: none; opacity: 0; border-radius: 40px;
+  background: radial-gradient(ellipse at 50% 52%, rgba(215, 255, 255, .9) 0%, rgba(110, 238, 255, .66) 36%, rgba(60, 205, 255, .3) 58%, rgba(50, 170, 240, .08) 72%, transparent 82%);
+  filter: blur(2.5px); transition: opacity .06s ease-out;
+}
+.dc.down-left .dc-btn[data-role="left"]::after,
+.dc.down-ok .dc-btn[data-role="ok"]::after,
+.dc.down-right .dc-btn[data-role="right"]::after { opacity: .9; }
+/* 뒤로가기 키(v38): 조작부(◀ ✓ ▶) 아래 알약 — 왼쪽 화살표 각인 */
+.dc-btn[data-role="back"]::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%);
+  background: #2c6f92; -webkit-mask: var(--back-ic) center / contain no-repeat;
+  mask: var(--back-ic) center / contain no-repeat; opacity: .6; transition: opacity .06s, filter .06s;
+}
+.dc.down-back .dc-btn[data-role="back"]::before { background: #7ff2ff; opacity: 1; filter: drop-shadow(0 0 4px rgba(120, 240, 255, .95)); }
 
 /* 빔: 렌즈 → 화면, 끝단·위아래를 흐리게 (도형 테두리가 보이지 않게, 장현님 5027) */
 html.ui-holo.dev-art.dev-clear .holo-cone,
@@ -2938,6 +2965,7 @@ html.ui-holo.dev-art.dev-clear[data-win="wide"] .holo-cone {
 }
 html.ui-holo.dev-art.dev-clear .holo-line { left: calc(var(--dc-x) + var(--dc-lens-x, 583px) * .56); }
 html.ui-holo.dev-art.dev-clear { --dev-glow: #46d9ff; }
+html.ui-holo.dev-art.dev-clear { --back-ic: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%223%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%225%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%226%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%227%22%20width%3D%225%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%228%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%229%22%20width%3D%223%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E"); }
 
 /* 꺼짐: 3키 글자·렌즈 소등 */
 html.dev-clear.power-off .dc-glow, html.dev-clear.power-off .dc-lens-glow { opacity: 0; }
@@ -3038,8 +3066,32 @@ html.ui-holo.dev-art.dev-clear .holo-cone::before {
   transform: rotate(90deg); transform-origin: 50% 50%; mix-blend-mode: screen;
 }
 
-/* 새 기기는 LCD 그림이 본체에 있음 → 앱이 그리던 LCD 아이콘·글자 숨김 */
-html.dev-clear .hb-lcd-icon, html.dev-clear .hb-lcd-label, html.dev-clear .hb-lcd-dots, html.dev-clear #hbScreen { display: none !important; }
+/* 기기 작은 화면(LCD)을 실제 표시창으로: 탭(ROOM·CHARACTERS·CHAT·SETTINGS)에 맞춰 아이콘이 바뀐다
+ * (장현님 서버 103~105, Claw.D 7554 — 오사지 탭 아이콘과 같은 모양). 본체 아트의 화면 자리(627 기준 160,172 110x106)에 얹는다. */
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen {
+  display: flex; left: 89.6px; top: 177.3px; width: 61.6px; height: 59.4px; gap: 2px;
+  z-index: 31; border-radius: 2px; overflow: hidden; animation: none;
+  background: radial-gradient(120% 120% at 50% 30%, #0b1a1c 0%, #050d10 72%);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .85), inset 0 0 2px rgba(70, 217, 255, .35);
+}
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen::after { /* 스캔라인 */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(150, 250, 255, .10) 0 1px, transparent 1px 2px);
+  mix-blend-mode: screen;
+}
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen .hb-lcd-icon { width: 27px; height: 27px; filter: drop-shadow(0 0 4px var(--dev-glow, #46d9ff)); }
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen .hb-lcd-label {
+  font: 400 8px/1 'Galmuri11', monospace; letter-spacing: .6px; color: #8ef4ff; text-shadow: 0 0 5px rgba(70, 217, 255, .9);
+}
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen .hb-lcd-dots { gap: 3px; }
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen .hb-lcd-dots i { width: 3px; height: 3px; }
+html.ui-holo.dev-art.dev-clear .device > .hb-art-screen .hb-lcd-dots i.on { box-shadow: 0 0 4px var(--dev-glow, #46d9ff); }
+/* 작은 화면 아이콘 = 탭 줄과 같은 오사지 아이콘 (지금 탭 = 켜짐 그림) */
+html.ui-holo.dev-art.dev-clear .hb-lcd-icon[data-tab="room"] { --ic: var(--h-tab-room-on); }
+html.ui-holo.dev-art.dev-clear .hb-lcd-icon[data-tab="characters"] { --ic: var(--h-tab-mons-on); }
+html.ui-holo.dev-art.dev-clear .hb-lcd-icon[data-tab="chat"] { --ic: url("../assets/holo/v2/icon_chat_on.png"); }
+html.ui-holo.dev-art.dev-clear .hb-lcd-icon[data-tab="settings"] { --ic: var(--h-tab-setup-on); }
+html.ui-holo.dev-art.holo-off.dev-clear .device > .hb-art-screen { opacity: 0; transition: opacity .3s ease; }
 
 /* ================================================================
    21) 'clear' 홀로그램 느낌 (장현님 5105: 잘림 + 홀로그램 느낌 없음)

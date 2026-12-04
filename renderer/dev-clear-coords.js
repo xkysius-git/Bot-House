@@ -66,18 +66,6 @@ window.DEV_CLEAR = {
    "w": 58,
    "h": 73
   },
-  "minimize": {
-   "x": 71,
-   "y": 78,
-   "w": 100,
-   "h": 37
-  },
-  "minimizeOn": {
-   "x": 71,
-   "y": 78,
-   "w": 100,
-   "h": 37
-  },
   "beamPower": {
    "x": 472,
    "y": 163,
@@ -91,16 +79,16 @@ window.DEV_CLEAR = {
    "h": 49
   },
   "back": {
-   "x": 24,
-   "y": 253,
-   "w": 68,
-   "h": 88
+   "x": 262,
+   "y": 552,
+   "w": 100,
+   "h": 37
   },
   "backOn": {
-   "x": 24,
-   "y": 253,
-   "w": 68,
-   "h": 88
+   "x": 262,
+   "y": 552,
+   "w": 100,
+   "h": 37
   },
   "lens": {
    "x": 550,
@@ -113,6 +101,18 @@ window.DEV_CLEAR = {
    "y": 138,
    "w": 65,
    "h": 72
+  },
+  "power": {
+   "x": 24,
+   "y": 253,
+   "w": 68,
+   "h": 88
+  },
+  "powerOn": {
+   "x": 24,
+   "y": 253,
+   "w": 68,
+   "h": 88
   }
  },
  "buttons": {
@@ -150,19 +150,19 @@ window.DEV_CLEAR = {
    }
   },
   "back": {
-   "file": "minimize",
-   "on": "minimizeOn",
+   "file": "back",
+   "on": "backOn",
    "glow": null,
    "hit": {
-    "x": 77,
-    "y": 84,
-    "w": 88,
-    "h": 25
+    "x": 264,
+    "y": 553,
+    "w": 96,
+    "h": 35
    }
   },
   "power": {
-   "file": "back",
-   "on": "backOn",
+   "file": "power",
+   "on": "powerOn",
    "glow": null,
    "hit": {
     "x": 30,
