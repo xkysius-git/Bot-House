@@ -44,7 +44,7 @@ const BOTS = [
   {
     id: 'claude',
     name: 'CLAUDE',
-    role: 'Claude Code · 채널',
+    role: 'Claude Code',
     handle: '@xky_claude_bot',
     color: '#E07A5F',
     seat: { x: 448, y: 178 },

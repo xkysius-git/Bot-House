@@ -32,7 +32,7 @@
   const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
   // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
   // 자체 채팅 서버 칸 (chat-custom.js): 서버 주소 · 토큰 · 연결 / 텔레그램 연결 칸 (QA 1.0.22 #6)
-  const SETTING_ROWS = ['chatServerUrl', 'chatServerToken', 'chatConnectBtn', 'claudeLog', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
+  const SETTING_ROWS = ['chatServerUrl', 'chatServerToken', 'chatConnectBtn', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
   // 장현님 12-02 6697: 케어 = 쓰다듬기 + 인사하기 (간식·응원·재우기 없음, 상태를 못 바꾸니까)
   const CARE = ['pet', 'greet'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
@@ -185,38 +185,10 @@
     paintAvatars();
   }
 
-  const CLAUDE_CHIP = {
-    running: ['연결됨', 'running'],
-    starting: ['연결 중', 'retrying'],
-    retrying: ['다시 연결 중', 'retrying'],
-    exited: ['끊김', 'exited'],
-    error: ['오류', 'error'],
-    stopped: ['멈춤', 'stopped']
-  };
-
-  function renderClaudeCard() {
-    const c = app.claude || {};
-    const label = CLAUDE_CHIP[c.status] || ['확인 중', 'stopped'];
-    const chip = el('claudeChip');
-    const working = c.status === 'running' && app.bots.claude && app.bots.claude.state === 'working';
-    chip.textContent = working ? '작업 중' : label[0];
-    chip.className = 'chip ' + (working ? 'working' : label[1]);
-    el('claudeSub').textContent = c.message || (c.status === 'running' ? '채널이 켜져 있어요' : '연결되지 않았어요');
-    el('claudeCwd').textContent = c.cwd || '-';
-    el('claudeCwd').title = c.cwd || '';
-    el('claudeUptime').textContent = c.status === 'running' ? elapsed(c.startedAt) : '-';
-
-    const pulse = el('logPulse');
-    pulse.className = 'pulse' + (c.status === 'running' ? (working ? ' work' : ' on') : '');
-
-    const led = el('shellLed');
-    if (led) led.classList.toggle('off', !(c.status === 'running'));
-  }
 
   function renderAll() {
     renderStatusBar();
     renderBotList();
-    renderClaudeCard();
     renderUpdate();
     if (window.Tama) window.Tama.setBots(app.bots);
   }
@@ -268,24 +240,8 @@
     body.scrollTop = body.scrollHeight;
   }
 
-  function renderLogBody() {
-    const body = el('logBody');
-    body.innerHTML = '';
-    for (const entry of app.logs.slice(-300)) {
-      const line = document.createElement('div');
-      line.className = `l-${entry.level || 'info'}`;
-      const t = new Date(entry.t || Date.now());
-      const hh = String(t.getHours()).padStart(2, '0');
-      const mm = String(t.getMinutes()).padStart(2, '0');
-      const ss = String(t.getSeconds()).padStart(2, '0');
-      line.textContent = `${hh}:${mm}:${ss}  ${entry.line}`;
-      body.appendChild(line);
-    }
-    body.scrollTop = body.scrollHeight;
-  }
-
   /* -------------------------------------------------- 액정 시트 */
-  const SHEETS = { menu: 'menuSheet', care: 'careSheet', log: 'logPanel' };
+  const SHEETS = { menu: 'menuSheet', care: 'careSheet' };
 
   function openSheet(name) {
     closeSheet();
@@ -295,7 +251,6 @@
     node.hidden = false;
     const body = node.querySelector('.sheet-body');
     if (body) body.scrollTop = 0;
-    if (name === 'log') renderLogBody();
     if (name === 'care') {
       const id = window.Tama ? window.Tama.focusId() : 'oiji';
       const def = app.botDefs.find((b) => b.id === id) || { name: '오이지', role: '' };
@@ -446,8 +401,6 @@
     el('minimizeToTray').checked = !!s.minimizeToTray;
     el('launchAtLogin').checked = !!s.launchAtLogin;
     paintChatMode();
-    el('claudeCommand').value = s.claudeCommand || '';
-    el('claudeArgs').value = s.claudeArgs || '';
     el('statusApiEnabled').checked = !!s.statusApiEnabled;
     el('statusUrl').value = s.statusUrl || '';
     setThemeButtons(s.theme);
@@ -475,8 +428,6 @@
       chatMode: chatMode(),
       chatServerUrl: el('chatServerUrl') ? el('chatServerUrl').value.trim().replace(/\/+$/, '') : '',
       chatServerToken: el('chatServerToken') ? el('chatServerToken').value.trim() : '',
-      claudeCommand: el('claudeCommand').value.trim() || 'claude',
-      claudeArgs: el('claudeArgs').value.trim(),
       statusApiEnabled: el('statusApiEnabled').checked,
       statusUrl: el('statusUrl').value.trim(),
       theme: app.settings.theme
@@ -1075,7 +1026,6 @@
     if (app.view === 'tamagotchi' && app.monsIn) { setMonsIn(false); closed = true; }
     if (window.House.focused && window.House.focused()) { roomFocus(null); closed = true; }
     if (!el('popover').hidden) { closePopover(); closed = true; }
-    if (app.sheet === 'log' && app.view === 'settings') { openSheet('menu'); closed = true; }
     else if (app.sheet && app.view !== 'settings') { closeSheet(); closed = true; }
     if (wasTabs && !closed && app.view !== 'house') switchView('house');
     setFocus('tabs');
@@ -1332,14 +1282,6 @@
     el('hideBtn').addEventListener('click', () => bridge.hideWindow());
     el('quitBtn').addEventListener('click', () => bridge.quit());
 
-    el('logBtn').addEventListener('click', () => openSheet('log'));
-    el('logClose').addEventListener('click', closeSheet);
-    el('logClear').addEventListener('click', () => {
-      app.logs = [];
-      el('logBody').innerHTML = '';
-    });
-    el('claudeLog').addEventListener('click', () => openSheet('log'));
-
     const checkUpdate = async () => {
       if (!bridge.checkUpdate) return;
       app.update = { status: 'checking' };
@@ -1504,12 +1446,11 @@
     startGlitch();
     applyWindowMode('focus', false);
     renderAll();
-    setInterval(renderClaudeCard, 5000);
     setInterval(paintAvatars, 140);
     setInterval(() => { if (app.selected) renderAll(); }, 30000);
 
     bridge.onBots((bots) => { app.bots = bots; window.House.setBots(bots); renderAll(); paintMonsList(); });
-    bridge.onClaude((claude) => { app.claude = claude; renderClaudeCard(); });
+    bridge.onClaude((claude) => { app.claude = claude; });
     bridge.onLog((entry) => appendLog(entry));
     bridge.onSettings((settings) => { app.settings = settings; window.__aimonSettings = settings; applyTheme(settings.theme); paintDeviceRows(); });
     if (bridge.onPowerOn) bridge.onPowerOn(() => { if (window.AimonPower) window.AimonPower.on(); });
