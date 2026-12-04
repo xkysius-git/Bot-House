@@ -31,8 +31,8 @@
   const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
   const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
   // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
-  // 텔레그램 연결 칸 (QA 1.0.22 #6): API ID · Hash · 로그인 단계 입력 · 로그인 버튼
-  const SETTING_ROWS = ['claudeLog', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
+  // 자체 채팅 서버 칸 (chat-custom.js): 서버 주소 · 토큰 · 연결 / 텔레그램 연결 칸 (QA 1.0.22 #6)
+  const SETTING_ROWS = ['chatServerUrl', 'chatServerToken', 'chatConnectBtn', 'claudeLog', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
   // 장현님 12-02 6697: 케어 = 쓰다듬기 + 인사하기 (간식·응원·재우기 없음, 상태를 못 바꾸니까)
   const CARE = ['pet', 'greet'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
@@ -445,6 +445,7 @@
     const s = app.settings;
     el('minimizeToTray').checked = !!s.minimizeToTray;
     el('launchAtLogin').checked = !!s.launchAtLogin;
+    paintChatMode();
     el('claudeCommand').value = s.claudeCommand || '';
     el('claudeArgs').value = s.claudeArgs || '';
     el('statusApiEnabled').checked = !!s.statusApiEnabled;
@@ -471,6 +472,9 @@
     const patch = {
       minimizeToTray: el('minimizeToTray').checked,
       launchAtLogin: el('launchAtLogin').checked,
+      chatMode: chatMode(),
+      chatServerUrl: el('chatServerUrl') ? el('chatServerUrl').value.trim().replace(/\/+$/, '') : '',
+      chatServerToken: el('chatServerToken') ? el('chatServerToken').value.trim() : '',
       claudeCommand: el('claudeCommand').value.trim() || 'claude',
       claudeArgs: el('claudeArgs').value.trim(),
       statusApiEnabled: el('statusApiEnabled').checked,
@@ -861,6 +865,30 @@
     if (hz) hz.querySelector('b').textContent = holoSize().label;
     const cm = el('controlModeBtn');
     if (cm && window.AimonControl) cm.querySelector('b').textContent = window.AimonControl.label();
+    paintChatMode();
+  }
+
+  /* 채팅 방식 (custom = 자체 채팅 서버 · telegram = 텔레그램 계정): 칸은 방식에 맞는 것만 보인다 */
+  const chatMode = () => ((app.settings || {}).chatMode === 'telegram' ? 'telegram' : 'custom');
+  function fillChatCard() {
+    const s = app.settings || {};
+    const url = el('chatServerUrl'), token = el('chatServerToken');
+    if (url && document.activeElement !== url) url.value = s.chatServerUrl || '';
+    if (token && document.activeElement !== token) token.value = s.chatServerToken || '';
+  }
+  function paintChatMode() {
+    const b = el('chatModeBtn');
+    if (b) b.querySelector('b').textContent = chatMode() === 'telegram' ? '텔레그램' : '자체 서버';
+    const card = el('chatCard'), tg = el('tgCard');
+    if (card) card.hidden = chatMode() !== 'custom';
+    if (tg) tg.hidden = chatMode() === 'custom';
+    fillChatCard();
+  }
+  async function cycleChatMode() {
+    const next = chatMode() === 'telegram' ? 'custom' : 'telegram';
+    app.settings = await bridge.saveSettings({ chatMode: next });
+    paintChatMode();
+    if (window.AimonChat) window.AimonChat.refreshStatus();
   }
 
   async function cycleDeviceSize() {
@@ -1291,6 +1319,7 @@
     el('devColorBtn').addEventListener('click', () => { if (window.AimonDevice) window.AimonDevice.nextColor(); paintDeviceRows(); });
     el('devSizeBtn').addEventListener('click', cycleDeviceSize);
     el('holoSizeBtn').addEventListener('click', cycleHoloSize);
+    if (el('chatModeBtn')) el('chatModeBtn').addEventListener('click', cycleChatMode);
     if (el('controlModeBtn')) el('controlModeBtn').addEventListener('click', () => { if (window.AimonControl) window.AimonControl.toggle(); paintDeviceRows(); });
     document.querySelectorAll('#themeSeg button').forEach((b) => {
       b.addEventListener('click', () => {

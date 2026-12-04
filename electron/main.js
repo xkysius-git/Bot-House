@@ -12,6 +12,7 @@ const { BOTS, initialBotState, isBot } = require('./bots');
 const { UsageMonitor } = require('./usage');
 const { ExternalClaudeWatcher } = require('./external-claude');
 const { TelegramChat } = require('./chat-telegram');
+const { CustomServerChat } = require('./chat-custom');
 const { ChatLogWatch } = require('./chatlog-watch');
 
 const ROOT = path.join(__dirname, '..');
@@ -41,6 +42,7 @@ let statusPollTimer = null;
 let usageMonitor = null;
 let externalClaude = null;
 let chat = null;
+let chatMode = 'custom'; // custom = 자체 채팅 서버(chat-custom.js) · telegram = 텔레그램 사용자 계정
 let chatLog = null;
 let quitting = false;
 let lastBotsPush = 0;
@@ -551,6 +553,34 @@ function installUpdateNow() {
   }
 }
 
+/* --------------------------------------------------------------- 앱 안 채팅
+ * 기본은 자체 채팅 서버(chat-custom.js). SETTINGS > 채팅 방식에서 telegram을 고르면
+ * 예전 텔레그램 사용자 계정 방식(chat-telegram.js)을 쓴다.
+ * 서버 주소·토큰은 설정에만 저장하고 코드·git에는 넣지 않는다. */
+function createChat() {
+  chatMode = store.get('chatMode') === 'telegram' ? 'telegram' : 'custom';
+  const instance = chatMode === 'telegram'
+    ? new TelegramChat({ store, userDataDir: app.getPath('userData'), safeStorage })
+    : new CustomServerChat({ store });
+  instance.on('status', (snap) => send('chat:status', snap));
+  instance.on('message', (msg) => { send('chat:message', msg); applyChatSignal(msg); });
+  instance.on('edited', (msg) => send('chat:edited', msg));
+  instance.on('log', (line) => manager.log(line, 'warn'));
+  return instance;
+}
+
+async function rebuildChat() {
+  const old = chat;
+  chat = createChat();
+  if (old) {
+    try { await old.disconnect(true); } catch (_) { /* noop */ }
+    old.removeAllListeners();
+  }
+  chat.connect().catch(() => {});
+  send('chat:status', chat.snapshot());
+  return chat.snapshot();
+}
+
 /* --------------------------------------------------------------- IPC */
 function registerIpc() {
   ipcMain.handle('app:init', () => ({
@@ -580,8 +610,12 @@ function registerIpc() {
       statusPollTimer = setInterval(pollStatusUrl, 15000);
     }
     if (before.deviceScale !== after.deviceScale) applyDeviceScale();
-    if (['tgApiId', 'tgApiHash', 'chatId'].some((k) => before[k] !== after[k])) {
+    if (['tgApiId', 'tgApiHash', 'chatId'].some((k) => before[k] !== after[k]) && chatMode === 'telegram') {
       chat.connect().catch(() => {});
+    }
+    // 채팅 방식·자체 서버 주소·토큰이 바뀌면 채팅 연결을 새로 만든다 (새 주소로 바로 다시 붙게)
+    if (['chatMode', 'chatServerUrl', 'chatServerToken'].some((k) => before[k] !== after[k])) {
+      rebuildChat().catch(() => {});
     }
     send('settings', after);
     return after;
@@ -602,6 +636,7 @@ function registerIpc() {
   ipcMain.handle('chat:submitPassword', (_e, password) => chat.submitPassword(password));
   ipcMain.handle('chat:logout', () => chat.logout());
   ipcMain.handle('chat:history', (_e, opts) => chat.history(opts || {}));
+  ipcMain.handle('chat:topics', () => (chat.topics ? chat.topics() : []));
   ipcMain.handle('chat:send', (_e, payload) => chat.send(payload || {}));
   // CHAT 화면: 이 PC 채팅 기록(로그 봇)으로 토픽별 대화·첨부 보기
   ipcMain.handle('chatlog:history', (_e, opts) => (chatLog ? chatLog.history(opts || {}) : []));
@@ -687,11 +722,7 @@ if (!gotLock) {
 
     if (store.get('statusApiEnabled')) statusServer.start();
 
-    chat = new TelegramChat({ store, userDataDir: app.getPath('userData'), safeStorage });
-    chat.on('status', (snap) => send('chat:status', snap));
-    chat.on('message', (msg) => { send('chat:message', msg); applyChatSignal(msg); });
-    chat.on('edited', (msg) => send('chat:edited', msg));
-    chat.on('log', (line) => manager.log(line, 'warn'));
+    chat = createChat();
 
     // 이 PC의 채팅 기록으로도 봇 활동을 읽는다 (앱 채팅 로그인 없이도 상태 반영)
     chatLog = new ChatLogWatch(store.get('chatLogDir') || CHATLOG_DIR_DEFAULT);

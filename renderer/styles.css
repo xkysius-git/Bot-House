@@ -3146,6 +3146,15 @@ html.ui-holo .tama-hud { left: 22px; top: 14px; right: 16px; }
 .tg-card .desc { margin: 4px 0 0; }
 .tg-card .hint[data-st="ready"] { color: #7dffb0; }
 
+/* 자체 채팅 서버 칸 (chat-custom.js): 주소는 한 줄 전체, 토큰 + 연결 버튼은 아랫줄 */
+.chat-fields { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-top: 4px; }
+.chat-fields input { min-width: 0; padding: 3px 6px; color: #eafcff; background: rgba(4, 18, 38, .85); border: 1px solid rgba(127, 230, 255, .4); border-radius: 0; outline: none; font: inherit; }
+.chat-fields input:focus { border-color: var(--holo-edge, #7fe6ff); box-shadow: inset 0 0 8px rgba(80, 200, 255, .3); }
+#chatServerUrl { grid-column: 1 / -1; font-size: .85em; letter-spacing: 0; }
+#chatConnectBtn { grid-column: 2 / 3; white-space: nowrap; }
+#chatServerState[data-st="ready"] { color: #7dffb0; }
+#chatServerState[data-st="error"] { color: #ff9a8a; }
+
 /* 성능: 흐르는 띠를 top 대신 transform으로 (보이는 모양은 같음: 9% 높이 띠가 -10% → 110%).
    top 애니메이션은 매 프레임 레이아웃을 다시 계산했다 (초당 60회) */
 html.ui-holo .holo-band { animation-name: bandSweepT; will-change: transform; }

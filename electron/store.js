@@ -18,6 +18,11 @@ const DEFAULTS = {
   deviceScale: 1, // 기기 크기 0.8(작게) · 1(보통) — SETUP > 설정
   holoSize: 'normal', // 홀로그램·글자 크기 normal · large · xlarge
   soundOn: true,  // 기기 효과음 (변신 "치킹!" 등)
+  // 앱 안 채팅 방식: custom = 자체 채팅 서버(chat-custom.js) · telegram = 텔레그램 사용자 계정
+  chatMode: 'custom',
+  // 자체 채팅 서버 (docs/CHAT.md). 주소·토큰은 SETTINGS에서 넣는다 — 코드·git에 넣지 않는다
+  chatServerUrl: '',
+  chatServerToken: '',
   // 앱 안 채팅 (텔레그램 사용자 계정). API ID/Hash는 my.telegram.org 에서 발급
   tgApiId: '',
   tgApiHash: '',

@@ -1,7 +1,9 @@
 /* A.I.Mon — CHAT 화면 (장현님 11-29 4725·4728)
- * USAGE 대신 텔레그램 그룹 채팅. 토픽별로 대화와 올린 파일(그림)을 본다.
- * 읽기: 이 PC 채팅 기록(로그 봇, C:/claude-telegram/chatlog) — 로그인 없이 바로 보임
- * 보내기: 앱 안 텔레그램 로그인(장현님 계정, docs/CHAT.md) 후. 봇 초대·방 설정은 텔레그램에서
+ * USAGE 대신 채팅. 토픽별로 대화와 올린 파일(그림)을 본다.
+ * 채팅 방식 두 가지 (SETTINGS > 채팅 방식):
+ *   custom   = 자체 채팅 서버 (electron/chat-custom.js, docs/CHAT.md). 서버 주소·토큰은 SETTINGS에서
+ *   telegram = 예전 방식. 보내기는 앱 안 텔레그램 로그인, 읽기는 이 PC 채팅 기록(C:/claude-telegram/chatlog)
+ * 봇 초대·방 설정은 서버(또는 텔레그램)에서. 화면 코드는 두 방식의 메시지를 같은 모양으로 맞춰 그린다.
  */
 (function () {
   'use strict';
@@ -9,32 +11,60 @@
   const bridge = window.botHouse || window.PreviewBridge || {};
   const $ = (id) => document.getElementById(id);
 
-  // 토픽: 일반 · 봇 작업방 · 브리핑 (docs/RULES.md 2장). 그 밖의 토픽은 기록에 있으면 뒤에 붙는다
+  // 토픽: 일반 · 봇 작업방 · 브리핑 (docs/RULES.md 2장). 서버가 목록을 주면 그걸 쓴다
   const KNOWN = [
     { id: null, label: '일반' },
     { id: 4559, label: '봇 작업방' },
     { id: 595, label: '브리핑' }
   ];
+  const TOPIC_KR = { 595: '브리핑', 4559: '봇 작업방', 5621: '공지', 5622: '조사', 5623: '디자인', 5624: '보관' };
   const BOT_OF = {
     xky_oiji_bot: 'oiji', xky_takuan_bot: 'takuan', xky_sbji_bot: 'sbji', xky_claude_bot: 'claude',
-    xky_instinct_bot: 'instinct', xky_osanji_bot: 'osanji', xky_osaji_bot: 'osaji'
+    xky_instinct_bot: 'instinct', xky_osanji_bot: 'osanji', xky_osaji_bot: 'osaji', xky_oyonji_bot: 'osaji'
   };
   const NAME_OF = { oiji: 'OIJI', takuan: 'TAKUAN', sbji: 'SBJI', claude: 'CLAUDE', instinct: 'INSTINCT', osanji: 'OSANJI', osaji: 'OSAJI' };
   const LIMIT = 60;
 
   const state = { topics: KNOWN.slice(), idx: 0, msgs: [], status: null, loading: false };
 
+  // 채팅 방식: 설정이 없으면 자체 채팅 서버 (chat-custom.js)
+  const isCustom = () => String(((window.__aimonSettings || {}).chatMode) || 'custom') !== 'telegram';
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  /* ---------------------------------------------------------------- 메시지 모양 맞추기
+   * 이 PC 채팅 기록: { id, date, topic, from, isBot, replyTo, text, files }
+   * 자체 서버·텔레그램: { id, date, topicId, username, senderName, isBot, isMe, replyToId, text } */
+  function fromLog(m) {
+    return {
+      id: m.id, date: m.date, topic: m.topic == null ? null : m.topic,
+      username: m.from, senderName: null, isBot: !!m.isBot,
+      isMe: !m.isBot && !/^\s*\[Instinct\]/i.test(String(m.text || '')),
+      text: m.text || '', replyTo: m.replyTo == null ? null : m.replyTo, files: m.files || []
+    };
+  }
+
+  function fromServer(m) {
+    return {
+      id: m.id, date: m.date, topic: m.topicId == null ? null : m.topicId,
+      username: m.username || m.senderId || '', senderName: m.senderName || null, isBot: !!m.isBot,
+      isMe: !!m.isMe, text: m.text || '',
+      replyTo: m.replyToId == null ? null : m.replyToId,
+      files: Array.isArray(m.files) ? m.files : []
+    };
+  }
+
   function who(m) {
+    if (m.isMe) return { id: null, name: '장현', me: true };
     if (m.isBot) {
-      const id = BOT_OF[m.from];
-      return { id: id || null, name: id ? NAME_OF[id] : m.from.replace(/_bot$/, '').toUpperCase(), me: false };
+      const id = BOT_OF[String(m.username || '').toLowerCase()];
+      const fallback = m.username ? m.username.replace(/_bot$/, '').replace(/^xky_/, '').toUpperCase() : (m.senderName || 'BOT');
+      return { id: id || null, name: id ? NAME_OF[id] : fallback, me: false };
     }
     if (/^\s*\[Instinct\]/i.test(m.text)) return { id: 'instinct', name: 'INSTINCT', me: false };
-    return { id: null, name: '장현', me: true };
+    return { id: null, name: m.senderName || m.username || '장현', me: true };
   }
 
   function hhmm(t) {
@@ -46,13 +76,29 @@
 
   /* ---------------------------------------------------------------- 토픽 */
   async function loadTopics() {
+    const cur = topic().id;
+    if (isCustom() && bridge.chat && bridge.chat.topics) {
+      let list = [];
+      try { list = await bridge.chat.topics(); } catch (_) { list = []; }
+      list = (list || []).filter((t) => t && t.id !== undefined);
+      if (list.length) {
+        state.topics = list.map((t) => ({
+          id: t.id == null ? null : Number(t.id),
+          label: t.id == null ? '일반' : (TOPIC_KR[Number(t.id)] || t.name || ('토픽 ' + t.id))
+        }));
+        state.idx = Math.max(0, state.topics.findIndex((t) => t.id === cur));
+        return;
+      }
+      state.topics = KNOWN.slice();
+      state.idx = Math.max(0, state.topics.findIndex((t) => t.id === cur));
+      return;
+    }
     if (!bridge.chatlog) return;
     try {
       const seen = await bridge.chatlog.topics();
       const extra = (seen || []).filter((t) => t.topic != null && !KNOWN.some((k) => k.id === t.topic) && t.count >= 3)
         .sort((a, b) => b.last - a.last)
         .map((t) => ({ id: t.topic, label: '토픽 ' + t.topic }));
-      const cur = topic().id;
       state.topics = KNOWN.concat(extra);
       state.idx = Math.max(0, state.topics.findIndex((t) => t.id === cur));
     } catch (_) { /* 기본 3개 */ }
@@ -79,11 +125,23 @@
   async function loadMessages() {
     const list = $('chatList');
     if (!list) return;
-    if (!bridge.chatlog) { list.innerHTML = '<p class="chat-empty">채팅 기록을 읽을 수 없어요</p>'; return; }
     state.loading = true;
     const want = topic().id;
     let msgs = [];
-    try { msgs = await bridge.chatlog.history({ topic: want, limit: LIMIT }); } catch (_) { msgs = []; }
+    if (isCustom()) {
+      if (!bridge.chat || !bridge.chat.history) { state.loading = false; list.innerHTML = '<p class="chat-empty">채팅 서버에 연결되지 않았어요</p>'; return; }
+      try {
+        const raw = await bridge.chat.history({ topicId: want, limit: LIMIT });
+        msgs = (raw || []).map(fromServer);
+      } catch (err) {
+        state.loading = false;
+        list.innerHTML = `<p class="chat-empty">서버에서 대화를 못 가져왔어요 · ${esc(err && err.message ? err.message : '연결 확인')}</p>`;
+        return;
+      }
+    } else {
+      if (!bridge.chatlog) { state.loading = false; list.innerHTML = '<p class="chat-empty">채팅 기록을 읽을 수 없어요</p>'; return; }
+      try { msgs = ((await bridge.chatlog.history({ topic: want, limit: LIMIT })) || []).map(fromLog); } catch (_) { msgs = []; }
+    }
     if (topic().id !== want) return; // 그 사이 토픽이 바뀜
     state.msgs = msgs || [];
     state.loading = false;
@@ -103,7 +161,7 @@
     return `<div class="chat-msg${w.me ? ' me' : ''}" data-id="${m.id}">
       ${w.me ? '' : `<span class="avatar chat-av"${w.id ? ` data-bot="${w.id}"` : ''}></span>`}
       <div class="chat-body">
-        <div class="chat-meta"><b${w.id ? ` data-bot="${w.id}"` : ''}>${esc(w.name)}</b><time>${hhmm(m.date)}</time><span class="chat-no">#${m.id}${m.replyToId ? ` ↩${m.replyToId}` : ''}</span></div>
+        <div class="chat-meta"><b${w.id ? ` data-bot="${w.id}"` : ''}>${esc(w.name)}</b><time>${hhmm(m.date)}</time><span class="chat-no">#${m.id}${m.replyTo ? ` ↩${m.replyTo}` : ''}</span></div>
         ${text ? `<div class="chat-text">${esc(text)}</div>` : ''}
         ${files ? `<div class="chat-files">${files}</div>` : ''}
       </div>
@@ -128,14 +186,16 @@
   }
 
   function onLive(m) {
-    if (!m || m.topic !== topic().id || !isOpen()) return;
+    if (!m || !isOpen()) return;
+    const norm = fromServer(m);
+    if (norm.topic !== topic().id) return;
     const list = $('chatList');
     if (!list || state.loading) return;
-    if (list.querySelector(`.chat-msg[data-id="${m.id}"]`)) return;
+    if (list.querySelector(`.chat-msg[data-id="${norm.id}"]`)) return;
     const near = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
     const empty = list.querySelector('.chat-empty');
     if (empty) empty.remove();
-    list.insertAdjacentHTML('beforeend', row(m));
+    list.insertAdjacentHTML('beforeend', row(norm));
     hydrate(list);
     if (near) list.scrollTop = list.scrollHeight;
   }
@@ -149,13 +209,14 @@
   };
 
   async function refreshStatus() {
-    if (!bridge.chat || !bridge.chat.status) { state.status = { status: 'off' }; paintInput(); paintLogin(); return; }
+    if (!bridge.chat || !bridge.chat.status) { state.status = { status: 'off' }; paintInput(); paintLogin(); paintServer(); return; }
     try { state.status = await bridge.chat.status(); } catch (_) { state.status = { status: 'error' }; }
     if (state.status && state.status.status === 'off' && bridge.chat.connect) {
       try { state.status = await bridge.chat.connect(); } catch (_) { /* 그대로 */ }
     }
     paintInput();
     paintLogin();
+    paintServer();
   }
 
   function paintInput() {
@@ -164,35 +225,28 @@
     const btn = $('chatSend');
     const note = $('chatNote');
     if (!input || !btn || !note) return;
-    const step = STEP[st];
-    // 장현님 4832: 채팅 화면에 텔레그램 연결 정보(API·로그인 안내)를 띄우지 않는다. 입력칸은 그대로 두고,
-    // 연결 전이면 보낼 때만 한 줄 안내
+    // 장현님 4832: 채팅 화면에 연결 정보(API·로그인 안내)를 띄우지 않는다. 연결 전이면 보낼 때만 한 줄 안내
     if (st !== 'ready') {
       note.hidden = true;
       input.type = 'text';
-      input.placeholder = '메시지';
-      btn.textContent = '보내기';
+      input.placeholder = isCustom() ? '메시지' : '메시지';
       input.dataset.step = 'locked';
+      btn.textContent = st === 'connecting' ? '연결 중…' : '보내기';
       return;
     }
-    if (st === 'ready') {
-      note.hidden = true;
-      input.type = 'text';
-      input.placeholder = topic().label + '에 보내기';
-      btn.textContent = '보내기';
-    } else if (step) {
-      note.hidden = false;
-      note.textContent = step.label;
-      input.type = step.secret ? 'password' : 'text';
-      input.placeholder = step.ph;
-      btn.textContent = step.btn;
-    } else {
-      note.hidden = false;
-      note.textContent = st === 'connecting' ? '텔레그램 연결 중…' : (state.status && state.status.message) || '보내기는 텔레그램 연결 후';
-      input.placeholder = '읽기만 가능';
-      btn.textContent = '다시 연결';
-    }
+    note.hidden = true;
+    input.type = 'text';
+    input.placeholder = topic().label + '에 보내기';
+    btn.textContent = '보내기';
     input.dataset.step = st;
+  }
+
+  function lockedHint() {
+    if (isCustom()) {
+      const msg = (state.status && state.status.message) || '';
+      return msg ? `보내기 전에 SETTINGS > 채팅 서버 주소를 확인해 주세요 · ${msg}` : '보내기는 SETTINGS > 채팅 서버 주소를 넣고 연결한 뒤에 돼요';
+    }
+    return '보내기는 SETTINGS > 텔레그램 연결에서 로그인한 뒤에 돼요';
   }
 
   async function submit(ev) {
@@ -202,8 +256,8 @@
     const st = input.dataset.step;
     const c = bridge.chat || {};
     if (st === 'locked') {
-      flash('보내기는 SETTINGS > 텔레그램 연결에서 로그인한 뒤에 돼요');
-      setTimeout(() => { const n = $('chatNote'); if (n && input.dataset.step === 'locked') n.hidden = true; }, 2500);
+      flash(lockedHint());
+      setTimeout(() => { const n = $('chatNote'); if (n && input.dataset.step === 'locked') n.hidden = true; }, 3500);
       return;
     }
     try {
@@ -212,6 +266,8 @@
         input.disabled = true;
         await c.send({ text: v, topicId: topic().id });
         input.value = '';
+      } else if (isCustom()) {
+        state.status = c.connect ? await c.connect() : state.status;
       } else if (st === 'need-config') {
         const [id, hash] = v.split(/[\s/,]+/);
         if (!/^\d+$/.test(id || '') || !hash) { flash('API ID(숫자)와 Hash를 띄어서 넣어 주세요'); return; }
@@ -238,6 +294,7 @@
     } finally {
       input.disabled = false;
       paintInput();
+      paintServer();
     }
   }
 
@@ -270,9 +327,13 @@
     if (btn) btn.addEventListener('click', login);
     const step = $('tgStep');
     if (step) step.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); login(); } });
+    const cbtn = $('chatConnectBtn');
+    if (cbtn) cbtn.addEventListener('click', connectServer);
     refreshStatus();
-    if (bridge.chatlog && bridge.chatlog.onMessage) bridge.chatlog.onMessage(onLive);
-    if (bridge.chat && bridge.chat.onStatus) bridge.chat.onStatus((s) => { state.status = s; if (isOpen()) paintInput(); paintLogin(); });
+    if (bridge.chatlog && bridge.chatlog.onMessage && !isCustom()) bridge.chatlog.onMessage(onLive);
+    if (bridge.chat && bridge.chat.onStatus) bridge.chat.onStatus((s) => { state.status = s; if (isOpen()) paintInput(); paintLogin(); paintServer(); });
+    // 자체 채팅 서버: 새 메시지는 서버 push(또는 3초 폴링)로 들어온다
+    if (bridge.chat && bridge.chat.onMessage) bridge.chat.onMessage((m) => { if (isCustom()) onLive(m); });
   }
 
   // ↑↓ = 목록 스크롤 (끝에서 탭을 넘기지 않음, QA 1.0.22 #2)
@@ -280,6 +341,39 @@
     const l = $('chatList');
     if (!l) return;
     l.scrollBy({ top: dir * Math.max(40, Math.round(l.clientHeight * 0.7)), behavior: 'smooth' });
+  }
+
+  /* ---------------------------------------------------------------- SETTINGS > 채팅 서버
+   * 서버 주소·토큰은 여기서 저장(app.js saveSettings)하고, main이 채팅을 새로 만들어 다시 붙는다 */
+  function paintServer() {
+    const tag = $('chatServerState'), note = $('chatServerNote'), btn = $('chatConnectBtn');
+    if (!tag) return;
+    const st = (state.status && state.status.status) || 'off';
+    const custom = isCustom();
+    tag.dataset.st = st;
+    tag.textContent = !custom ? '텔레그램 방식'
+      : st === 'ready' ? '연결됨' : st === 'connecting' ? '연결 중…' : st === 'error' ? '연결 실패' : '연결 안 됨';
+    if (btn) btn.textContent = st === 'ready' ? '다시 연결' : '연결';
+    if (note && custom) {
+      note.textContent = st === 'ready' || st === 'connecting'
+        ? '서버에 연결됐어요. CHAT에서 봇들과 바로 대화해요.'
+        : (state.status && state.status.message) || '서버 주소와 토큰을 넣고 연결을 누르면 CHAT에서 봇들과 대화해요.';
+    }
+  }
+
+  async function connectServer() {
+    const url = ($('chatServerUrl') || {}).value ? $('chatServerUrl').value.trim() : '';
+    const token = ($('chatServerToken') || {}).value ? $('chatServerToken').value.trim() : '';
+    if (url) await bridge.saveSettings({ chatServerUrl: url.replace(/\/+$/, ''), chatServerToken: token, chatMode: 'custom' });
+    const c = bridge.chat || {};
+    try {
+      if (c.connect) state.status = await c.connect();
+    } catch (err) {
+      flash(err && err.message ? err.message : '연결 실패');
+    }
+    paintServer();
+    paintInput();
+    loadTopics().then(() => { paintTopics(); loadMessages(); });
   }
 
   /* ---------------------------------------------------------------- SETTINGS > 텔레그램 연결 (QA 1.0.22 #6)
@@ -345,6 +439,8 @@
     show,
     scroll,
     login,
+    connectServer,
+    refreshStatus,
     step: (n) => pick(state.idx + n),
     focusInput: () => { const i = $('chatText'); if (i) i.focus(); }
   };

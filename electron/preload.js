@@ -63,6 +63,7 @@ contextBridge.exposeInMainWorld('botHouse', {
     submitPassword: (password) => ipcRenderer.invoke('chat:submitPassword', password),
     logout: () => ipcRenderer.invoke('chat:logout'),
     history: (opts) => ipcRenderer.invoke('chat:history', opts),
+    topics: () => ipcRenderer.invoke('chat:topics'),
     send: (payload) => ipcRenderer.invoke('chat:send', payload),
     onStatus: (handler) => on('chat:status', handler),
     onMessage: (handler) => on('chat:message', handler),

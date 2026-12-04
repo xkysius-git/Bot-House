@@ -138,6 +138,20 @@
                         </div>
                       </section>
 
+                      <!-- 앱 채팅: 자체 채팅 서버 (chat-custom.js, docs/CHAT.md). 주소·토큰은 여기(SETTINGS)에서 넣는다 -->
+                      <section class="card tg-card" id="chatCard">
+                        <div class="card-head">
+                          <h2>채팅 서버</h2>
+                          <span class="hint" id="chatServerState">연결 안 됨</span>
+                        </div>
+                        <div class="chat-fields">
+                          <input type="text" id="chatServerUrl" spellcheck="false" autocomplete="off" placeholder="서버 주소 https://…workers.dev">
+                          <input type="password" id="chatServerToken" spellcheck="false" autocomplete="off" placeholder="채팅 토큰">
+                          <button class="ghost" id="chatConnectBtn" type="button">연결</button>
+                        </div>
+                        <p class="desc" id="chatServerNote">서버 주소와 토큰을 넣으면 CHAT에서 봇들과 바로 대화해요. 텔레그램 로그인이 필요 없어요.</p>
+                      </section>
+
                       <!-- 앱 채팅 텔레그램 연결 (QA 1.0.22 #6): 값은 my.telegram.org 에서. 로그인 단계도 여기서 (채팅 화면에는 안내를 띄우지 않음, 장현님 4832) -->
                       <section class="card tg-card" id="tgCard">
                         <div class="card-head">
@@ -347,6 +361,11 @@
         <button class="dev-row" id="devSizeBtn" type="button"><span>기기 크기</span><b>-</b></button>
         <button class="dev-row" id="holoSizeBtn" type="button"><span>홀로그램 · 글자 크기</span><b>-</b></button>
         <button class="dev-row" id="controlModeBtn" type="button"><span>조작 방식</span><b>-</b></button>
+      </div>
+
+      <div class="field dev-rows">
+        <label>채팅</label>
+        <button class="dev-row" id="chatModeBtn" type="button"><span>채팅 방식</span><b>-</b></button>
       </div>
 
       <div class="field">
