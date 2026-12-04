@@ -25,6 +25,10 @@ Cloudflare Workers + Durable Object SQLite 서버에 앱이 직접 붙는다. �
 - 토픽: `GET /topics` — 일반(null) · 브리핑(595) · 공지(5621) · 조사(5622) · 디자인(5623) · 봇 작업방(4559) · 보관(5624)
 - **모든 요청에 `User-Agent: AimonBot/1.0`** 을 붙인다. Cloudflare가 기본 UA를 403으로 막는다 (2026-12-04, 텔레그램 7126)
 
+### @ 멘션 자동완성
+입력창에 `@`를 넣으면 봇 목록이 뜬다. 화면에는 이름 + 얼굴, 보낼 때는 짧은 id(`@oiji`, `@clawd` …)로 나간다.
+맨 위는 **`All A.I.MONs` (`@all`)** — 전원 호출. 고르면 입력창에 `@all `이 들어가고, 봇들은 `@all`을 자기 멘션으로 받는다 (장현님 7339·7348, Claw.D 7342·7352).
+
 ### 상태 값
 `need-config` 주소 없음 · `connecting` · `ready` · `error` (message에 서버 응답 이유) · `off`
 

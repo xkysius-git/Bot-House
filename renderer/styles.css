@@ -3618,6 +3618,12 @@ html.ui-holo .zone-labels:not(.cam) { display: none; }
 }
 .chat-mention .m b { font-weight: 700; }
 .chat-mention .m em { font-style: normal; font-size: 8px; opacity: .55; margin-left: auto; }
+/* @all 전원 (Claw.D 7342): 얼굴 대신 3글자 배지, 목록 아이콘과 같은 18×18 */
+.chat-mention .m .badge {
+  width: 18px; height: 18px; flex: 0 0 18px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(127, 230, 255, .75); background: rgba(70, 230, 255, .18);
+  color: #7ff0ff; font-size: 7px; letter-spacing: .5px;
+}
 
 /* IA v3.1 도감: 5×2 칸 84×92 · 그림 64 · 이름표 칸 안 하단 바(12) */
 html.ui-holo .dex-grid {

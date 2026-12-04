@@ -31,7 +31,11 @@
 
   // @ 태그 자동완성 (Claw.D 7200 · 장현님 서버 18번): 화면에는 _bot 핸들 대신 이름 + 얼굴,
   // 보낼 때 그 봇의 username 멘션으로 바뀐다.
+  // @all 전원 (장현님 7339·7340, Claw.D 7341·7342 / 표시 이름 정정 장현님 7348·7350·7351, Claw.D 7352):
+  // 목록 맨 위, 화면 이름은 'All A.I.MONs'. 보낼 때는 '@all' 그대로 — 봇들이 @all을 자기 멘션으로 받는다.
+  // raw: true = 이름 대신 handle을 그대로 넣는다.
   const DIR = [
+    { id: 'all', name: 'All A.I.MONs', handle: 'all', raw: true },
     { id: 'oiji', name: '오이지', handle: 'oiji' },
     { id: 'osanji', name: '오삼지', handle: 'osanji' },
     { id: 'osaji', name: '오사지', handle: 'oyonji' },
@@ -293,7 +297,8 @@
     ment.idx = Math.max(0, Math.min(ment.idx, ment.list.length - 1));
     box.hidden = false;
     box.innerHTML = ment.list.map((d, i) => `<button type="button" class="m${i === ment.idx ? ' sel' : ''}" data-i="${i}">`
-      + (FACE.has(d.id) ? `<span class="avatar" data-bot="${d.id}"></span>` : '<span class="ph">?</span>')
+      + (d.raw ? '<span class="badge">ALL</span>'
+        : FACE.has(d.id) ? `<span class="avatar" data-bot="${d.id}"></span>` : '<span class="ph">?</span>')
       + `<b>${esc(d.name)}</b><em>@${esc(d.handle)}</em></button>`).join('');
     box.querySelectorAll('.m').forEach((b) => b.addEventListener('click', () => applyMention(Number(b.dataset.i))));
     const cur = box.querySelector('.m.sel');
@@ -307,7 +312,7 @@
     const caret = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
     const head = inp.value.slice(0, ment.at);
     const tail = inp.value.slice(caret);
-    const mid = '@' + d.name + ' ';
+    const mid = '@' + (d.raw ? d.handle : d.name) + ' ';
     inp.value = head + mid + tail;
     const pos = (head + mid).length;
     inp.setSelectionRange(pos, pos);
