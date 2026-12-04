@@ -13,6 +13,8 @@ const { UsageMonitor } = require('./usage');
 const { ExternalClaudeWatcher } = require('./external-claude');
 const { TelegramChat } = require('./chat-telegram');
 const { CustomServerChat } = require('./chat-custom');
+const { ClAgent } = require('./cl-agent');
+let clAgent = null;
 const { ChatLogWatch } = require('./chatlog-watch');
 
 const ROOT = path.join(__dirname, '..');
@@ -581,6 +583,12 @@ async function rebuildChat() {
   return chat.snapshot();
 }
 
+/* --------------------------------------------------------------- 창 없는 클로디 */
+function applyClAgent() {
+  if (!clAgent) return;
+  if (store.get('clAgentEnabled')) clAgent.start(); else clAgent.stop();
+}
+
 /* --------------------------------------------------------------- IPC */
 function registerIpc() {
   ipcMain.handle('app:init', () => ({
@@ -617,6 +625,7 @@ function registerIpc() {
     if (['chatMode', 'chatServerUrl', 'chatServerToken'].some((k) => before[k] !== after[k])) {
       rebuildChat().catch(() => {});
     }
+    if (['clAgentEnabled', 'clAgentId', 'chatServerUrl', 'chatServerToken', 'claudeCommand', 'workDir'].some((k) => before[k] !== after[k])) applyClAgent();
     send('settings', after);
     return after;
   });
@@ -724,6 +733,11 @@ if (!gotLock) {
 
     chat = createChat();
 
+    clAgent = new ClAgent({ store, userDataDir: app.getPath('userData') });
+    clAgent.on('log', (line) => manager.log(line, 'warn'));
+    clAgent.on('status', (snap) => send('clAgent:status', snap));
+    applyClAgent();
+
     // 이 PC의 채팅 기록으로도 봇 활동을 읽는다 (앱 채팅 로그인 없이도 상태 반영)
     chatLog = new ChatLogWatch(store.get('chatLogDir') || CHATLOG_DIR_DEFAULT);
     chatLog.on('message', applyChatSignal);
@@ -769,6 +783,7 @@ if (!gotLock) {
     try { statusServer.stop(); } catch (_) { /* noop */ }
     try { if (externalClaude) externalClaude.stop(); } catch (_) { /* noop */ }
     try { if (chat) chat.disconnect(true); } catch (_) { /* noop */ }
+    try { if (clAgent) clAgent.stop(); } catch (_) { /* noop */ }
     clearInterval(statusPollTimer);
   });
 

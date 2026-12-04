@@ -433,7 +433,10 @@
       { id: 'adv', label: '고급', value: s.statusApiEnabled ? '상태 API 켜짐' : '상태 API 꺼짐', items: [
         { id: 'statusApi', label: '봇 상태 API', kind: 'toggle',
           value: () => (s.statusApiEnabled ? '켜짐' : '꺼짐'), run: () => savePatch({ statusApiEnabled: !s.statusApiEnabled }) },
-        { id: 'statusUrl', label: '상태 주소', kind: 'text', field: 'statusUrl' }
+        { id: 'statusUrl', label: '상태 주소', kind: 'text', field: 'statusUrl' },
+        // 앱이 창 없이 클로디를 돌림 (electron/cl-agent.js, 장현님 12-04 서버 143)
+        { id: 'clAgent', label: '앱에서 클로디 실행', kind: 'toggle',
+          value: () => (s.clAgentEnabled ? '켜짐' : '꺼짐'), run: () => savePatch({ clAgentEnabled: !s.clAgentEnabled }) }
       ] }
     ];
   }

@@ -23,6 +23,9 @@ const DEFAULTS = {
   // 자체 채팅 서버 (docs/CHAT.md). 주소·토큰은 SETTINGS에서 넣는다 — 코드·git에 넣지 않는다
   chatServerUrl: '',
   chatServerToken: '',
+  // 앱이 창 없이 클로디(CL)를 돌린다 (electron/cl-agent.js). 같은 PC에서 터미널 CL과 동시에 켜면 답이 두 번 감
+  clAgentEnabled: true,
+  clAgentId: 'clawd',
   // 앱 안 채팅 (텔레그램 사용자 계정). API ID/Hash는 my.telegram.org 에서 발급
   tgApiId: '',
   tgApiHash: '',
