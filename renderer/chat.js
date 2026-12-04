@@ -25,7 +25,27 @@
   const NAME_OF = { oiji: 'OIJI', takuan: 'TAKUAN', sbji: 'SBJI', claude: 'CLAUDE', instinct: 'INSTINCT', osanji: 'OSANJI', osaji: 'OSAJI' };
   const LIMIT = 60;
 
-  const state = { topics: KNOWN.slice(), idx: 0, msgs: [], status: null, loading: false };
+  const state = { topics: KNOWN.slice(), idx: 0, msgs: [], status: null, loading: false, level: 1, act: -1, quick: -1 };
+  // 빠른 답 (IA v3.1 CHAT L3): 기기 버튼만으로 보낼 수 있는 짧은 답
+  const QUICK = ['확인했습니다', '지금 확인 중입니다', '완료했습니다', '조금 뒤에 답변드릴게요'];
+
+  // @ 태그 자동완성 (Claw.D 7200 · 장현님 서버 18번): 화면에는 _bot 핸들 대신 이름 + 얼굴,
+  // 보낼 때 그 봇의 username 멘션으로 바뀐다.
+  const DIR = [
+    { id: 'oiji', name: '오이지', username: 'xky_oiji_bot' },
+    { id: 'osanji', name: '오삼지', username: 'xky_osanji_bot' },
+    { id: 'osaji', name: '오사지', username: 'xky_oyonji_bot' },
+    { id: 'claude', name: '클로디', username: 'xky_claude_bot' },
+    { id: 'instinct', name: '인스팅트', username: 'xky_instinct_bot' },
+    { id: 'takuan', name: '단무지', username: 'xky_takuan_bot' },
+    { id: 'sbji', name: '석박지', username: 'xky_sbji_bot' },
+    { id: 'cue', name: '큐', username: 'xky_cue_bot' },
+    { id: 'due', name: '듀', username: 'xky_due_bot' },
+    { id: 'eue', name: '유', username: 'xky_eue_bot' }
+  ];
+  // 얼굴 스프라이트가 있는 봇 (나머지는 ? 자리)
+  const FACE = new Set(['oiji', 'osanji', 'osaji', 'claude', 'instinct', 'takuan', 'sbji']);
+  const ment = { open: false, idx: 0, list: [], at: -1 };
 
   // 채팅 방식: 설정이 없으면 자체 채팅 서버 (chat-custom.js)
   const isCustom = () => String(((window.__aimonSettings || {}).chatMode) || 'custom') !== 'telegram';
@@ -108,10 +128,48 @@
     const box = $('chatTopics');
     if (!box) return;
     box.innerHTML = state.topics.map((t, i) =>
-      `<button type="button" class="chat-topic${i === state.idx ? ' on' : ''}" data-i="${i}">${esc(t.label)}</button>`).join('');
-    box.querySelectorAll('.chat-topic').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+      `<button type="button" class="chat-topic${i === state.idx ? ' on' : ''}" data-i="${i}"><span>${esc(t.label)}</span><span class="n">${i === state.idx && state.level === 2 ? '›' : ''}</span></button>`).join('');
+    box.querySelectorAll('.chat-topic').forEach((b) => b.addEventListener('click', () => { setLevel(1); pick(Number(b.dataset.i)); enter(); }));
     const on = box.querySelector('.chat-topic.on');
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    paintHead();
+  }
+
+  function paintHead() {
+    const name = $('chatTopicName');
+    if (name) name.textContent = topic().label;
+    const view = $('chatView');
+    if (view) view.dataset.level = String(state.level);
+  }
+
+  function setLevel(n) {
+    state.level = n;
+    if (n !== 2) { state.act = -1; state.quick = -1; }
+    paintHead();
+    paintActions();
+  }
+
+  function paintActions() {
+    const bar = $('chatActions');
+    if (!bar) return;
+    const show = state.level === 2 && state.act >= 0;
+    bar.classList.toggle('show', show);
+    if (!show) { bar.innerHTML = ''; return; }
+    if (state.quick >= 0) {
+      bar.innerHTML = QUICK.map((q, i) => `<button type="button" class="chat-action${i === state.quick ? ' sel' : ''}" data-q="${i}">${esc(q)}</button>`).join('');
+    } else {
+      const items = [['답장', 'reply'], ['빠른 답', 'quick'], ['복사', 'copy']];
+      bar.innerHTML = items.map(([label, id], i) => `<button type="button" class="chat-action${i === state.act ? ' sel' : ''}" data-a="${i}">${label} · ${id === 'reply' ? '키보드' : '✓'}</button>`).join('');
+    }
+    bar.querySelectorAll('.chat-action').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.q != null) { state.quick = Number(b.dataset.q); paintActions(); runAction(); return; }
+      state.act = Number(b.dataset.a) || 0; paintActions(); runAction();
+    }));
+  }
+
+  function enter() {
+    setLevel(2);
+    loadMessages();
   }
 
   function pick(i) {
@@ -205,6 +263,77 @@
     if (near) list.scrollTop = list.scrollHeight;
   }
 
+  /* ---------------------------------------------------------------- @ 태그 자동완성 */
+  function mentionPanel() { return $('chatMention'); }
+
+  function mentionQuery() {
+    const i = $('chatText');
+    if (!i) return null;
+    const caret = i.selectionStart == null ? i.value.length : i.selectionStart;
+    const before = i.value.slice(0, caret);
+    const at = before.lastIndexOf('@');
+    if (at < 0) return null;
+    // '@' 앞이 글자면 멘션이 아니다 (메일 주소 등)
+    if (at > 0 && !/\s/.test(before[at - 1])) return null;
+    const q = before.slice(at + 1);
+    if (/\s/.test(q)) return null;
+    return { at, q };
+  }
+
+  function paintMention() {
+    const box = mentionPanel();
+    if (!box) return;
+    const m = mentionQuery();
+    if (!m) { ment.open = false; ment.list = []; box.hidden = true; box.innerHTML = ''; return; }
+    const q = m.q.toLowerCase();
+    ment.list = DIR.filter((d) => !q || d.name.includes(q) || d.username.includes(q) || d.id.startsWith(q));
+    ment.at = m.at;
+    if (!ment.list.length) { ment.open = false; box.hidden = true; box.innerHTML = ''; return; }
+    ment.open = true;
+    ment.idx = Math.max(0, Math.min(ment.idx, ment.list.length - 1));
+    box.hidden = false;
+    box.innerHTML = ment.list.map((d, i) => `<button type="button" class="m${i === ment.idx ? ' sel' : ''}" data-i="${i}">`
+      + (FACE.has(d.id) ? `<span class="avatar" data-bot="${d.id}"></span>` : '<span class="ph">?</span>')
+      + `<b>${esc(d.name)}</b><em>@${esc(d.username)}</em></button>`).join('');
+    box.querySelectorAll('.m').forEach((b) => b.addEventListener('click', () => applyMention(Number(b.dataset.i))));
+    const cur = box.querySelector('.m.sel');
+    if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+
+  function applyMention(i) {
+    const d = ment.list[i];
+    const inp = $('chatText');
+    if (!d || !inp) return;
+    const caret = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+    const head = inp.value.slice(0, ment.at);
+    const tail = inp.value.slice(caret);
+    const mid = '@' + d.name + ' ';
+    inp.value = head + mid + tail;
+    const pos = (head + mid).length;
+    inp.setSelectionRange(pos, pos);
+    ment.open = false;
+    const box = mentionPanel();
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+    inp.focus();
+  }
+
+  function closeMention() {
+    ment.open = false;
+    const box = mentionPanel();
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  // 보낼 때: '@이름' → '@username' (서버·텔레그램에는 핸들로 저장)
+  const HANDLES = new Map(DIR.map((d) => [d.name, d.username]));
+  function withMentions(text) {
+    let out = String(text);
+    for (const d of DIR) {
+      if (!out.includes('@' + d.name)) continue;
+      out = out.split('@' + d.name).join('@' + (HANDLES.get(d.name) || d.username));
+    }
+    return out;
+  }
+
   /* ---------------------------------------------------------------- 보내기 + 첫 로그인 */
   const STEP = {
     'need-config': { label: '텔레그램 API ID · Hash (my.telegram.org)', ph: 'API ID 숫자 / Hash', btn: '저장' },
@@ -269,7 +398,8 @@
       if (st === 'ready') {
         if (!v) return;
         input.disabled = true;
-        await c.send({ text: v, topicId: topic().id });
+        closeMention();
+        await c.send({ text: withMentions(v), topicId: topic().id });
         input.value = '';
       } else if (isCustom()) {
         state.status = c.connect ? await c.connect() : state.status;
@@ -316,6 +446,7 @@
   function isOpen() { const v = $('chatView'); return !!v && !v.hidden; }
 
   async function show() {
+    setLevel(1);
     paintTopics();
     // 연결 상태를 먼저 알아야 '주소를 넣어 주세요'와 '대화 없음'을 구분한다
     if (isCustom()) await refreshStatus();
@@ -331,7 +462,20 @@
     // 입력칸에서 키 입력이 기기 단축키로 새지 않게
     const input = $('chatText');
     // Esc는 통과시켜 뒤로가기가 되게 (QA 1.0.22 #1)
-    if (input) input.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+    if (input) input.addEventListener('keydown', (e) => {
+      // @ 자동완성 열려 있으면 ↑↓ = 후보, Enter/Tab = 고르기, Esc = 닫기
+      if (ment.open) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); ment.idx = (ment.idx + 1) % ment.list.length; paintMention(); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); ment.idx = (ment.idx - 1 + ment.list.length) % ment.list.length; paintMention(); return; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); applyMention(ment.idx); return; }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMention(); return; }
+      }
+      if (e.key !== 'Escape') e.stopPropagation();
+    });
+    if (input) {
+      input.addEventListener('input', () => { ment.idx = 0; paintMention(); });
+      input.addEventListener('click', () => paintMention());
+    }
     const btn = $('tgLoginBtn');
     if (btn) btn.addEventListener('click', login);
     const step = $('tgStep');
@@ -365,7 +509,7 @@
    * 서버 주소·토큰은 여기서 저장(app.js saveSettings)하고, main이 채팅을 새로 만들어 다시 붙는다 */
   function paintServer() {
     const tag = $('chatServerState'), note = $('chatServerNote'), btn = $('chatConnectBtn');
-    if (!tag) return;
+    if (!tag) { if (state.level === 2) paintInput(); return; }
     const st = (state.status && state.status.status) || 'off';
     const custom = isCustom();
     tag.dataset.st = st;
@@ -398,7 +542,6 @@
    * 로그인 버튼 = state.setup 을 켜고 기존 단계(API → 전화번호 → 코드 → 2단계 비밀번호)를 이 칸에서 진행 */
   function paintLogin() {
     const btn = $('tgLoginBtn'), wrap = $('tgStepWrap'), lab = $('tgStepLabel'), inp = $('tgStep'), tag = $('tgState');
-    if (!btn) return;
     const st = (state.status && state.status.status) || 'off';
     const s = window.__aimonSettings || {};
     const id = $('tgApiId'), hash = $('tgApiHash');
@@ -409,13 +552,12 @@
       tag.textContent = st === 'ready' ? '연결됨' : st === 'connecting' ? '연결 중…' : st === 'code-sent' || st === 'need-password' ? '로그인 중' : '연결 안 됨';
     }
     const step = state.setup && STEP[st] && st !== 'need-config' ? STEP[st] : null;
-    wrap.hidden = !step;
+    if (wrap) wrap.hidden = !step;
     if (step) {
-      lab.textContent = step.label.replace('텔레그램 로그인: ', '');
-      inp.type = step.secret ? 'password' : 'text';
-      inp.placeholder = step.ph;
-      btn.textContent = step.btn;
-    } else {
+      if (lab) lab.textContent = step.label.replace('텔레그램 로그인: ', '');
+      if (inp) { inp.type = step.secret ? 'password' : 'text'; inp.placeholder = step.ph; }
+      if (btn) btn.textContent = step.btn;
+    } else if (btn) {
       btn.textContent = st === 'ready' ? '다시 연결' : '로그인';
     }
   }
@@ -453,14 +595,92 @@
     }
   }
 
+  /* IA v3.1 CHAT: L1 토픽 목록 → L2 대화(◀▶ = 메시지 이전/다음, ✓ = 액션바) → L3 액션바 */
+  function focusInput() { const i = $('chatText'); if (i) i.focus(); }
+
+  function runAction() {
+    if (state.quick >= 0) { sendQuick(); return; }
+    if (state.act === 0) { state.act = -1; paintActions(); focusInput(); return; } // 답장 = 키보드
+    if (state.act === 1) { state.quick = 0; paintActions(); return; }              // 빠른 답 = 템플릿
+    if (state.act === 2) { copyLast(); state.act = -1; paintActions(); return; }     // 복사
+  }
+
+  async function sendQuick() {
+    const q = QUICK[state.quick];
+    const c = bridge.chat || {};
+    const st = (state.status && state.status.status) || 'off';
+    if (!q || st !== 'ready' || !c.send) { flash(st === 'ready' ? '보낼 수 없어요' : lockedHint()); return; }
+    try {
+      await c.send({ text: q, topicId: topic().id });
+      state.act = -1; state.quick = -1; paintActions();
+      flash('보냄 ✓');
+      setTimeout(() => { const n = $('chatNote'); if (n && n.textContent === '보냄 ✓') n.hidden = true; }, 1500);
+      loadMessages();
+    } catch (err) { flash(err && err.message ? err.message : '보내지 못했어요'); }
+  }
+
+  function copyLast() {
+    const last = [...state.msgs].reverse().find((m) => m.text);
+    if (!last) { flash('복사할 메시지가 없어요'); return; }
+    try {
+      navigator.clipboard.writeText(String(last.text));
+      flash('복사했어요 ✓');
+      setTimeout(() => { const n = $('chatNote'); if (n && n.textContent === '복사했어요 ✓') n.hidden = true; }, 1500);
+    } catch (_) { flash('복사하지 못했어요'); }
+  }
+
   window.AimonChat = {
     show,
     scroll,
     login,
     connectServer,
     refreshStatus,
+    entry: () => state.level,
+    move: (n) => {
+      if (state.level === 1) { pick(state.idx + n); return; }
+      if (state.act >= 0) {
+        if (state.quick >= 0) { state.quick = ((state.quick + n) % QUICK.length + QUICK.length) % QUICK.length; paintActions(); return; }
+        state.act = ((state.act + n) % 3 + 3) % 3; paintActions(); return;
+      }
+      scroll(n);
+    },
+    ok: () => {
+      if (state.level === 1) { enter(); return; }
+      if (state.act >= 0) { runAction(); return; }
+      state.act = 0; paintActions();
+    },
+    back: () => {
+      if (state.act >= 0) { state.act = -1; state.quick = -1; paintActions(); return true; }
+      if (state.level === 2) { setLevel(1); return true; }
+      return false;
+    },
     step: (n) => pick(state.idx + n),
-    focusInput: () => { const i = $('chatText'); if (i) i.focus(); }
+    focusInput,
+    mentionText: withMentions,
+    // SETTINGS·ROOM이 쓰는 실제 연결 상태 (숫자·문구는 실제 값만)
+    connState: () => {
+      const st = (state.status && state.status.status) || 'off';
+      const custom = isCustom();
+      return {
+        status: st,
+        text: st === 'ready' ? (state.status && state.status.message) || '연결됨'
+          : st === 'connecting' ? '연결 중…' : st === 'error' ? '연결 실패' : '연결 안 됨',
+        short: st === 'ready' ? '연결됨' : st === 'connecting' ? '연결 중…' : '연결 안 됨',
+        mode: custom ? 'custom' : 'telegram'
+      };
+    },
+    tgInfo: () => {
+      const st = (state.status && state.status.status) || 'off';
+      const step = state.setup && STEP[st] && st !== 'need-config' ? STEP[st] : null;
+      return {
+        status: st,
+        text: st === 'ready' ? '로그인됨' : step ? '로그인 중' : '연결 안 됨',
+        short: st === 'ready' ? '연결됨' : '연결 안 됨',
+        step: !!step,
+        stepLabel: step ? step.label.replace('텔레그램 로그인: ', '') : '',
+        action: step ? '다음 단계' : st === 'ready' ? '다시 연결' : '로그인'
+      };
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

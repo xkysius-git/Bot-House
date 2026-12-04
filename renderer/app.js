@@ -21,8 +21,14 @@
     view: 'house',   // 홈 = ROOM (장현님 11-26)
     sheet: null,
     careIdx: 0,
-    focus: 'tabs',   // 'tabs' = 상단 탭 줄, 'view' = 화면 안
-    settingIdx: 0
+    focus: 'tabs',   // L0 = 상단 탭 줄, 'view' = 화면 안 (IA v3.1)
+    version: '',
+    editing: null,
+    // SETTINGS 깊이: 1 = 묶음 5줄, 2 = 항목, 3 = 값 고르기
+    sLevel: 1,
+    gIdx: 0,
+    iIdx: 0,
+    vIdx: 0
   };
 
   const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
@@ -30,9 +36,7 @@
   // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · CHAT · SETTINGS (장현님 11-29: USAGE 대신 텔레그램 채팅)
   const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
   const TAB_OF = { house: 'room', tamagotchi: 'characters', chat: 'chat', settings: 'settings' };
-  // SETTINGS 탭에서 ← → 로 고르고 ✓ 로 누르는 줄
-  // 자체 채팅 서버 칸 (chat-custom.js): 서버 주소 · 토큰 · 연결 / 텔레그램 연결 칸 (QA 1.0.22 #6)
-  const SETTING_ROWS = ['chatServerUrl', 'chatServerToken', 'chatConnectBtn', 'tgApiId', 'tgApiHash', 'tgStep', 'tgLoginBtn', 'settingsBtn', 'updateRow'];
+  // SETTINGS 묶음 5개 (IA v3.1 §2): 연결 · 기기 · 화면 · 정보 · 고급 — 항목 목록은 settingsGroups()가 만든다
   // 장현님 12-02 6697: 케어 = 쓰다듬기 + 인사하기 (간식·응원·재우기 없음, 상태를 못 바꾸니까)
   const CARE = ['pet', 'greet'];
   // Mons 화면 하단 감정 바: 아래 ◀ ▶ 로 고르고 ✓ 로 바로 실행 (장현님 11-27)
@@ -133,62 +137,21 @@
     });
   }
 
-  /* -------------------------------------------------- 상태 표시 */
-  function renderStatusBar() {
+  /* -------------------------------------------------- 상태 표시
+   * IA v3.1: ROOM 상태는 방 위쪽 벽 16px 반투명 오버레이 한 줄(연결 상태)뿐.
+   * 봇 칩 줄은 없앴다 — 봇 상태는 ROOM(방·클로즈업)과 CHARACTERS(도감)에만. 실제 값만 쓴다. */
+  function renderRoomStatus() {
     const bar = el('statusbar');
-    bar.innerHTML = '';
-    for (const id of BOT_IDS) {
-      const def = app.botDefs.find((b) => b.id === id) || { name: id, role: '' };
-      const st = app.bots[id] || { state: 'idle' };
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = `status-chip ${st.state}${app.selected === id ? ' active' : ''}`;
-      chip.dataset.bot = id;
-      chip.innerHTML = `
-        <span class="avatar chip-avatar" data-bot="${id}"></span>
-        <span class="meta">
-          <span class="name">${def.name}</span>
-          <span class="state">${stateLabel[st.state] || '쉬는 중'}${st.state === 'working' && st.note ? ' · ' + st.note : ''}</span>
-        </span>
-        <span class="led"></span>`;
-      chip.addEventListener('click', () => openPopover(id));
-      bar.appendChild(chip);
-      setAvatar(chip.querySelector('.avatar'), id);
-    }
-    paintAvatars();
+    if (!bar) return;
+    const cs = (window.AimonChat && window.AimonChat.connState) ? window.AimonChat.connState() : null;
+    const mode = (app.settings || {}).chatMode === 'telegram' ? '텔레그램' : '채팅 서버';
+    const text = cs ? `${mode} ${cs.short || '연결 안 됨'}` : `${mode} 확인 중`;
+    if (bar.textContent !== text) bar.textContent = text;
+    bar.dataset.st = cs ? cs.status : 'off';
   }
-
-  function renderBotList() {
-    const list = el('botList');
-    list.innerHTML = '';
-    for (const id of BOT_IDS) {
-      const def = app.botDefs.find((b) => b.id === id) || { name: id, role: '' };
-      const st = app.bots[id] || { state: 'idle' };
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = `bot-row${app.selected === id ? ' active' : ''}`;
-      row.innerHTML = `
-        <span class="avatar" data-bot="${id}"></span>
-        <span class="info">
-          <span class="line1">
-            <span class="name">${def.name}</span>
-            <span class="pill ${st.state}">${stateLabel[st.state] || '쉬는 중'}</span>
-          </span>
-          <span class="note">${st.note || def.role || ''}</span>
-        </span>
-        <span class="when">${timeAgo(st.lastActivity)}</span>`;
-      if (row.querySelector('.when').textContent === '-') row.querySelector('.when').textContent = '';
-      row.addEventListener('click', () => openPopover(id));
-      list.appendChild(row);
-      setAvatar(row.querySelector('.avatar'), id);
-    }
-    paintAvatars();
-  }
-
 
   function renderAll() {
-    renderStatusBar();
-    renderBotList();
+    renderRoomStatus();
     renderUpdate();
     if (window.Tama) window.Tama.setBots(app.bots);
   }
@@ -222,26 +185,15 @@
     btn.classList.toggle('ready', u.status === 'ready');
   }
 
-  /* -------------------------------------------------- 로그 */
+  /* -------------------------------------------------- 로그 (지난 기록만 메모리에 둔다. 클로드 로그 화면은 09bd018에서 삭제) */
   function appendLog(entry) {
     app.logs.push(entry);
     if (app.logs.length > 500) app.logs.shift();
-    const body = el('logBody');
-    if (!body || body.closest('[hidden]')) return;
-    const line = document.createElement('div');
-    line.className = `l-${entry.level || 'info'}`;
-    const t = new Date(entry.t || Date.now());
-    const hh = String(t.getHours()).padStart(2, '0');
-    const mm = String(t.getMinutes()).padStart(2, '0');
-    const ss = String(t.getSeconds()).padStart(2, '0');
-    line.textContent = `${hh}:${mm}:${ss}  ${entry.line}`;
-    body.appendChild(line);
-    while (body.childElementCount > 400) body.removeChild(body.firstChild);
-    body.scrollTop = body.scrollHeight;
   }
 
   /* -------------------------------------------------- 액정 시트 */
-  const SHEETS = { menu: 'menuSheet', care: 'careSheet' };
+  // IA v3.1: 메뉴 시트·설정 모달은 없다. 남은 시트는 돌보기뿐
+  const SHEETS = { care: 'careSheet' };
 
   function openSheet(name) {
     closeSheet();
@@ -362,7 +314,7 @@
   // 홀로그램 모드: 캐릭터 정보·설정 창을 기기 밖 별도 카드가 아니라 홀로그램 화면 안에 띄운다
   function lcdTopHeight() {
     const lcd = el('lcdScreen');
-    const top = lcd && lcd.querySelector('.lcd-top');
+    const top = lcd && (lcd.querySelector('.holo-tabs') || lcd.querySelector('.lcd-top'));
     if (!top) return 0;
     return Math.max(0, top.getBoundingClientRect().bottom - lcd.getBoundingClientRect().top);
   }
@@ -372,10 +324,9 @@
     const lcd = el('lcdScreen');
     if (!lcd) return;
     lcd.appendChild(el('popover'));
-    lcd.appendChild(el('settingsModal'));
     // 홀로그램은 만지지 않는다: 안내 문구도 기기 버튼 기준으로
     const hint = el('sceneHint');
-    if (hint) hint.textContent = '아래 ◀ ▶ 캐릭터 가까이 보기 · ✓ 집 전체';
+    if (hint) hint.textContent = '◀ ▶ 방 · ✓ 캐릭터 가까이';
     paintEmoteBar();
   }
 
@@ -395,16 +346,214 @@
     renderAll();
   }
 
-  /* -------------------------------------------------- 설정 */
-  function fillSettings() {
-    const s = app.settings;
-    el('minimizeToTray').checked = !!s.minimizeToTray;
-    el('launchAtLogin').checked = !!s.launchAtLogin;
-    paintChatMode();
-    el('statusApiEnabled').checked = !!s.statusApiEnabled;
-    el('statusUrl').value = s.statusUrl || '';
-    setThemeButtons(s.theme);
-    el('apiDesc').innerHTML = `봇들이 <code>http://127.0.0.1:${s.statusApiPort || 47820}/status</code>로 상태를 알려줄 수 있어요.`;
+  /* -------------------------------------------------- SETTINGS (IA v3.1)
+   * L1 왼쪽 묶음 5줄(156×32 · 간격 6 · 합 190) + 오른쪽 상세 패널(290×190) → L2 항목 → L3 값/입력.
+   * 설정 모달(팝업)은 없앴다. 봇 상태 목록은 ROOM·CHARACTERS에만, 앱 종료·트레이 숨기기는
+   * 창 ×·전원 키로 넘겼다. 숫자·목록은 실제 값만 쓴다 (IA v3 P8). */
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const itemValue = (it) => (typeof it.value === 'function' ? it.value() : (it.value || ''));
+  function chatConn() {
+    return (window.AimonChat && window.AimonChat.connState)
+      ? window.AimonChat.connState() : { status: 'off', text: '연결 안 됨', short: '연결 안 됨' };
+  }
+  function tgConn() {
+    return (window.AimonChat && window.AimonChat.tgInfo)
+      ? window.AimonChat.tgInfo() : { status: 'off', text: '연결 안 됨', short: '연결 안 됨', action: '로그인' };
+  }
+  function deviceColorLabel() {
+    return (window.AimonDevice && window.AimonDevice.colorLabel()) || '-';
+  }
+
+  function settingsGroups() {
+    const s = app.settings || {};
+    const cs = chatConn();
+    const tg = tgConn();
+    const custom = s.chatMode !== 'telegram';
+    const connItems = [
+      { id: 'chatMode', label: '채팅 방식', kind: 'cycle', options: ['자체 서버', '텔레그램'],
+        value: () => (custom ? '자체 서버' : '텔레그램'),
+        apply: (i) => savePatch({ chatMode: i === 1 ? 'telegram' : 'custom' }) }
+    ];
+    if (custom) {
+      connItems.push(
+        { id: 'chatServer', label: '채팅 서버', kind: 'info', value: () => cs.text },
+        { id: 'chatServerUrl', label: '서버 주소', kind: 'text', field: 'chatServerUrl' },
+        { id: 'chatServerToken', label: '토큰', kind: 'text', field: 'chatServerToken', secret: true },
+        { id: 'chatConnect', label: '연결', kind: 'action', value: () => cs.short, run: () => window.AimonChat.connectServer() }
+      );
+    } else {
+      connItems.push(
+        { id: 'tgState', label: '텔레그램', kind: 'info', value: () => tg.text },
+        { id: 'tgApiId', label: 'API ID', kind: 'text', field: 'tgApiId', secret: true },
+        { id: 'tgApiHash', label: 'API Hash', kind: 'text', field: 'tgApiHash', secret: true }
+      );
+      if (tg.step) connItems.push({ id: 'tgStep', label: tg.stepLabel || '전화번호', kind: 'text', field: 'tgStep' });
+      connItems.push({ id: 'tgLogin', label: tg.action || '로그인', kind: 'action', value: () => tg.short, run: () => window.AimonChat.login() });
+    }
+    return [
+      { id: 'conn', label: '연결', value: custom ? cs.short : tg.short, items: connItems },
+      { id: 'device', label: '기기', value: deviceColorLabel(), items: [
+        { id: 'color', label: '기기 색', kind: 'action', value: deviceColorLabel,
+          run: () => { if (window.AimonDevice) window.AimonDevice.nextColor(); } },
+        { id: 'size', label: '기기 크기', kind: 'cycle', options: DEVICE_SIZES.map((o) => o.label),
+          value: () => (DEVICE_SIZES.find((o) => o.v === deviceScaleNow()) || DEVICE_SIZES[1]).label,
+          apply: (i) => savePatch({ deviceScale: DEVICE_SIZES[Math.max(0, Math.min(1, i))].v }) },
+        { id: 'tray', label: '창을 닫으면 트레이로', kind: 'toggle',
+          value: () => (s.minimizeToTray === false ? '꺼짐' : '켜짐'),
+          run: () => savePatch({ minimizeToTray: s.minimizeToTray === false }) },
+        { id: 'login', label: '윈도우 시작할 때 실행', kind: 'toggle',
+          value: () => (s.launchAtLogin ? '켜짐' : '꺼짐'), run: () => savePatch({ launchAtLogin: !s.launchAtLogin }) }
+      ] },
+      { id: 'screen', label: '화면', value: holoSize().label, items: [
+        { id: 'holo', label: '홀로그램 · 글자 크기', kind: 'cycle', options: HOLO_SIZES.map((h) => h.label),
+          value: () => holoSize().label,
+          apply: (i) => savePatch({ holoSize: HOLO_SIZES[Math.max(0, Math.min(HOLO_SIZES.length - 1, i))].id }) }
+      ] },
+      { id: 'info', label: '정보', value: app.version || '-', items: [
+        { id: 'version', label: '버전', kind: 'info', value: () => app.version || '-' },
+        { id: 'update', label: '업데이트 확인', kind: 'action', value: () => updateText(app.update || {}), run: () => checkUpdate() },
+        { id: 'usage', label: '사용량', kind: 'action', value: () => '오늘 · 이번 주', run: () => switchView('usage') }
+      ] },
+      { id: 'adv', label: '고급', value: s.statusApiEnabled ? '상태 API 켜짐' : '상태 API 꺼짐', items: [
+        { id: 'statusApi', label: '봇 상태 API', kind: 'toggle',
+          value: () => (s.statusApiEnabled ? '켜짐' : '꺼짐'), run: () => savePatch({ statusApiEnabled: !s.statusApiEnabled }) },
+        { id: 'statusUrl', label: '상태 주소', kind: 'text', field: 'statusUrl' }
+      ] }
+    ];
+  }
+
+  function settingsItemRow(it, i, sel) {
+    let val = itemValue(it);
+    let tail = '';
+    if (it.kind === 'text') {
+      const v = String((app.settings || {})[it.field] || '');
+      val = v ? (it.secret ? v.slice(0, 2) + '••••' : v) : '키보드';
+      tail = '<i class="st-kbd">⌨</i>';
+    } else if (it.kind === 'cycle') {
+      tail = '<i class="st-arrow">›</i>';
+    } else if (it.kind === 'toggle') {
+      tail = `<i class="st-toggle ${val === '켜짐' ? 'on' : 'off'}" aria-hidden="true"></i>`;
+    }
+    return `<button type="button" class="st-row${sel ? ' sel' : ''}${it.kind === 'info' ? ' ro' : ''}" data-i="${i}">`
+      + `<span class="st-name">${esc(it.label)}</span><span class="st-val">${esc(val)}</span>${tail}</button>`;
+  }
+
+  function settingsRender() {
+    const list = el('stList');
+    const groupsBox = el('stGroups');
+    if (!list || !groupsBox) return;
+    if (app.view !== 'settings') return;
+    if (!el('settingsEditor').hidden) { el('settingsView').hidden = true; return; }
+    el('settingsView').hidden = false;
+    const groups = settingsGroups();
+    app.gIdx = Math.max(0, Math.min(app.gIdx, groups.length - 1));
+    const g = groups[app.gIdx];
+    document.documentElement.dataset.slevel = String(app.sLevel);
+    groupsBox.innerHTML = groups.map((gr, i) => `<button type="button" class="st-group${i === app.gIdx ? ' sel' : ''}" data-g="${i}">`
+      + `<span>${esc(gr.label)}</span><em>${esc(gr.value || '')}</em></button>`).join('');
+    const items = g.items || [];
+    if (app.sLevel <= 1) {
+      app.sLevel = 1;
+      el('stCrumb').textContent = 'SETTINGS';
+      el('stHint').textContent = '◀ ▶ 묶음 · ✓ 항목 · 뒤로 = 탭';
+      list.innerHTML = items.map((it, i) => settingsItemRow(it, i, false)).join('');
+    } else if (app.sLevel === 2) {
+      app.iIdx = Math.max(0, Math.min(app.iIdx, items.length - 1));
+      el('stCrumb').textContent = 'SETTINGS › ' + g.label;
+      el('stHint').textContent = '◀ ▶ 항목 · ✓ 실행 · 뒤로 = 묶음';
+      list.innerHTML = items.map((it, i) => settingsItemRow(it, i, i === app.iIdx)).join('');
+    } else {
+      const it = items[app.iIdx] || {};
+      const opts = it.options || [];
+      app.vIdx = Math.max(0, Math.min(app.vIdx, opts.length - 1));
+      el('stCrumb').textContent = 'SETTINGS › ' + g.label + ' › ' + (it.label || '');
+      el('stHint').textContent = '◀ ▶ 후보 · ✓ 확정 · 뒤로 = 항목';
+      list.innerHTML = opts.map((o, i) => `<button type="button" class="st-row${i === app.vIdx ? ' sel' : ''}" data-i="${i}">`
+        + `<span class="st-name">${esc(o)}</span>${i === app.vIdx ? '<i class="st-check">✓</i>' : ''}</button>`).join('');
+    }
+    const cur = list.querySelector('.st-row.sel');
+    if (cur && app.focus === 'view' && app.sLevel > 1) cur.scrollIntoView({ block: 'nearest' });
+  }
+
+  function settingsMove(step) {
+    const groups = settingsGroups();
+    const g = groups[app.gIdx] || { items: [] };
+    if (app.sLevel === 1) {
+      app.gIdx = (app.gIdx + step + groups.length) % groups.length;
+      app.iIdx = 0;
+    } else if (app.sLevel === 2) {
+      const n = (g.items || []).length || 1;
+      app.iIdx = ((app.iIdx + step) % n + n) % n;
+    } else {
+      const it = (g.items || [])[app.iIdx] || {};
+      const n = (it.options || []).length || 1;
+      app.vIdx = ((app.vIdx + step) % n + n) % n;
+    }
+    settingsRender();
+  }
+
+  function settingsAct() {
+    if (app.sLevel === 1) { app.sLevel = 2; app.iIdx = 0; settingsRender(); return; } // L1 ✓ = 항목 목록
+    const g = settingsGroups()[app.gIdx];
+    const it = g && g.items ? g.items[app.iIdx] : null;
+    if (!it) return;
+    if (it.kind === 'cycle') {
+      app.sLevel = 3;
+      app.vIdx = Math.max(0, (it.options || []).indexOf(itemValue(it)));
+      settingsRender();
+      return;
+    }
+    if (it.kind === 'text') { openSettingsEditor(it); return; }
+    if (it.kind === 'toggle' || it.kind === 'action') { if (it.run) it.run(); return; }
+    settingsRender(); // info = 보기만
+  }
+
+  function settingsConfirm() {
+    const g = settingsGroups()[app.gIdx];
+    const it = g && g.items ? g.items[app.iIdx] : null;
+    if (!it || it.kind !== 'cycle') return;
+    const pick = app.vIdx;
+    app.sLevel = 2;
+    if (it.apply) it.apply(pick);
+    settingsRender();
+  }
+
+  function settingsBack() {
+    if (!el('settingsEditor').hidden) { closeSettingsEditor(); return true; }
+    if (app.sLevel === 3) { app.sLevel = 2; settingsRender(); return true; }
+    if (app.sLevel === 2) { app.sLevel = 1; app.iIdx = 0; settingsRender(); return true; }
+    return false; // L1 → 탭 줄
+  }
+
+  function openSettingsEditor(it) {
+    const field = it.field;
+    if (!field) return;
+    app.editing = field;
+    el('settingsView').hidden = true;
+    el('settingsEditor').hidden = false;
+    el('stEditTitle').textContent = '키보드 · ' + it.label;
+    el('stEditDesc').textContent = (field === 'chatServerUrl' || field === 'chatServerToken')
+      ? '값을 넣고 Enter · Esc = 끝(저장). 연결을 눌러 다시 붙여요.'
+      : '값을 넣고 Enter · Esc = 끝(저장)';
+    document.querySelectorAll('#settingsEditor .st-field').forEach((n) => { n.hidden = n.dataset.field !== field; });
+    const inp = el(field);
+    if (inp) {
+      if (field in (app.settings || {})) inp.value = app.settings[field] || '';
+      inp.focus();
+      if (inp.select) inp.select();
+    }
+  }
+
+  function closeSettingsEditor() {
+    const field = app.editing;
+    app.editing = null;
+    const inp = field ? el(field) : null;
+    const v = inp ? inp.value.trim() : '';
+    if (inp && document.activeElement === inp && inp.blur) inp.blur();
+    el('settingsEditor').hidden = true;
+    document.querySelectorAll('#settingsEditor .st-field').forEach((n) => { n.hidden = false; });
+    if (field && field !== 'tgStep') savePatch({ [field]: v });
+    else settingsRender();
   }
 
   function setThemeButtons(theme) {
@@ -421,21 +570,28 @@
     if (window.Tama) window.Tama.setTheme(mode);
   }
 
-  async function saveSettings() {
-    const patch = {
-      minimizeToTray: el('minimizeToTray').checked,
-      launchAtLogin: el('launchAtLogin').checked,
-      chatMode: chatMode(),
-      chatServerUrl: el('chatServerUrl') ? el('chatServerUrl').value.trim().replace(/\/+$/, '') : '',
-      chatServerToken: el('chatServerToken') ? el('chatServerToken').value.trim() : '',
-      statusApiEnabled: el('statusApiEnabled').checked,
-      statusUrl: el('statusUrl').value.trim(),
-      theme: app.settings.theme
-    };
-    app.settings = await bridge.saveSettings(patch);
-    el('saveState').textContent = '저장했어요';
-    setTimeout(() => { el('saveState').textContent = ''; }, 1800);
-    applyTheme(app.settings.theme);
+  // 설정 한 묶음만 바꿔 바로 저장한다 (모달의 '저장' 버튼 대신)
+  async function savePatch(patch) {
+    try {
+      const next = await bridge.saveSettings(patch);
+      if (next && typeof next === 'object') app.settings = next;
+    } catch (_) { /* 미리보기 */ }
+    window.__aimonSettings = app.settings;
+    paintDeviceRows();
+    if (/chat|tg/.test(Object.keys(patch).join(' ')) && window.AimonChat && window.AimonChat.refreshStatus) {
+      window.AimonChat.refreshStatus();
+    }
+    settingsRender();
+    renderRoomStatus();
+  }
+
+  async function checkUpdate() {
+    if (!bridge.checkUpdate) return;
+    app.update = { status: 'checking' };
+    renderUpdate();
+    app.update = await bridge.checkUpdate();
+    renderUpdate();
+    settingsRender();
   }
 
   /* -------------------------------------------------- 사용량 대시보드 */
@@ -620,24 +776,23 @@
       document.documentElement.classList.add('holo-swap');
       setTimeout(() => { body.classList.remove(`card-${dir}`); if (scr) scr.classList.remove(`stack-${dir}`); document.documentElement.classList.remove('holo-swap'); }, 460);
     }
-    document.querySelectorAll('#viewSwitch button').forEach((b) => {
-      b.classList.toggle('on', b.dataset.view === app.view);
-    });
     el('tamaView').hidden = app.view !== 'tamagotchi';
-    el('tamaModes').hidden = app.view !== 'tamagotchi';
     el('sceneHolder').hidden = app.view !== 'house';
     el('usageView').hidden = app.view !== 'usage';
     el('chatView').hidden = app.view !== 'chat';
+    el('settingsView').hidden = app.view !== 'settings';
+    if (app.view !== 'settings') el('settingsEditor').hidden = true;
     if (app.sheet) closeSheet();
     if (window.Tama) window.Tama.setVisible(app.view === 'tamagotchi');
     if (window.House.setActive) window.House.setActive(app.view === 'house');
     if (app.view === 'usage') loadUsage(false);
     else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.show(); }
     else if (app.view === 'house') window.House.setSelected(app.selected);
-    else if (app.view === 'settings') { openSheet('menu'); paintSettingSel(); }
+    else if (app.view === 'settings') { app.sLevel = 1; settingsRender(); }
     if (app.view === 'tamagotchi' && isHolo()) { app.monsIn = false; paintMonsList(); }
+    const tabOf = TAB_OF[app.view] || TAB_OF[TABS[Math.max(0, TABS.indexOf(app.view))]] || 'room';
     document.querySelectorAll('#holoTabs .holo-tab').forEach((b) => {
-      b.classList.toggle('on', b.dataset.tab === TAB_OF[app.view]);
+      b.classList.toggle('on', b.dataset.tab === tabOf);
     });
   }
 
@@ -652,16 +807,8 @@
     switchView(TABS[(i + step + TABS.length) % TABS.length]);
   }
 
-  // 숨은 칸(로그인 단계 전 등)은 고르지 않는다
-  const settingOk = (i) => { const n = el(SETTING_ROWS[i]); return !!n && !n.hidden && !n.closest('[hidden]'); };
-  function firstSettingIdx() { const i = SETTING_ROWS.findIndex((_, k) => settingOk(k)); return Math.max(0, i); }
-  function paintSettingSel() {
-    if (!settingOk(app.settingIdx)) app.settingIdx = firstSettingIdx();
-    SETTING_ROWS.forEach((id, i) => {
-      const n = el(id);
-      if (n) n.classList.toggle('kbd-sel', app.view === 'settings' && app.focus === 'view' && i === app.settingIdx);
-    });
-  }
+  // 상태가 바뀌면 SETTINGS를 다시 그린다 (IA v3.1: 별도 선택 표시 함수 없음)
+  function paintSettingSel() { if (app.view === 'settings') settingsRender(); }
 
   function stepRoomBot(step) {
     const i = BOT_IDS.indexOf(app.selected);
@@ -854,55 +1001,6 @@
     applyHoloSize();
   }
 
-  /* 설정 창 (홀로그램 안) — 아래 ◀ ▶ 로 항목 이동, ✓ 로 켜기/누르기 */
-  function modalControls() {
-    const card = el('settingsModal');
-    return Array.from(card.querySelectorAll('input, button, summary'))
-      .filter((n) => {
-        if (n.id === 'settingsClose' || n.readOnly || n.offsetParent === null) return false;
-        const d = n.closest('details'); // 접힌 고급 설정 안 칸은 건너뛴다 (요약줄만)
-        return !d || d.open || n.tagName === 'SUMMARY';
-      });
-  }
-
-  function paintModalSel() {
-    const list = modalControls();
-    el('settingsModal').querySelectorAll('.kbd-sel').forEach((n) => n.classList.remove('kbd-sel'));
-    if (!list.length) return;
-    app.modalIdx = ((app.modalIdx || 0) % list.length + list.length) % list.length;
-    const n = list[app.modalIdx];
-    const mark = n.closest('.switch') || n;
-    mark.classList.add('kbd-sel');
-    mark.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-
-  function moveModal(step) {
-    app.modalIdx = (app.modalIdx || 0) + step;
-    paintModalSel();
-  }
-
-  function okModal() {
-    const n = modalControls()[app.modalIdx || 0];
-    if (!n) return;
-    if (n.tagName === 'INPUT' && (n.type === 'text' || n.type === 'password')) { n.focus(); n.select(); return; } // 글자는 키보드로
-    n.click();
-    setTimeout(paintModalSel, 30); // 고급 설정을 펼치면 항목 수가 바뀐다
-  }
-
-  function openSettingsModal() {
-    fillSettings();
-    el('settingsModal').hidden = false;
-    app.modalIdx = 0;
-    paintModalSel();
-  }
-
-  // 닫을 때 바뀐 값은 저장한다 (조용히 버리지 않음, QA 1.0.22 #8)
-  function closeSettingsModal() {
-    if (el('settingsModal').hidden) return;
-    hudClose(el('settingsModal'));
-    saveSettings();
-  }
-
   function stepIn(list, cur, step) {
     const i = Math.max(0, list.indexOf(cur));
     return list[(i + step + list.length) % list.length];
@@ -925,8 +1023,17 @@
     window.House.say(id, window.Tama.greetLine(id), 3.5);
   }
 
+  /* -------------------------------------------------- IA v3.1 버튼 동선
+   * L0 탭 줄 → L1 화면 → L2 항목 → L3 값/실행. ◀▶ = 지금 단의 이전/다음(시소 폐지),
+   * ✓ = 들어가기/실행, 뒤로 = 한 단 위(탭 줄에서 ROOM). 길게 누르기는 쓰지 않는다. */
+  function roomBotsHere() {
+    const room = (window.House.currentRoom && window.House.currentRoom()) || null;
+    const here = (window.House.botsIn && room != null) ? window.House.botsIn(room) : [];
+    return here.length ? here : BOT_IDS;
+  }
+
   function holoMove(step) {
-    if (!el('settingsModal').hidden) { moveModal(step); return; }
+    if (!el('settingsEditor').hidden) return; // 입력 중 ◀▶ = 무시 (오입력 방지, IA v3 §5)
     if (app.focus === 'tabs') { stepTab(step); return; }
     const care = app.sheet === 'care';
     if (app.view === 'tamagotchi') {
@@ -937,37 +1044,42 @@
       else if (care) moveCare(step); else stepBot(step);
     }
     else if (app.view === 'house' && isHolo() && window.House.focusBot) {
-      // 아래 키 = 전체 방 → 캐릭터 하나씩 클로즈업 (오른쪽에 상태 카드)
-      roomFocus(stepIn([null, ...BOT_IDS], window.House.focused(), step));
+      if (window.House.focused()) {
+        // L2 캐릭터 줌인: 그 방 안 다음 봇 (없으면 다음 방)
+        const here = roomBotsHere();
+        const i = Math.max(0, here.indexOf(window.House.focused()));
+        roomFocus(here[(i + step + here.length) % here.length]);
+      } else {
+        // L1 방 전경: 방 3개 순환 (침실 ↔ 거실 ↔ 작업실)
+        if (window.House.stepRoom) {
+          const id = window.House.stepRoom(step);
+          app.selected = id; window.House.setSelected(id); renderAll();
+        } else stepRoomBot(step);
+      }
     }
     else if (app.view === 'house') {
       if (!el('popover').hidden) closePopover();
-      // 아래 키 = 방 옮기기 (침실 ↔ 거실 ↔ 작업실). 옮긴 방의 첫 캐릭터를 고른다
-      const id = window.House.stepRoom ? window.House.stepRoom(step) : null;
-      if (window.House.stepRoom) { app.selected = id; window.House.setSelected(id); renderAll(); }
-      else stepRoomBot(step);
+      if (window.House.stepRoom) {
+        const id = window.House.stepRoom(step);
+        app.selected = id; window.House.setSelected(id); renderAll();
+      } else stepRoomBot(step);
     }
-    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.step(step); }
-    else if (app.view === 'usage') { if (document.documentElement.classList.contains('ui-holo')) { app.usageIdx = (app.usageIdx || 0) + step; paintUsagePage(); } else pageStep(step); }
-    else if (app.view === 'settings') {
-      if (app.sheet !== 'menu') return;
-      const n0 = SETTING_ROWS.length;
-      let i = app.settingIdx;
-      for (let k = 0; k < n0; k++) { i = (i + step + n0) % n0; if (settingOk(i)) break; }
-      app.settingIdx = i;
-      paintSettingSel();
-      const n = el(SETTING_ROWS[app.settingIdx]);
-      if (n) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
+    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.move(step); }
+    else if (app.view === 'usage') { app.usageIdx = (app.usageIdx || 0) + step; paintUsagePage(); }
+    else if (app.view === 'settings') settingsMove(step);
   }
 
   function holoOk() {
-    if (!el('settingsModal').hidden) { okModal(); return; }
-    // 탭 줄에서 ✓ = 화면 안으로 들어가기만 (실행은 한 번 더 ✓). QA 1.0.22 #1·#9
+    // 글자 입력 중에는 ✓ = 입력 끝
+    if (!el('settingsEditor').hidden) {
+      const inp = document.activeElement;
+      if (inp && inp.blur) inp.blur();
+      return;
+    }
+    // 탭 줄에서 ✓ = 그 화면 안으로 들어가기 (실행은 한 번 더 ✓). QA 1.0.22 #1·#9
     if (app.focus === 'tabs') {
       setFocus('view');
-      if (app.view === 'settings') { if (app.sheet !== 'menu') openSheet('menu'); app.settingIdx = firstSettingIdx(); }
-      paintSettingSel();
+      if (app.view === 'settings') { app.sLevel = 1; settingsRender(); }
       okFlash(currentSel());
       return;
     }
@@ -977,33 +1089,41 @@
       else if (app.sheet === 'care') runCare(); else openSheet('care');
     }
     else if (app.view === 'house' && isHolo() && window.House.focusBot) {
-      // ✓ = 클로즈업 중이면 집 전체로, 전체면 첫 캐릭터 클로즈업
-      roomFocus(window.House.focused() ? null : BOT_IDS[0]);
+      if (window.House.focused()) {
+        // L2 ✓ = CHARACTERS 상세로 (크로스 탭, 뒤로 = 온 자리 — IA v3.1 P6)
+        const id = window.House.focused();
+        if (window.Tama) window.Tama.focus(id);
+        switchView('tamagotchi');
+        app.monsIdx = Math.max(0, monsIds().indexOf(id));
+        setMonsIn(true);
+        return;
+      }
+      // L1 ✓ = 그 방 첫 봇 클로즈업
+      const here = roomBotsHere();
+      const id = (app.selected && here.includes(app.selected)) ? app.selected : here[0];
+      if (id) roomFocus(id);
+      return;
     }
     else if (app.view === 'house') {
       if (!el('popover').hidden) { closePopover(); return; }
-      const here = window.House.botsIn && window.House.currentRoom ? window.House.botsIn(window.House.currentRoom()) : [];
-      const id = (app.selected && here.includes(app.selected)) ? app.selected : (here[0] || app.selected || BOT_IDS[0]);
+      const here = roomBotsHere();
+      const id = (app.selected && here.includes(app.selected)) ? app.selected : (here[0] || BOT_IDS[0]);
       openPopover(id);
     }
     else if (app.view === 'usage') loadUsage(true);
-    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.focusInput(); }
-    else if (app.view === 'settings') {
-      if (app.sheet !== 'menu') { openSheet('menu'); return; }
-      const n = el(SETTING_ROWS[app.settingIdx]);
-      if (!n) return;
-      if (n.tagName === 'INPUT') { n.focus(); n.select(); return; } // 글자칸은 키보드로 (Enter/Esc로 끝)
-      n.click();
-    }
+    else if (app.view === 'chat') { if (window.AimonChat) window.AimonChat.ok(); }
+    else if (app.view === 'settings') settingsAct();
   }
 
   // 지금 고른 것 (✓ 깜빡임 대상)
   function currentSel() {
-    if (!el('settingsModal').hidden) return el('settingsModal').querySelector('.kbd-sel');
     if (app.focus === 'tabs') return document.querySelector('#holoTabs .holo-tab.on');
     if (app.view === 'tamagotchi') return document.querySelector(app.monsIn ? '#emoteBar .emo.sel' : '#monsList .mons-row.sel');
-    if (app.view === 'settings') return el(SETTING_ROWS[app.settingIdx]);
-    if (app.view === 'chat') return el('chatForm');
+    if (app.view === 'settings') {
+      const g = el('stGroups') && el('stGroups').querySelector('.st-group.sel');
+      return app.sLevel === 1 && g ? g : (el('stList') && el('stList').querySelector('.st-row.sel'));
+    }
+    if (app.view === 'chat') return document.querySelector('#chatView .chat-row.sel');
     return null;
   }
 
@@ -1016,25 +1136,32 @@
     setTimeout(() => node.classList.remove('ok-flash'), 260);
   }
 
-  // 뒤로 한 번 = 열린 것을 모두 닫고 탭 줄로. 탭 줄에서 한 번 더 = ROOM (장현님 5071, QA 1.0.22 #1)
+  // 뒤로 = 한 단 위. L1에서 = 탭 줄, 탭 줄에서 = ROOM (IA v3.1 P4)
   function holoBack() {
     const a = document.activeElement;
     if (a && a !== document.body && a.blur) a.blur();
+    if (!el('settingsEditor').hidden) { closeSettingsEditor(); setFocus('view'); return; }
     const wasTabs = app.focus === 'tabs';
     let closed = false;
-    if (!el('settingsModal').hidden) { closeSettingsModal(); closed = true; }
-    if (app.view === 'tamagotchi' && app.monsIn) { setMonsIn(false); closed = true; }
-    if (window.House.focused && window.House.focused()) { roomFocus(null); closed = true; }
-    if (!el('popover').hidden) { closePopover(); closed = true; }
-    else if (app.sheet && app.view !== 'settings') { closeSheet(); closed = true; }
-    if (wasTabs && !closed && app.view !== 'house') switchView('house');
+    if (app.view === 'chat' && window.AimonChat) closed = window.AimonChat.back() || false;
+    if (!closed && app.view === 'settings') closed = settingsBack();
+    if (!closed && app.view === 'tamagotchi' && app.monsIn) { setMonsIn(false); closed = true; }
+    if (!closed && window.House.focused && window.House.focused()) { roomFocus(null); closed = true; }
+    if (!closed && app.popBot) { closePopover(); closed = true; } // 닫히는 애니메이션 중에 또 눌러도 다음 뒤로는 한 단 더 올라간다
+    if (!closed && app.sheet) { closeSheet(); closed = true; }
+    if (!closed && app.view === 'usage') { switchView('settings'); closed = true; }
+    if (closed) { setFocus('view'); paintSettingSel(); return; }
+    if (wasTabs && app.view !== 'house') { switchView('house'); setFocus('view'); return; }
     setFocus('tabs');
     paintSettingSel();
   }
 
   function bindHoloKeys() {
-    // 새 기기(clear) 버튼 (dev-clear.js): ◀▶ = 탭 줄에 있으면 탭 바꾸기, 화면 안이면 고르기 / ✓ = 들어가기·실행 / 뒤로
-    const lr = (step) => { if (app.focus === 'tabs' && el('settingsModal').hidden) stepTab(step); else holoMove(step); };
+    // IA v3.1: ◀▶ = 지금 단의 이전/다음 (탭 줄이면 탭). 위/아래 반 시소는 폐지 — 두 쪽 다 같은 동작.
+    const lr = (step) => {
+      if (app.focus === 'tabs') { stepTab(step); return; }
+      holoMove(step);
+    };
     // 키보드·AimonKeys로 눌러도 기기 키가 150ms 빛난다 (QA 1.0.22 #3)
     const lit = (role) => { if (window.AimonFlashKey) window.AimonFlashKey(role); };
     window.AimonKeys = {
@@ -1045,37 +1172,28 @@
     };
     if (document.documentElement.classList.contains('dev-clear')) setFocus('tabs');
     const ok = document.querySelector('.holo-key.ok');
-    // 좌·우 키는 위/아래 반으로 나뉜 시소: 윗쪽 = 메뉴(탭) 전환, 아랫쪽 = 메뉴 안 이동 (홀로그램을 만지지 않고 조작)
+    // 좌·우 키: 위/아래 반 모두 '이전/다음' 하나뜻 (v3.1 P2 — 시소 폐지)
     document.querySelectorAll('.holo-key[data-hkey="L"], .holo-key[data-hkey="R"]').forEach((k) => {
       k.addEventListener('click', () => {
         if (window.Sfx) window.Sfx.play('click');
-        const step = k.dataset.hkey === 'L' ? -1 : 1;
-        if (k.dataset.half === 'top') { stepTab(step); setFocus('view'); paintSettingSel(); }
-        else { if (app.focus === 'tabs') setFocus('view'); holoMove(step); }
+        lr(k.dataset.hkey === 'L' ? -1 : 1);
       });
     });
 
-    // 왼쪽 파팅 키 = 뒤로가기 (v21)
+    // 왼쪽 파팅 키 = 뒤로가기 (한 단 위. 길게 누르기는 없음 — 7185·7187 정정)
     const back = document.querySelector('.hb-back');
     if (back) back.addEventListener('click', () => { if (window.Sfx) window.Sfx.play('click'); holoBack(); });
 
-    if (!ok) return;
-    let timer = null;
-    let held = false;
-    ok.addEventListener('pointerdown', () => {
-      held = false;
-      ok.classList.add('down');
-      // 길게 눌러 뒤로는 없앰: 뒤로는 좌측 뒤로가기 키 하나 (오이지 리뷰 11-29)
-    });
-    const end = (run) => {
-      clearTimeout(timer);
-      ok.classList.remove('down', 'hold');
-      if (run && !held) holoOk();
-      held = false;
-    };
-    ok.addEventListener('pointerup', () => end(true));
-    ok.addEventListener('pointerleave', () => end(false));
-    ok.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); });
+    if (ok) {
+      ok.addEventListener('pointerdown', () => { ok.classList.add('down'); });
+      const end = (run) => {
+        ok.classList.remove('down', 'hold');
+        if (run) holoOk();
+      };
+      ok.addEventListener('pointerup', () => end(true));
+      ok.addEventListener('pointerleave', () => end(false));
+      ok.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); });
+    }
 
     el('holoTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.holo-tab');
@@ -1084,6 +1202,27 @@
       switchView(view);
       setFocus('view');
       paintSettingSel();
+    });
+
+    // SETTINGS 두 칸: 묶음(왼쪽) · 항목(오른쪽) — 누르면 그 자리로 가서 실행
+    el('stGroups').addEventListener('click', (e) => {
+      const b = e.target.closest('.st-group');
+      if (!b) return;
+      app.gIdx = Number(b.dataset.g) || 0;
+      app.iIdx = 0;
+      app.sLevel = 2;
+      setFocus('view');
+      settingsRender();
+    });
+    el('stList').addEventListener('click', (e) => {
+      const b = e.target.closest('.st-row');
+      if (!b) return;
+      const i = Number(b.dataset.i) || 0;
+      setFocus('view');
+      if (app.sLevel === 3) { app.vIdx = i; settingsConfirm(); return; }
+      if (app.sLevel === 1) { app.sLevel = 2; app.iIdx = i; settingsAct(); return; }
+      app.iIdx = i;
+      settingsAct();
     });
   }
 
@@ -1219,11 +1358,6 @@
       setThemeButtons(next);
     });
 
-    el('viewSwitch').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-view]');
-      if (btn) switchView(btn.dataset.view);
-    });
-
     el('tokenChip').addEventListener('click', () => switchView('usage'));
     el('usageRefresh').addEventListener('click', async () => {
       el('usageRefresh').disabled = true;
@@ -1249,46 +1383,23 @@
         else if (k === 'LEFT') { if (care) moveCare(-1); else stepBot(-1); }
         else if (k === 'RIGHT') { if (care) moveCare(1); else stepBot(1); }
         else if (k === 'A') { if (care) runCare(); else openSheet('care'); }
-        else if (k === 'C') toggleSheet('menu');
+        else if (k === 'C') { switchView(app.view === 'settings' ? 'house' : 'settings'); setFocus('view'); }
         else if (k === 'B') { if (app.sheet) closeSheet(); else toggleTamaMode(); }
       });
     });
 
-    // 메뉴 시트
-    el('menuClose').addEventListener('click', () => { if (app.view === 'settings') { switchView('house'); setFocus('view'); } else closeSheet(); });
     el('careClose').addEventListener('click', closeSheet);
 
-    el('settingsBtn').addEventListener('click', openSettingsModal);
-    el('settingsClose').addEventListener('click', closeSettingsModal);
-    el('settingsModal').addEventListener('click', (e) => {
-      if (e.target === el('settingsModal')) closeSettingsModal();
-    });
-    // 체크·글자칸은 바뀌면 바로 저장
-    el('settingsModal').addEventListener('change', (e) => { if (e.target.matches('input')) saveSettings(); });
-    el('settingsSave').addEventListener('click', saveSettings);
-    el('devColorBtn').addEventListener('click', () => { if (window.AimonDevice) window.AimonDevice.nextColor(); paintDeviceRows(); });
-    el('devSizeBtn').addEventListener('click', cycleDeviceSize);
-    el('holoSizeBtn').addEventListener('click', cycleHoloSize);
-    if (el('chatModeBtn')) el('chatModeBtn').addEventListener('click', cycleChatMode);
-    if (el('controlModeBtn')) el('controlModeBtn').addEventListener('click', () => { if (window.AimonControl) window.AimonControl.toggle(); paintDeviceRows(); });
-    document.querySelectorAll('#themeSeg button').forEach((b) => {
-      b.addEventListener('click', () => {
-        app.settings.theme = b.dataset.theme;
-        setThemeButtons(b.dataset.theme);
-        applyTheme(b.dataset.theme);
+    // SETTINGS 글자 입력칸: Enter = 끝(저장) · Esc = 끝. 입력 중에는 기기 키가 새지 않게 멈춘다
+    document.querySelectorAll('#settingsEditor input').forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); inp.blur(); closeSettingsEditor(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeSettingsEditor(); setFocus('view'); }
       });
+      inp.addEventListener('blur', () => { if (app.editing === inp.id) closeSettingsEditor(); });
     });
 
-    el('hideBtn').addEventListener('click', () => bridge.hideWindow());
-    el('quitBtn').addEventListener('click', () => bridge.quit());
-
-    const checkUpdate = async () => {
-      if (!bridge.checkUpdate) return;
-      app.update = { status: 'checking' };
-      renderUpdate();
-      app.update = await bridge.checkUpdate();
-      renderUpdate();
-    };
     el('updateBtn').addEventListener('click', async () => {
       if ((app.update || {}).status === 'ready') {
         if (bridge.installUpdate) await bridge.installUpdate();
@@ -1296,12 +1407,6 @@
         await checkUpdate();
       }
     });
-    // 받아 둔 새 버전이 있으면 기기에서 바로 재시작 (QA 1.0.22 #7)
-    el('updateRow').addEventListener('click', async () => {
-      if ((app.update || {}).status === 'ready' && bridge.installUpdate) await bridge.installUpdate();
-      else await checkUpdate();
-    });
-    el('updateCheck').addEventListener('click', checkUpdate);
 
     el('popClose').addEventListener('click', closePopover);
 
@@ -1353,7 +1458,7 @@
         return;
       }
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown') {
-        if (!el('settingsModal').hidden) return;
+        if (!el('settingsEditor').hidden) return; // 글자 입력 중에는 ↑↓ = 커서
         e.preventDefault();
         pageStep(e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 1);
         return;
@@ -1412,6 +1517,7 @@
     app.logs = init.logs || [];
     app.statusServer = init.statusServer || {};
     app.update = init.update || {};
+    app.version = init.version || '';
     app.isDev = !!init.isDev;
     // 기기 색·조작 방식은 settings.json이 기준 (QA 1.0.22 #12)
     if (window.AimonDevice && app.settings.deviceColor) window.AimonDevice.set(app.settings.deviceColor);

@@ -883,6 +883,8 @@
     const fit = Math.min(w / LW, h / LH);
     const scale = state.cam.follow ? fit * FOCUS_ZOOM : fit;
     state.view = { w, h, dpr, fit, scale, ox: 0, oy: 0 };
+    // IA v3.1: ROOM 상태 오버레이를 방 위쪽 벽에 붙인다 (fit으로 생기는 위 여백)
+    document.documentElement.style.setProperty('--room-top', `${Math.max(0, Math.round((h - LH * fit) / 2)) + 2}px`);
     placeCamera(true);
   }
 

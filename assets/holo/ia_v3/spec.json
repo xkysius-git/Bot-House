@@ -1,0 +1,64 @@
+{
+  "tab_icons": {
+    "size": "14x14",
+    "files": [
+      "tab_room_14_normal.png",
+      "tab_room_14_selected.png",
+      "tab_characters_14_normal.png",
+      "tab_characters_14_selected.png",
+      "tab_chat_14_normal.png",
+      "tab_chat_14_selected.png",
+      "tab_settings_14_normal.png",
+      "tab_settings_14_selected.png"
+    ]
+  },
+  "settings_5row": {
+    "content_area": "480x238 (below 32px top tab bar)",
+    "group_btn": {
+      "size": [
+        156,
+        32
+      ],
+      "9slice_insets": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "gap_y": 6,
+      "rows": 5,
+      "total_h": 190
+    },
+    "detail_panel": {
+      "size": [
+        290,
+        190
+      ],
+      "9slice_insets": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "item_row": {
+      "size": [
+        274,
+        32
+      ],
+      "9slice_insets": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "gap_y": 6
+    },
+    "toggle": {
+      "size": [
+        34,
+        16
+      ]
+    }
+  }
+}

@@ -15,27 +15,11 @@
       <!-- 2) 액정 (링 구멍에 정확히 정중앙으로 놓인다) -->
       <div class="screen" id="screenWrap">
         <div class="lcd" id="lcdScreen">
+                <!-- IA v3.1: L0 탭 줄 — 위 고정 32px, 아이콘 14×14 + 라벨 10px. 서브탭 줄 없음 -->
                 <nav class="holo-tabs" id="holoTabs" aria-label="화면">
                   <button type="button" class="holo-tab" data-tab="room"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="4"/></svg><span>ROOM</span></button><button type="button" class="holo-tab on" data-tab="characters"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="2" y="3" width="8" height="1"/><rect x="1" y="4" width="1" height="5"/><rect x="10" y="4" width="1" height="5"/><rect x="2" y="9" width="8" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="4" y="7" width="4" height="1"/></svg><span>CHARACTERS</span></button><button type="button" class="holo-tab" data-tab="chat"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="10" height="1"/><rect x="1" y="8" width="5" height="1"/><rect x="8" y="8" width="3" height="1"/><rect x="0" y="3" width="1" height="5"/><rect x="11" y="3" width="1" height="5"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="2"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="8" y="5" width="1" height="1"/></svg><span>CHAT</span></button><button type="button" class="holo-tab" data-tab="settings"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1"/><rect x="5" y="10" width="2" height="1"/><rect x="0" y="5" width="1" height="2"/><rect x="11" y="5" width="1" height="2"/><rect x="2" y="1" width="2" height="2"/><rect x="8" y="1" width="2" height="2"/><rect x="2" y="9" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/><rect x="3" y="3" width="6" height="6"/><rect class="hole" x="5" y="5" width="2" height="2"/></svg><span>SETTINGS</span></button>
+                  <span class="lcd-clock" id="lcdClock">--:--</span>
                 </nav>
-                <div class="lcd-top">
-                  <div class="lcd-tabs" id="viewSwitch">
-                    <button type="button" class="on" data-view="tamagotchi">홈</button>
-                    <button type="button" data-view="house">집</button>
-                    <button type="button" data-view="usage">사용량</button>
-                  </div>
-                  <div class="tama-modes" id="tamaModes">
-                    <button type="button" class="tama-mode on" data-mode="focus">한 마리</button>
-                    <button type="button" class="tama-mode" data-mode="all">전체 보기</button>
-                  </div>
-                  <div class="lcd-status">
-                    <button class="lcd-chip update" id="updateBtn" type="button" hidden>
-                      <span class="update-dot"></span>
-                      <span id="updateLabel">새 버전</span>
-                    </button>
-                    <span class="lcd-clock" id="lcdClock">--:--</span>
-                  </div>
-                </div>
 
                 <div class="lcd-body">
                   <!-- 홈: 다마고치 케어 -->
@@ -103,78 +87,61 @@
                     </div>
                   </section>
 
-                  <section class="page page-chat" id="chatView" hidden>
+                  <section class="page page-chat" id="chatView" data-level="1" hidden>
+                    <div class="chat-head" id="chatHead"><b id="chatTopicName">일반</b><span>뒤로 = 토픽 목록</span></div>
                     <div class="chat-topics" id="chatTopics"></div>
                     <div class="chat-list" id="chatList"></div>
                     <p class="chat-note" id="chatNote" hidden></p>
+                    <div class="chat-actions" id="chatActions"></div>
+                    <div class="chat-mention" id="chatMention" hidden></div>
                     <form class="chat-input" id="chatForm" autocomplete="off">
                       <input id="chatText" type="text" spellcheck="false" placeholder="메시지">
                       <button type="submit" id="chatSend">보내기</button>
                     </form>
                   </section>
 
-                  <!-- 액정 시트: 메뉴 -->
-                  <section class="sheet menu-sheet" id="menuSheet" hidden>
-                    <header class="sheet-head">
-                      <h2>기기 메뉴</h2>
-                      <button class="sheet-close" id="menuClose" type="button" aria-label="닫기">×</button>
+                  <!-- SETTINGS (IA v3.1): 왼쪽 묶음 5줄(156×32) + 오른쪽 상세 패널(290×190) → 항목 → 값.
+                       설정 모달 팝업 없음. 에셋: assets/holo/ia_v3/settings_5row (오사지 7191) -->
+                  <section class="page page-settingst" id="settingsView" hidden>
+                    <header class="st-head">
+                      <span class="st-crumb" id="stCrumb">SETTINGS</span>
+                      <span class="st-hint" id="stHint">◀ ▶ 고르기 · ✓ 항목 · 뒤로 = 한 단</span>
                     </header>
-                    <div class="sheet-body">
-                      <!-- 앱 채팅: 자체 채팅 서버 (chat-custom.js, docs/CHAT.md). 주소·토큰은 여기(SETTINGS)에서 넣는다 -->
-                      <section class="card tg-card" id="chatCard">
-                        <div class="card-head">
-                          <h2>채팅 서버</h2>
-                          <span class="hint" id="chatServerState">연결 안 됨</span>
-                        </div>
-                        <div class="chat-fields">
-                          <input type="text" id="chatServerUrl" spellcheck="false" autocomplete="off" placeholder="서버 주소 https://…workers.dev">
-                          <input type="password" id="chatServerToken" spellcheck="false" autocomplete="off" placeholder="채팅 토큰">
-                          <button class="ghost" id="chatConnectBtn" type="button">연결</button>
-                        </div>
-                        <p class="desc" id="chatServerNote">서버 주소와 토큰을 넣으면 CHAT에서 봇들과 바로 대화해요. 텔레그램 로그인이 필요 없어요.</p>
-                      </section>
-
-                      <!-- 앱 채팅 텔레그램 연결 (QA 1.0.22 #6): 값은 my.telegram.org 에서. 로그인 단계도 여기서 (채팅 화면에는 안내를 띄우지 않음, 장현님 4832) -->
-                      <section class="card tg-card" id="tgCard">
-                        <div class="card-head">
-                          <h2>텔레그램 연결</h2>
-                          <span class="hint" id="tgState">연결 안 됨</span>
-                        </div>
-                        <div class="tg-fields">
-                          <!-- API 값은 가림 처리 (장현님 5741) -->
-                          <input type="password" id="tgApiId" spellcheck="false" autocomplete="off" placeholder="API ID (숫자)">
-                          <input type="password" id="tgApiHash" spellcheck="false" autocomplete="off" placeholder="API Hash">
-                          <label class="tg-step" id="tgStepWrap" hidden><span id="tgStepLabel">전화번호</span><input type="text" id="tgStep" spellcheck="false" autocomplete="off"></label>
-                          <button class="ghost" id="tgLoginBtn" type="button">로그인</button>
-                        </div>
-                        <p class="desc" id="tgNote">my.telegram.org 에서 받은 API ID · Hash를 넣고 로그인하면 CHAT에서 보낼 수 있어요.</p>
-                      </section>
-
-                      <section class="card">
-                        <div class="card-head">
-                          <h2>봇 상태</h2>
-                          <span class="hint">누르면 자세히</span>
-                        </div>
-                        <div class="bot-list" id="botList"></div>
-                      </section>
-
-                      <section class="card menu-actions">
-                        <button class="menu-row" id="settingsBtn" type="button">
-                          <span class="menu-ico">⚙</span><span>설정</span>
-                        </button>
-                        <button class="menu-row" id="updateRow" type="button">
-                          <span class="menu-ico">↻</span><span>업데이트 확인</span>
-                          <em id="updateRowState">확인 전</em>
-                        </button>
-                      </section>
-
-                      <div class="menu-foot">
-                        <button class="link" id="hideBtn" type="button">트레이로 숨기기</button>
-                        <span class="sep">·</span>
-                        <button class="link" id="quitBtn" type="button">앱 종료</button>
+                    <div class="st-wrap">
+                      <div class="st-groups" id="stGroups" aria-label="설정 묶음"></div>
+                      <div class="st-panel">
+                        <div class="st-list" id="stList" aria-label="설정 항목"></div>
                       </div>
                     </div>
                   </section>
+
+                  <!-- SETTINGS L3: 글자 입력. 기기 버튼으로는 글자를 못 넣으므로 경계를 드러낸다 (IA v3 P7) -->
+                  <section class="page page-editor" id="settingsEditor" hidden>
+                    <header class="st-head">
+                      <span class="st-crumb" id="stEditTitle">키보드로 입력</span>
+                      <span class="kbd-tag">KEYBOARD · Esc = 끝</span>
+                    </header>
+                    <div class="st-fields">
+                      <label class="st-field" id="fnChatServerUrl" data-field="chatServerUrl"><span>서버 주소</span>
+                        <input type="text" id="chatServerUrl" spellcheck="false" autocomplete="off" placeholder="https://…workers.dev"></label>
+                      <label class="st-field" id="fnChatServerToken" data-field="chatServerToken"><span>토큰</span>
+                        <input type="password" id="chatServerToken" spellcheck="false" autocomplete="off" placeholder="채팅 토큰"></label>
+                      <label class="st-field" id="fnTgApiId" data-field="tgApiId"><span>API ID</span>
+                        <input type="password" id="tgApiId" spellcheck="false" autocomplete="off" placeholder="숫자 (my.telegram.org)"></label>
+                      <label class="st-field" id="fnTgApiHash" data-field="tgApiHash"><span>API Hash</span>
+                        <input type="password" id="tgApiHash" spellcheck="false" autocomplete="off" placeholder="Hash"></label>
+                      <label class="st-field" id="tgStepWrap" data-field="tgStep" hidden><span id="tgStepLabel">전화번호</span>
+                        <input type="text" id="tgStep" spellcheck="false" autocomplete="off"></label>
+                      <label class="st-field" id="fnStatusUrl" data-field="statusUrl"><span>상태 주소</span>
+                        <input type="text" id="statusUrl" spellcheck="false" autocomplete="off" placeholder="https://.../bots.json"></label>
+                    </div>
+                    <p class="st-desc" id="stEditDesc">값을 넣고 Enter · Esc = 끝(저장)</p>
+                  </section>
+
+                  <!-- 새 버전 알림 칩: 레이아웃을 차지하지 않는 오버레이 -->
+                  <button class="lcd-chip update scene-alert" id="updateBtn" type="button" hidden>
+                    <span class="update-dot"></span><span id="updateLabel">새 버전</span>
+                  </button>
 
                   <!-- 액정 시트: 돌보기 -->
                   <section class="sheet care-sheet" id="careSheet" hidden>
@@ -233,9 +200,9 @@
         <!-- 왼쪽 파팅 뒤로가기 키 (v21) -->
         <button class="hb-back" type="button" title="뒤로" aria-label="뒤로가기"></button>
         <div class="holo-keys">
-          <button class="holo-key half top" type="button" data-hkey="L" data-half="top" aria-label="이전 메뉴"></button><button class="holo-key half bot" type="button" data-hkey="L" data-half="bot" aria-label="메뉴 안 이전"></button>
-          <button class="holo-key ok" type="button" data-hkey="OK" aria-label="확인 (길게 누르면 뒤로)"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="6" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="3" y="8" width="2" height="2"/><rect x="4" y="9" width="2" height="1"/><rect x="5" y="7" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="8" y="3" width="2" height="2"/><rect x="9" y="2" width="2" height="2"/></svg></button>
-          <button class="holo-key half top" type="button" data-hkey="R" data-half="top" aria-label="다음 메뉴"></button><button class="holo-key half bot" type="button" data-hkey="R" data-half="bot" aria-label="메뉴 안 다음"></button>
+          <button class="holo-key half top" type="button" data-hkey="L" data-half="top" aria-label="이전"></button><button class="holo-key half bot" type="button" data-hkey="L" data-half="bot" aria-label="이전"></button>
+          <button class="holo-key ok" type="button" data-hkey="OK" aria-label="확인"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="6" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="3" y="8" width="2" height="2"/><rect x="4" y="9" width="2" height="1"/><rect x="5" y="7" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="8" y="3" width="2" height="2"/><rect x="9" y="2" width="2" height="2"/></svg></button>
+          <button class="holo-key half top" type="button" data-hkey="R" data-half="top" aria-label="다음"></button><button class="holo-key half bot" type="button" data-hkey="R" data-half="bot" aria-label="다음"></button>
         </div>
       </div>
 
@@ -309,60 +276,6 @@
     <button class="ghost wide" id="popToggle" type="button">테스트로 작업 중 표시</button>
   </div>
 
-  <div class="modal" id="settingsModal" hidden>
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2>설정</h2>
-        <button class="icon-close" id="settingsClose" type="button" aria-label="닫기">×</button>
-      </div>
-
-
-      <div class="field toggles">
-        <label class="switch"><input type="checkbox" id="minimizeToTray"><span>창을 닫으면 트레이로 숨기기</span></label>
-        <label class="switch"><input type="checkbox" id="launchAtLogin"><span>윈도우 시작할 때 같이 실행</span></label>
-      </div>
-        <div id="themeSeg" hidden></div>
-
-      <div class="field dev-rows">
-        <label>기기</label>
-        <button class="dev-row" id="devColorBtn" type="button"><span>기기 색</span><b>-</b></button>
-        <button class="dev-row" id="devSizeBtn" type="button"><span>기기 크기</span><b>-</b></button>
-        <button class="dev-row" id="holoSizeBtn" type="button"><span>홀로그램 · 글자 크기</span><b>-</b></button>
-        <button class="dev-row" id="controlModeBtn" type="button"><span>조작 방식</span><b>-</b></button>
-      </div>
-
-      <div class="field dev-rows">
-        <label>채팅</label>
-        <button class="dev-row" id="chatModeBtn" type="button"><span>채팅 방식</span><b>-</b></button>
-      </div>
-
-      <div class="field">
-        <label>앱 업데이트</label>
-        <div class="row">
-          <input type="text" id="updateStatus" readonly value="확인 전">
-          <button class="ghost" id="updateCheck" type="button">업데이트 확인</button>
-        </div>
-        <p class="desc">새 버전이 나오면 자동으로 내려받고, 재시작할 때 적용해요.</p>
-      </div>
-
-      <details class="advanced">
-        <summary>고급 설정</summary>
-        <div class="field toggles">
-          <label class="switch"><input type="checkbox" id="statusApiEnabled"><span>봇 상태 API 켜기</span></label>
-        </div>
-        <div class="field">
-          <label for="statusUrl">상태 주소 (선택)</label>
-          <input type="text" id="statusUrl" placeholder="https://.../bots.json">
-          <p class="desc" id="apiDesc">봇들이 <code>http://127.0.0.1:47820/status</code>로 상태를 알려줄 수 있어요.</p>
-        </div>
-      </details>
-
-      <div class="modal-foot">
-        <span class="save-state" id="saveState"></span>
-        <button class="primary" id="settingsSave" type="button">저장</button>
-      </div>
-    </div>
-  </div>
 
   <script src="chassis.js"></script>
   <script src="house.js"></script>
