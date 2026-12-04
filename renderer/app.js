@@ -906,7 +906,7 @@
     if (list.dataset.ids !== ids.join(',')) {
       list.dataset.ids = ids.join(',');
       // 도감 선택창 = 번호 칸 그리드 (장현님 6880: 레퍼 E 디지몬 도감), 빈 칸은 아직 못 만난 ??? (상태는 Room에서)
-      const cells = ids.map((id, i) => `<div class="mons-row" data-id="${id}"><span class="avatar" data-bot="${id}"></span><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`);
+      const cells = ids.map((id, i) => { const nm = (app.botDefs.find((b) => b.id === id) || {}).name || id; return `<div class="mons-row" data-id="${id}"><span class="avatar" data-bot="${id}"></span><span class="mons-name">${nm}</span><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`; });
       const slots = Math.ceil((ids.length + 1) / 4) * 4;
       for (let i = ids.length; i < slots; i += 1) cells.push(`<div class="mons-cell-empty"><b>?</b><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`);
       list.innerHTML = `<div class="dex-grid-head"><b>MONS FIELD GUIDE</b><span>FOUND ${ids.length} · REGISTERED ${ids.length}</span></div>`

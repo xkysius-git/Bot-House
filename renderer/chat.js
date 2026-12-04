@@ -32,16 +32,16 @@
   // @ 태그 자동완성 (Claw.D 7200 · 장현님 서버 18번): 화면에는 _bot 핸들 대신 이름 + 얼굴,
   // 보낼 때 그 봇의 username 멘션으로 바뀐다.
   const DIR = [
-    { id: 'oiji', name: '오이지', username: 'xky_oiji_bot' },
-    { id: 'osanji', name: '오삼지', username: 'xky_osanji_bot' },
-    { id: 'osaji', name: '오사지', username: 'xky_oyonji_bot' },
-    { id: 'claude', name: '클로디', username: 'xky_claude_bot' },
-    { id: 'instinct', name: '인스팅트', username: 'xky_instinct_bot' },
-    { id: 'takuan', name: '단무지', username: 'xky_takuan_bot' },
-    { id: 'sbji', name: '석박지', username: 'xky_sbji_bot' },
-    { id: 'cue', name: '큐', username: 'xky_cue_bot' },
-    { id: 'due', name: '듀', username: 'xky_due_bot' },
-    { id: 'eue', name: '유', username: 'xky_eue_bot' }
+    { id: 'oiji', name: '오이지', handle: 'oiji' },
+    { id: 'osanji', name: '오삼지', handle: 'osanji' },
+    { id: 'osaji', name: '오사지', handle: 'oyonji' },
+    { id: 'claude', name: '클로디', handle: 'clawd' },
+    { id: 'instinct', name: '인스팅트', handle: 'instinct' },
+    { id: 'takuan', name: '단무지', handle: 'takuan' },
+    { id: 'sbji', name: '석박지', handle: 'sbji' },
+    { id: 'cue', name: '큐', handle: 'cue' },
+    { id: 'due', name: '듀', handle: 'due' },
+    { id: 'eue', name: '유', handle: 'eue' }
   ];
   // 얼굴 스프라이트가 있는 봇 (나머지는 ? 자리)
   const FACE = new Set(['oiji', 'osanji', 'osaji', 'claude', 'instinct', 'takuan', 'sbji']);
@@ -286,7 +286,7 @@
     const m = mentionQuery();
     if (!m) { ment.open = false; ment.list = []; box.hidden = true; box.innerHTML = ''; return; }
     const q = m.q.toLowerCase();
-    ment.list = DIR.filter((d) => !q || d.name.includes(q) || d.username.includes(q) || d.id.startsWith(q));
+    ment.list = DIR.filter((d) => !q || d.name.includes(q) || d.handle.startsWith(q) || d.id.startsWith(q));
     ment.at = m.at;
     if (!ment.list.length) { ment.open = false; box.hidden = true; box.innerHTML = ''; return; }
     ment.open = true;
@@ -294,7 +294,7 @@
     box.hidden = false;
     box.innerHTML = ment.list.map((d, i) => `<button type="button" class="m${i === ment.idx ? ' sel' : ''}" data-i="${i}">`
       + (FACE.has(d.id) ? `<span class="avatar" data-bot="${d.id}"></span>` : '<span class="ph">?</span>')
-      + `<b>${esc(d.name)}</b><em>@${esc(d.username)}</em></button>`).join('');
+      + `<b>${esc(d.name)}</b><em>@${esc(d.handle)}</em></button>`).join('');
     box.querySelectorAll('.m').forEach((b) => b.addEventListener('click', () => applyMention(Number(b.dataset.i))));
     const cur = box.querySelector('.m.sel');
     if (cur) cur.scrollIntoView({ block: 'nearest' });
@@ -323,13 +323,12 @@
     if (box) { box.hidden = true; box.innerHTML = ''; }
   }
 
-  // 보낼 때: '@이름' → '@username' (서버·텔레그램에는 핸들로 저장)
-  const HANDLES = new Map(DIR.map((d) => [d.name, d.username]));
+  // 보낼 때: '@이름' → '@짧은 id' (7203 확정: @clawd, @oiji, @osanji, @oyonji …)
   function withMentions(text) {
     let out = String(text);
     for (const d of DIR) {
       if (!out.includes('@' + d.name)) continue;
-      out = out.split('@' + d.name).join('@' + (HANDLES.get(d.name) || d.username));
+      out = out.split('@' + d.name).join('@' + d.handle);
     }
     return out;
   }

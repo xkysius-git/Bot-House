@@ -3521,7 +3521,7 @@ html.ui-holo .page-settingst {
 }
 .st-list {
   flex: 1 1 auto; min-height: 0; width: 100%;
-  display: flex; flex-direction: column; gap: 6px;
+  display: flex; flex-direction: column; gap: 2px;
   overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(127, 230, 255, .4) transparent;
   padding: 1px 0;
 }
@@ -3618,3 +3618,22 @@ html.ui-holo .zone-labels:not(.cam) { display: none; }
 }
 .chat-mention .m b { font-weight: 700; }
 .chat-mention .m em { font-style: normal; font-size: 8px; opacity: .55; margin-left: auto; }
+
+/* IA v3.1 도감: 5×2 칸 84×92 · 그림 64 · 이름표 칸 안 하단 바(12) */
+html.ui-holo .dex-grid {
+  grid-template-columns: repeat(5, 84px) !important;
+  grid-auto-rows: 92px !important;
+  gap: 9px 9px !important;
+  justify-content: center;
+  align-content: center;
+}
+html.ui-holo .dex-grid .mons-row .avatar { width: 64px !important; height: 64px !important; }
+html.ui-holo .dex-grid .mons-row { padding-bottom: 13px !important; }
+html.ui-holo .dex-grid .mons-name {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 8px/12px 'Galmuri11', monospace; color: #d6faff;
+  background: rgba(4, 18, 38, .72); letter-spacing: .02em;
+  overflow: hidden; white-space: nowrap;
+}
+html.ui-holo .dex-grid .mons-row.sel .mons-name { color: #fff; background: rgba(70, 230, 255, .28); }
