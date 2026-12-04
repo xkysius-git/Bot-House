@@ -32,6 +32,21 @@
   };
 
   const BOT_IDS = ['oiji', 'takuan', 'sbji', 'claude', 'instinct', 'osanji', 'osaji'];
+  // 도감 10칸 (IA v3.1 · Claw.D 7212): 방은 7명, 도감은 5×2 = 10칸 고정 순서.
+  // 큐·듀·유는 스프라이트가 없어 ? 자리(face:false). 이름·핸들은 새 짧은 id 기준(CLAUDE→CLAWD, OSAJI→OYONJI).
+  const DEX_BOTS = [
+    { id: 'oiji', name: 'OIJI', tag: 'oiji' },
+    { id: 'takuan', name: 'TAKUAN', tag: 'takuan' },
+    { id: 'sbji', name: 'SBJI', tag: 'sbji' },
+    { id: 'claude', name: 'CLAWD', tag: 'clawd' },
+    { id: 'instinct', name: 'INSTINCT', tag: 'instinct' },
+    { id: 'osanji', name: 'OSANJI', tag: 'osanji' },
+    { id: 'osaji', name: 'OYONJI', tag: 'oyonji' },
+    { id: 'cue', name: 'CUE', tag: 'cue', face: false },
+    { id: 'due', name: 'DUE', tag: 'due', face: false },
+    { id: 'eue', name: 'EUE', tag: 'eue', face: false }
+  ];
+  const dexDef = (id) => DEX_BOTS.find((b) => b.id === id) || { id, name: String(id).toUpperCase(), tag: id };
   const VIEWS = ['tamagotchi', 'house', 'chat', 'settings'];
   // 홀로그램 UI 상단 탭 순서 (← →): ROOM · CHARACTERS · CHAT · SETTINGS (장현님 11-29: USAGE 대신 텔레그램 채팅)
   const TABS = ['house', 'tamagotchi', 'chat', 'settings'];
@@ -264,7 +279,7 @@
     const def = app.botDefs.find((b) => b.id === id) || { name: id, role: '', handle: '' };
     const st = app.bots[id] || { state: 'idle' };
     el('popName').textContent = def.name;
-    el('popRole').textContent = `${def.role || ''} · ${def.handle || ''}`;
+    el('popRole').textContent = `${def.role || ''} · ${def.tag ? '@' + def.tag : (def.handle || '')}`;
     el('popState').textContent = stateLabel[st.state] || '쉬는 중';
     el('popLast').textContent = timeAgo(st.lastActivity);
     el('popNote').textContent = st.note || '-';
@@ -844,7 +859,7 @@
     const top = el('tamaDexTop');
     if (top) top.innerHTML = `<span class="dex-no">No.${String(d.no).padStart(3, '0')}</span>`
       + `<span class="dex-name">${def.kana ? `<b class="kana">${def.kana}</b><small>${d.name}</small>` : `<b>${d.name}</b>`}</span>`
-      + `<span class="dex-tag">${d.handle}</span><span class="dex-count"><i class="dex-dots"></i>${d.no} / ${d.total}</span><i class="dex-deco"></i>`;
+      + `<span class="dex-tag">${d.handle.startsWith('@') ? d.handle : '@' + d.handle}</span><span class="dex-count"><i class="dex-dots"></i>${d.no} / ${d.total}</span><i class="dex-deco"></i>`;
     const eq = Array.from({ length: 14 }, (_, i) => `<b style="--h:${[5, 9, 6, 11, 7, 4, 10, 8, 5, 12, 6, 9, 4, 7][i]}px;--d:${(i % 5) * 0.13}s"></b>`).join('');
     box.innerHTML = `<i class="dex-layer l2"></i><i class="dex-layer l1"></i>
       <div class="dex-card">
@@ -894,10 +909,9 @@
     if (n) { n.classList.remove('fire'); void n.offsetWidth; n.classList.add('fire'); }
   }
 
-  /* MONS 캐릭터 리스트 */
+  /* MONS 캐릭터 리스트 — 도감은 10칸(5×2) 고정 (Claw.D 7212) */
   function monsIds() {
-    const ids = app.botDefs.length ? app.botDefs.map((b) => b.id) : BOT_IDS;
-    return ids.filter((id) => BOT_IDS.includes(id) || app.botDefs.some((b) => b.id === id));
+    return DEX_BOTS.map((b) => b.id);
   }
 
   function paintMonsList() {
@@ -906,24 +920,31 @@
     const ids = monsIds();
     if (list.dataset.ids !== ids.join(',')) {
       list.dataset.ids = ids.join(',');
-      // 도감 선택창 = 번호 칸 그리드 (장현님 6880: 레퍼 E 디지몬 도감), 빈 칸은 아직 못 만난 ??? (상태는 Room에서)
-      const cells = ids.map((id, i) => { const nm = (app.botDefs.find((b) => b.id === id) || {}).name || id; return `<div class="mons-row" data-id="${id}"><span class="avatar" data-bot="${id}"></span><span class="mons-name">${nm}</span><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`; });
-      const slots = Math.ceil((ids.length + 1) / 4) * 4;
-      for (let i = ids.length; i < slots; i += 1) cells.push(`<div class="mons-cell-empty"><b>?</b><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`);
+      // 도감 선택창 = 번호 칸 그리드 (장현님 6880: 레퍼 E 디지몬 도감). 그림 없는 큐·듀·유는 ? 자리.
+      const cells = ids.map((id, i) => {
+        const d = dexDef(id);
+        const face = d.face === false
+          ? '<span class="mons-ph" aria-hidden="true">?</span>'
+          : `<span class="avatar" data-bot="${id}"></span>`;
+        return `<div class="mons-row" data-id="${id}">${face}<span class="mons-name">${d.name}</span><span class="dex-no">${String(i + 1).padStart(3, '0')}</span></div>`;
+      });
       list.innerHTML = `<div class="dex-grid-head"><b>MONS FIELD GUIDE</b><span>FOUND ${ids.length} · REGISTERED ${ids.length}</span></div>`
         + `<div class="dex-grid">${cells.join('')}</div><div class="dex-grid-name"></div>`;
     }
     app.monsIdx = ((app.monsIdx || 0) % ids.length + ids.length) % ids.length;
     list.querySelectorAll('.mons-row').forEach((row, i) => row.classList.toggle('sel', i === app.monsIdx));
     const selId = ids[app.monsIdx];
-    const sd = app.botDefs.find((b) => b.id === selId) || { name: selId };
+    const sd = dexDef(selId);
+    const kana = (app.botDefs.find((b) => b.id === selId) || {}).kana || '';
     const nameBox = list.querySelector('.dex-grid-name');
-    if (nameBox) nameBox.innerHTML = `<span class="dex-no">No.${String(app.monsIdx + 1).padStart(3, '0')}</span>${sd.kana ? `<b class="kana">${sd.kana}</b>` : ''}<b>${sd.name}</b><em>${sd.handle || ''}</em>`;
+    if (nameBox) nameBox.innerHTML = `<span class="dex-no">No.${String(app.monsIdx + 1).padStart(3, '0')}</span>${kana ? `<b class="kana">${kana}</b>` : ''}<b>${sd.name}</b><em>@${sd.tag}</em>`;
     const tv = el('tamaView');
     if (tv) tv.classList.toggle('mons-in', !!app.monsIn);
   }
 
   function setMonsIn(on) {
+    // 그림 없는 큐·듀·유는 상세(감정 바)로 들어가지 않는다 — 다른 봇 상세를 보여 주면 안 되니까
+    if (on && !BOT_IDS.includes(monsIds()[app.monsIdx || 0])) return;
     app.monsIn = on;
     if (on && window.Tama) { window.Tama.focus(monsIds()[app.monsIdx || 0]); app.emoIdx = 0; paintEmoteBar(); }
     if (!on && window.Tama) app.monsIdx = Math.max(0, monsIds().indexOf(window.Tama.focusId()));

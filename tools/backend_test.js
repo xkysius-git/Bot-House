@@ -11,6 +11,17 @@ const { initialBotState } = require('../electron/bots');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bothouse-test-'));
 const log = (...a) => console.log('·', ...a);
 
+// 정보(SETTINGS › 정보)에 뜨는 버전은 package.json 한 곳이 기준이다 (Claw.D 7212).
+// 미리보기(preview.js)는 Electron 밖에서 package.json을 fetch하고, 실패할 때만 폴백 상수를 쓴다.
+function testVersionSource() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const preview = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'preview.js'), 'utf8');
+  const m = preview.match(/const VERSION_FALLBACK = '([^']+)'/);
+  assert.ok(m, 'preview.js에 VERSION_FALLBACK이 있어야 함');
+  assert.equal(m[1], pkg.version, `미리보기 폴백 버전(${m[1]})이 package.json(${pkg.version})과 달라요`);
+  log('버전 단일 출처 OK', pkg.version);
+}
+
 async function testStore() {
   const file = path.join(tmp, 'settings.json');
   const store = new Store(file);
@@ -87,6 +98,7 @@ async function testClaudeManager() {
 }
 
 (async () => {
+  testVersionSource();
   await testStore();
   await testStatusServer();
   await testClaudeManager();

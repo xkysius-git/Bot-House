@@ -8,13 +8,13 @@
   document.documentElement.dataset.win = 'compact';
 
   const BOTS = [
-    { id: 'oiji', name: 'OIJI', role: '피클 · 메인 비서', handle: '@xky_oiji_bot', color: '#3FBF6A', seat: { x: 268, y: 178 }, home: { x: 92, y: 240 }, tagline: '일정 · 루틴', kana: 'オイジ', model: 'Pickle', since: '2026-11-23' },
-    { id: 'takuan', name: 'TAKUAN', role: '뮤즈 · 석박지 관리', handle: '@xky_takuan_bot', color: '#F2E3CB', seat: { x: 336, y: 178 }, home: { x: 148, y: 252 }, tagline: '더블체크 · IA', model: 'Muse', since: '2026-11-23' },
-    { id: 'sbji', name: 'SBJI', role: 'K-EXAONE 두뇌', handle: '@xky_sbji_bot', color: '#B15CE8', seat: { x: 400, y: 178 }, home: { x: 186, y: 238 }, tagline: '조사 · 분석', model: 'LG EXAONE', since: '2026-11-23' },
-    { id: 'claude', name: 'CLAUDE', role: 'Claude Code · 채널', handle: '@xky_claude_bot', color: '#E07A5F', seat: { x: 448, y: 178 }, home: { x: 120, y: 230 }, tagline: '작업 실행', model: 'Claude', since: '2026-11-23' },
-    { id: 'instinct', name: 'INSTINCT', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재', model: 'Instinct', since: '2026-11-28' },
-    { id: 'osanji', name: 'OSANJI', role: '작업 · 디자인 · 도구', handle: '@xky_osanji_bot', color: '#E0607A', seat: { x: 380, y: 200 }, home: { x: 210, y: 246 }, tagline: '디자인 · 도구', kana: 'オサンジ', model: 'Pickle', since: '2026-11-29' },
-    { id: 'osaji', name: 'OSAJI', role: '작업 · 디자인 (2D)', handle: '@xky_oyonji_bot', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '디자인', kana: 'オサジ', model: 'Pickle', since: '2026-12-01' }
+    { id: 'oiji', name: 'OIJI', role: '피클 · 메인 비서', handle: '@xky_oiji_bot', tag: 'oiji', color: '#3FBF6A', seat: { x: 268, y: 178 }, home: { x: 92, y: 240 }, tagline: '일정 · 루틴', kana: 'オイジ', model: 'Pickle', since: '2026-11-23' },
+    { id: 'takuan', name: 'TAKUAN', role: '뮤즈 · 석박지 관리', handle: '@xky_takuan_bot', tag: 'takuan', color: '#F2E3CB', seat: { x: 336, y: 178 }, home: { x: 148, y: 252 }, tagline: '더블체크 · IA', model: 'Muse', since: '2026-11-23' },
+    { id: 'sbji', name: 'SBJI', role: 'K-EXAONE 두뇌', handle: '@xky_sbji_bot', tag: 'sbji', color: '#B15CE8', seat: { x: 400, y: 178 }, home: { x: 186, y: 238 }, tagline: '조사 · 분석', model: 'LG EXAONE', since: '2026-11-23' },
+    { id: 'claude', name: 'CLAWD', role: 'Claude Code · 채널', handle: '@xky_claude_bot', tag: 'clawd', color: '#E07A5F', seat: { x: 448, y: 178 }, home: { x: 120, y: 230 }, tagline: '작업 실행', model: 'Claude', since: '2026-11-23' },
+    { id: 'instinct', name: 'INSTINCT', role: 'Instinct · 감각 탐색', handle: '@xky_instinct_bot', tag: 'instinct', color: '#1EAC7A', seat: { x: 420, y: 200 }, home: { x: 160, y: 244 }, tagline: '조사 · 교재', model: 'Instinct', since: '2026-11-28' },
+    { id: 'osanji', name: 'OSANJI', role: '작업 · 디자인 · 도구', handle: '@xky_osanji_bot', tag: 'osanji', color: '#E0607A', seat: { x: 380, y: 200 }, home: { x: 210, y: 246 }, tagline: '디자인 · 도구', kana: 'オサンジ', model: 'Pickle', since: '2026-11-29' },
+    { id: 'osaji', name: 'OYONJI', role: '작업 · 디자인 (2D)', handle: '@xky_oyonji_bot', tag: 'oyonji', color: '#9A6BE0', seat: { x: 440, y: 200 }, home: { x: 240, y: 238 }, tagline: '디자인', kana: 'オサジ', model: 'Pickle', since: '2026-12-01' }
   ];
 
   const params = new URLSearchParams(location.search);
@@ -33,7 +33,20 @@
 
   const listeners = { bots: [], claude: [], log: [], settings: [], usage: [], update: [] };
 
-  let update = { status: 'none', version: '1.0.1', percent: 0, message: '지금이 최신 버전이에요' };
+  // 버전은 package.json 한 곳에서만 온다 (Claw.D 7212: 정보에 실제 버전 표시).
+  // 미리보기는 Electron 밖이라 `fetch`로 ../package.json을 읽고, file://에서 fetch가 막히면 아래 값으로 떨어진다.
+  // (아래 값은 package.json version과 같게 유지 — tools/backend_test.js가 둘을 대조한다.)
+  const VERSION_FALLBACK = '1.0.31';
+  let VERSION = VERSION_FALLBACK;
+  const versionReady = (async () => {
+    try {
+      const res = await fetch('../package.json', { cache: 'no-store' });
+      const pkg = await res.json();
+      if (pkg && pkg.version) VERSION = pkg.version;
+    } catch (_) { /* file:// fetch 차단 → VERSION_FALLBACK */ }
+  })();
+
+  let update = { status: 'none', version: VERSION, percent: 0, message: '지금이 최신 버전이에요' };
 
   const claude = {
     status: 'running', message: '연결됨', pid: 8420, startedAt: Date.now() - 1000 * 60 * 74,
@@ -83,11 +96,15 @@
       onMessage: () => () => {}
     },
     chat: { status: async () => ({ status: 'need-config' }), connect: async () => ({ status: 'need-config' }), onStatus: () => () => {} },
-    init: async () => ({
-      settings, bots, claude, logs, version: '1.0.1', botDefs: BOTS, update,
-      statusServer: { running: true, port: 47820, error: '' },
-      home: 'C:\\Users\\XKY'
-    }),
+    init: async () => {
+      await versionReady;
+      update.version = VERSION;
+      return {
+        settings, bots, claude, logs, version: VERSION, botDefs: BOTS, update,
+        statusServer: { running: true, port: 47820, error: '' },
+        home: 'C:\\Users\\XKY'
+      };
+    },
     saveSettings: async (patch) => { Object.assign(settings, patch); listeners.settings.forEach((f) => f(settings)); return settings; },
     pickDir: async () => 'C:\\Users\\XKY\\projects',
     restartClaude: async () => { claude.status = 'running'; claude.startedAt = Date.now(); listeners.claude.forEach((f) => f(claude)); return claude; },

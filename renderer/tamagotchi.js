@@ -1116,7 +1116,7 @@
     if (look === 'work' && b.note) bits.push(b.note);
     else if (look !== 'work' && b.note && b.note.length < 22) bits.push(b.note);
     // 도감: 상태는 Room에서 보니까 여기선 태그(@아이디)만 (장현님 6810·6812)
-    state.nodes.meta.textContent = def.handle || bits.join(' · ');
+    state.nodes.meta.textContent = (def.tag ? '@' + def.tag : def.handle) || bits.join(' · ');
 
     paintMeter('cond', m.cond);
     paintMeter('energy', m.energy);
@@ -1341,7 +1341,7 @@
       const t = new Date(def.since + 'T00:00:00+09:00').getTime();
       if (!Number.isNaN(t)) days = Math.max(0, Math.floor((Date.now() - t) / 86400000)) + 1;
     }
-    return { no, total: BOT_IDS.length, name: def.name, handle: def.handle || '', model: def.model || '-', since: def.since || '', days };
+    return { no, total: BOT_IDS.length, name: def.name, handle: def.tag ? '@' + def.tag : (def.handle || ''), model: def.model || '-', since: def.since || '', days };
   }
 
   function greetLine(id) { return rnd(LINES.greet[id] || LINES.greet.oiji); }

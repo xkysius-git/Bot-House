@@ -22,7 +22,7 @@
     xky_oiji_bot: 'oiji', xky_takuan_bot: 'takuan', xky_sbji_bot: 'sbji', xky_claude_bot: 'claude',
     xky_instinct_bot: 'instinct', xky_osanji_bot: 'osanji', xky_osaji_bot: 'osaji', xky_oyonji_bot: 'osaji'
   };
-  const NAME_OF = { oiji: 'OIJI', takuan: 'TAKUAN', sbji: 'SBJI', claude: 'CLAUDE', instinct: 'INSTINCT', osanji: 'OSANJI', osaji: 'OSAJI' };
+  const NAME_OF = { oiji: 'OIJI', takuan: 'TAKUAN', sbji: 'SBJI', claude: 'CLAWD', instinct: 'INSTINCT', osanji: 'OSANJI', osaji: 'OYONJI' };
   const LIMIT = 60;
 
   const state = { topics: KNOWN.slice(), idx: 0, msgs: [], status: null, loading: false, level: 1, act: -1, quick: -1 };

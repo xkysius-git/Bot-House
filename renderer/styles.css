@@ -3637,3 +3637,74 @@ html.ui-holo .dex-grid .mons-name {
   overflow: hidden; white-space: nowrap;
 }
 html.ui-holo .dex-grid .mons-row.sel .mons-name { color: #fff; background: rgba(70, 230, 255, .28); }
+
+/* ================================================================
+   IA v3.1 검수 지적 수정 (Claw.D 7212 · 2026-12-04)
+   ① 탭 줄 오사지 14×14 아이콘 표시  ② 탭 줄 오른쪽 시계 제거
+   ③ 도감 번호·이름 겹침  ④ 버전은 preview.js가 package.json에서 읽음
+   ================================================================ */
+/* ② 탭 줄 시계 없음 — 칸은 4개만 (시계가 5번째 칸을 먹어 탭이 좁아지던 것도 같이 해결) */
+html.ui-holo .holo-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+html.ui-holo .lcd-clock { display: none !important; }
+
+/* ① clear 기기: '아이콘 없이 글자만' 규칙(dev-clear)이 14×14 아이콘을 숨기고 있었다 → 다시 보이게 */
+html.ui-holo.dev-art.dev-clear .holo-tab::before {
+  display: block !important;
+  width: 14px; height: 14px; margin: 0;
+  background: var(--ic) center / contain no-repeat;
+  image-rendering: pixelated;
+  opacity: .72;
+  filter: drop-shadow(0 0 3px rgba(70, 220, 255, .55));
+}
+html.ui-holo.dev-art.dev-clear .holo-tab.on::before {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(120, 240, 255, .95));
+}
+html.ui-holo.dev-art.dev-clear .holo-tab { flex-direction: row; gap: 4px; }
+/* clear 기기에서도 --ic는 ia_v3 14×14 자산을 쓴다 (v2 아이콘 변수가 이기고 있었다) */
+html.ui-holo.dev-art.dev-clear .holo-tab[data-tab="room"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_room_14_normal.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab.on[data-tab="room"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_room_14_selected.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab[data-tab="characters"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_characters_14_normal.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab.on[data-tab="characters"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_characters_14_selected.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab[data-tab="chat"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_chat_14_normal.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab.on[data-tab="chat"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_chat_14_selected.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab[data-tab="settings"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_settings_14_normal.png"); }
+html.ui-holo.dev-art.dev-clear .holo-tab.on[data-tab="settings"] { --ic: url("../assets/holo/ia_v3/tab_icons_14x14/tab_settings_14_selected.png"); }
+
+/* ③ 도감: 번호는 칸 위쪽 모서리(이름 바와 겹치지 않게). 이름 바는 12px 한 줄 그대로 */
+html.ui-holo .dex-grid .dex-no {
+  right: auto; left: 4px; top: 3px; bottom: auto;
+  /* 전역 규칙(.screen * font-size !important)이 8px를 지우므로 같은 방식으로 되돌린다 */
+  font: 700 calc(9px / var(--hz, 1))/1 'AimonPixel', 'Galmuri11', monospace !important;
+  color: rgba(160, 225, 255, .72);
+  text-shadow: 0 0 4px rgba(2, 16, 32, .95);
+}
+html.ui-holo .dex-grid .mons-row.sel .dex-no { color: #eafcff; }
+/* 이름표는 absolute가 아니라 칸 안 그리드 마지막 줄(12px)에 둔다 — absolute로 두면 칸 아래로 밀려 글자 아래가 잘렸다 */
+html.ui-holo .dex-grid .mons-row {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: minmax(0, 1fr) 12px !important;
+  place-items: center !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html.ui-holo .dex-grid .mons-name {
+  position: static;
+  width: 100%; height: 12px;
+  font: 700 calc(10px / var(--hz, 1))/12px 'AimonPixel', 'Galmuri11', monospace !important;
+  letter-spacing: 0;
+  background: rgba(4, 18, 38, .82);
+  border-top: 1px solid rgba(127, 230, 255, .22);
+  box-sizing: border-box;
+}
+/* 그림 없는 큐·듀·유: ? 자리 (이름·핸들은 새 id) */
+html.ui-holo .dex-grid .mons-ph {
+  width: 64px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 calc(26px / var(--hz, 1))/1 'AimonPixel', 'Galmuri11', monospace !important;
+  color: rgba(127, 230, 255, .5);
+  border: 1px dashed rgba(127, 230, 255, .22);
+}
+/* 탭 라벨은 IA v3.1 확정값 10px — 전역 20px 규칙에 먹히지 않게 */
+html.ui-holo .holo-tabs .holo-tab span { font-size: calc(10px / var(--hz, 1)) !important; }
