@@ -131,4 +131,5 @@
 
 - 브랜치: `feat/chat-round-mode-mock` (main 머지 없음)
 - 경로: `docs/shots/2026-12-07_chat_round_mode/`
-- Design 토픽 5623 보고 메시지 id: **(전송 후 기입)**
+- Design 토픽 5623 보고 메시지 id: **345** (2026-12-07 16:16 KST, reply→313)
+- 커밋: `39af06d` (브랜치 `feat/chat-round-mode-mock`)
