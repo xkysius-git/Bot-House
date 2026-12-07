@@ -74,8 +74,11 @@
 ### 4. 중단/종료 후
 
 - 띠는 **즉시 사라진다**. 자리는 다른 요소로 대체하지 않는다.
-- 앱 기본 `.sys` 한 줄: `사용자가 중단함 · 일반 채팅으로 돌아갔어요`.
-- 3라운드 정상 종료: `AI 토론이 끝났어요 · 3라운드 완료` → 바로 결론 메시지.
+- 앱 기본 `.sys` 한 줄(`stop_reason` 4가지 분기, Claw.D 351 확정):
+  - `user_stop`: `사용자가 중단함 · 일반 채팅으로 돌아갔어요`
+  - `user_message`: `장현 님이 말을 걸어 토론을 멈췄어요`
+  - `completed`: `AI 토론이 끝났어요 · 3라운드 완료` → 바로 결론 메시지
+  - `no_response`: `응답이 없어 토론이 끝났어요` (한 봇만 90초 넘기면 그 봇 차례만 건너뛰고 계속, 한 라운드 동안 아무도 답하지 않을 때만 종료)
 
 ## 서버 필드 ↔ 화면 매핑
 
@@ -92,7 +95,7 @@
 | `summarizer` | `summarizer` | `결론 정리 {이름}`, 결론 칩·테두리 |
 | `turn_index` | (이벤트에 없음) | 표시하지 않음 |
 | `deadline_ms` | `deadline` | 카운트다운 `남은 m:ss` |
-| `stop_reason` | (이벤트에 없음 — **확인 필요**) | 중단 후 sys 문구 분기 |
+| `stop_reason` | `stop_reason` (확정) | 중단/종료 후 `.sys` 문구 4종 분기 (`user_message` \| `user_stop` \| `completed` \| `no_response`) |
 
 ### 카운트다운 규칙
 
@@ -115,11 +118,11 @@
 9. 375px에서 1줄이 넘칠 때: 제목·카운트는 `flex:none`, 2줄 문구만 `text-overflow:ellipsis`. 중단 버튼은 절대 줄이지 않는다(`flex:none`).
 10. 띠 높이 48px는 헤더 58px와 합쳐 106px. 키보드가 올라오면(`interactive-widget=resizes-content`) 채팅 영역만 줄고 띠는 유지한다.
 
-## 남은 결정 (클로디/듀)
+## 확정 사항 (Claw.D 351, 2026-12-07 16:17 KST)
 
-- `discussion` 이벤트에 **`stop_reason`이 없다.** 중단 후 한 줄 문구를 `사용자가 중단함` / `말을 걸어 멈춤` / `응답 없음`으로 나누려면 `discussion.stopped`(또는 `closed` 이벤트)에 `stop_reason`을 실어 주세요. 값 enum 확정 필요: `user_message | user_stop | completed | no_response` (제안).
-- 시작 상태의 `state`가 `open`인지, 첫 차례부터 바로 `round`인지 확인 부탁드립니다. `open`이면 위 규칙(카운트다운 숨김)대로 구현합니다.
-- 중단 버튼 확인 시트(정말 멈출지)는 넣지 않는 안으로 그렸습니다. 필요하면 알려 주세요.
+- **`stop_reason` 필드·enum 확정**: `user_message` | `user_stop` | `completed` | `no_response`. 한 봇만 90초 넘기면 그 봇 차례만 건너뛰고 계속 진행하며, 한 라운드 동안 아무도 답하지 않을 때만 `no_response`로 종료한다.
+- **시작 상태 `open` 확정**: 세션은 `open`으로 시작해 `'토론 시작'` 띠만 띄우고, 90초 카운트는 첫 `round` 차례부터 센다. (시안 `01_start.png` 그대로 유지)
+- 중단 버튼 확인 시트(정말 멈출지)는 넣지 않는 안으로 유지한다.
 
 ## 검증
 
